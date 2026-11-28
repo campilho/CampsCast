@@ -22,7 +22,7 @@ Uso:
     divulga.py --dry-run              # mostra o que faria, sem modelo e sem envio
     divulga.py --overwrite            # refaz a pauta de uma semana que já tem
     divulga.py --historia "..."       # o autor já escolheu a história
-    divulga.py --lembrete             # no dia do post: o primeiro comentário
+    divulga.py --lembrete             # no dia do post agendado: o primeiro comentário
     divulga.py --marca agendado --minutos 25   # o autor agendou; quanto custou
     divulga.py --marca sem-post       # a semana ficou sem post
     divulga.py --mostra               # as semanas: saiu? quanto tempo?
@@ -543,7 +543,7 @@ def cmd_semana(a, hoje: dt.date) -> int:
             f"História: {campos.get('historia', '?')}",
             f"Agendar para {DIAS[post.isoweekday() - 1]}, {dm(post)}, às {conf['hora_do_post']}.",
             f"Arquivo: {relativo(arq)}", "",
-            "Depois de agendar (ou de desistir da semana):",
+            "Depois de agendar (o lembrete do primeiro comentário só sai para a semana marcada como agendada):",
             f"  python3 scripts/divulga.py --semana {semana} --marca agendado --minutos N",
             f"  python3 scripts/divulga.py --semana {semana} --marca sem-post",
             "", "-" * 60, "", texto])
@@ -556,10 +556,17 @@ def cmd_semana(a, hoje: dt.date) -> int:
 
 
 def cmd_lembrete(a, hoje: dt.date) -> int:
+    # Só a pauta que o autor marcou como agendada ganha o lembrete. Desde 28/11 o
+    # post é mensal, ou quando o tema vale: a pauta chega todo sábado, e a que não
+    # virou post não pode mandar e-mail toda terça.
     conf = config()
+    nao_agendadas = []
     for arq in sorted(pasta().glob("20??-W??.md")):
         campos, _ = cabecalho(arq.read_text(encoding="utf-8"))
-        if campos.get("post_para") != hoje.isoformat() or campos.get("estado") == "sem-post":
+        if campos.get("post_para") != hoje.isoformat():
+            continue
+        if campos.get("estado") != "agendado":
+            nao_agendadas.append(f"{arq.stem} ({campos.get('estado', '?')})")
             continue
         corpo = "\n".join(["O agendamento do LinkedIn não agenda comentário. Cole este, logo depois de o post sair:",
                            "", primeiro_comentario(conf), "",
@@ -569,7 +576,11 @@ def cmd_lembrete(a, hoje: dt.date) -> int:
         if not a.dry_run:
             registra("lembrete", arq.stem, canal=canal, estado=campos.get("estado"))
         return 0
-    print(f"Sem post para hoje ({hoje.isoformat()}).")
+    if nao_agendadas:
+        print(f"Sem post agendado para hoje ({hoje.isoformat()}): {', '.join(nao_agendadas)}; "
+              "o lembrete só sai depois de --marca agendado.")
+    else:
+        print(f"Sem post para hoje ({hoje.isoformat()}).")
     return 0
 
 

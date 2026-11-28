@@ -2,14 +2,26 @@
 
 Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 [PROJETO.md](PROJETO.md); o que já foi feito, no git, nos ADRs e em
-[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 27/11/2026.
+[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 28/11/2026.
 
 ## Semana de 30/11
 
-- [ ] **Antes de segunda, 05:00 — o autor atualiza o Claude CLI da produção**
+- [x] **Antes de segunda, 05:00 — o autor atualiza o Claude CLI da produção**
       de 2.1.283 para 2.1.326 (canal estável em 27/11; a última era a 2.1.332):
       `sudo npm i -g @anthropic-ai/claude-code@2.1.326`. O primeiro episódio
-      avisa "o CLI mudou" no log e no registro.
+      avisa "o CLI mudou" no log e no registro. **Feito em 28/11:**
+      `/usr/local/bin/claude` responde 2.1.326, e é o primeiro do PATH do
+      launchd.
+- [ ] **Divulgação: um post por mês, ou quando o tema for muito relevante**
+      (decisão do autor, 28/11; antes, um por semana). O Divulgador segue
+      mandando a pauta todo sábado, e o autor lê e decide; se o mês estiver
+      acabando sem post, ele escolhe uma das pautas do mês e o post se escreve
+      numa sessão de trabalho. O lembrete do primeiro comentário só sai para a
+      semana marcada como agendada (desde 28/11, com teste). A semana 47
+      ficou sem post; a pauta da 48 (o filtro que passou a sessão ao Opus
+      4.8) sai na terça, 01/12, se o autor escrever: `divulga.py --semana
+      2026-W48 --marca agendado --minutos N`. Dezembro: se até ~26/12 não
+      houver post, escolher entre as pautas de 05, 12, 19 e 26/12.
 - [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
       Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como
       modelo pequeno (fixado no `run_episode.sh`, como o 4.5 estava). Cada uma

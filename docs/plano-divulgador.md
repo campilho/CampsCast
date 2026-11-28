@@ -19,7 +19,7 @@ pronto: quer ler, interpretar e escrever a versão dele.
 | Sábado, 08:00 | o Divulgador (`scripts/divulga.py`) | escolhe a história, confere os fatos no repositório e escreve a pauta em `privado/divulgacao/AAAA-Www.md` |
 | Em seguida | o script, sem modelo | confere a pauta e a manda ao autor |
 | Domingo | o autor | escreve a versão dele, agenda no próprio LinkedIn e marca: `divulga.py --marca agendado --minutos N` |
-| Dia do post, na hora | o script | lembra do primeiro comentário, com os links: o agendamento do LinkedIn não agenda comentário |
+| Dia do post, na hora | o script | lembra do primeiro comentário, com os links: o agendamento do LinkedIn não agenda comentário. Só para a semana marcada como agendada (desde 28/11) |
 | Sexta | o autor | lê os seguidores, como já faz |
 
 **O que o agente pode.** Ler o repositório e escrever um arquivo. Sem web, sem
@@ -45,6 +45,12 @@ a primeira hora de respostas, que decide o alcance, continua do autor.
 
 - **Uma variável:** um post por semana, por oito semanas. As duas semanas das
   festas ficam de fora.
+- **Mudou em 28/11, por decisão do autor:** nenhuma das duas primeiras semanas
+  teve post, e a meta passou a ser um post por mês, ou quando o tema for muito
+  relevante. A pauta continua chegando todo sábado; o autor lê e decide. Se o
+  mês estiver acabando sem post, ele escolhe uma das pautas do mês e escreve o
+  post numa sessão de trabalho. O lembrete do primeiro comentário passou a sair
+  só para a semana marcada como agendada.
 - **A métrica:** seguidores no Spotify, lidos às sextas, contra a linha de base
   sem divulgação.
 - **A métrica do processo:** quantas das oito semanas tiveram post

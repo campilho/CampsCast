@@ -4336,10 +4336,16 @@ DIV_E2E="$(
   [[ $RC -eq 0 && "$(estado 2026-W47)" == "entregue" ]] || falha "a rotina não entregou (rc=$RC): $O3"
   O4="$(CLAUDE_BIN=/usr/bin/false python3 scripts/divulga.py --data 2026-11-22 --rotina 2>&1)"
   [[ "$O4" == *"Nada a fazer"* ]] || falha "repescagem refez a semana entregue"
-  # No dia do post, a rotina é o lembrete do primeiro comentário.
+  # No dia do post, a rotina é o lembrete do primeiro comentário, e só para a
+  # pauta que o autor agendou: desde 28/11 o post é mensal, e a pauta entregue
+  # que não virou post não manda e-mail na terça.
   O5="$(python3 scripts/divulga.py --data 2026-11-24 --rotina 2>&1)"
-  [[ "$O5" == *"o primeiro comentário"* && "$O5" == *"github.com/campilho/CampsCast"* ]] || falha "lembrete: $O5"
+  [[ "$O5" == *"Sem post agendado para hoje"* && "$O5" != *"o primeiro comentário"* ]] \
+    && ! grep -q '"evento": "lembrete"' "$DIVULGACAO_ARQ" || falha "lembrete de pauta não agendada: $O5"
   python3 scripts/divulga.py --semana 2026-W47 --marca agendado --minutos 25 >/dev/null 2>&1
+  O5="$(python3 scripts/divulga.py --data 2026-11-24 --rotina 2>&1)"
+  [[ "$O5" == *"o primeiro comentário"* && "$O5" == *"github.com/campilho/CampsCast"* ]] \
+    && grep -q '"evento": "lembrete"' "$DIVULGACAO_ARQ" || falha "lembrete: $O5"
   [[ "$(estado 2026-W47)" == "agendado" && "$(python3 scripts/divulga.py --mostra)" == *"1 de 1 semanas com post agendado"* ]] \
     || falha "marca do autor"
   # Pauta com número sem fonte: barrada, entregue com ressalvas, e a rotina sai com 1.
