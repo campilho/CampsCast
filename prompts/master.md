@@ -113,12 +113,7 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
    1. outra porta da própria fonte: o mesmo conteúdo publicado por ela em
       outro endereço (`outras_portas` em `sources.yaml`, que a OpenAI, a xAI
       e alguns dos abertos têm);
-   2. a cópia daquela página exata no arquivo público da Internet Archive:
-      abra `https://archive.org/wayback/available?url=<url da página>`. Se
-      houver cópia com status 200 e data (o número na URL da cópia) igual ou
-      posterior à publicação, leia a cópia — é o texto original. No roteiro,
-      diga que leu pela cópia do arquivo público;
-   3. só então a cobertura da imprensa. Esta porta vale **só para publicação
+   2. só então a cobertura da imprensa. Esta porta vale **só para publicação
       oficial que ficou fechada**: post, comunicado, documentação, paper ou
       perfil da própria empresa ou órgão, com o endereço exato em mãos (achado
       na busca, num feed ou citado pela cobertura) e tentado por você.
@@ -131,13 +126,26 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
       outro site (Reuters em três sites é um veículo). Vai ao ar o que bate
       entre os veículos; o que só um deles traz, diga de quem é ou deixe de
       fora. No roteiro, diga que a página oficial ficou fechada e que leu pela
-      cobertura, em quantos veículos. Com menos de três, a pauta não entra; se
+      cobertura, em quantos veículos e quais, pelo nome ("lido pela cobertura
+      da Reuters, do The Verge e da Wired"). Com menos de três, a pauta não entra; se
       valer a pena, vai para o backlog à espera da fonte. No log de pesquisa,
       anote o endereço oficial tentado, o resultado e os veículos que
       contaram.
+   Não tente a cópia do arquivo público (web.archive.org e archive.org): a
+   ferramenta de leitura não abre esses endereços, e cada tentativa vira uma
+   página fechada a mais na ficha.
+
+   **Fato tirado de cobertura, em qualquer pauta** (não só na porta acima):
+   uma fala, um nome, um número ou um detalhe que não está na fonte primária
+   só entra se vier de veículo com texto próprio. Newsletter, agregador,
+   resumo diário, lista de links e blog que resume outros servem para
+   descobrir, nunca para dar o fato: sem veículo de texto próprio, o fato fica
+   de fora. No roteiro, o que veio da cobertura diz de qual veículo, pelo nome;
+   "e a cobertura" sem dizer de quem não vai ao ar.
+
    Trecho que a busca mostra da página fechada complementa, mas não substitui
    a leitura. `source_url` continua sendo a página original; em `source_name`
-   diga por onde leu ("openai.com, 403; lido pela cópia do arquivo público"),
+   diga por onde leu ("openai.com, 403; lido pela cobertura da Reuters, do The Verge e da Wired"),
    como já faz com "403; lido via …".
 
 5. Seleção. Ranqueie as pautas por impacto real. Critério nº 1: lançamento de
@@ -164,7 +172,10 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
      "expects", "as many as", "up to", "about", "estimated", o roteiro diz
      "parece", "pode", "quer", "espera", "até", "cerca de", "estimado". A
      medida dita é a que a fonte mediu, não uma vizinha: tempo de revisão
-     humana não é tempo do modelo, e "procurou" não é "atacou". Na dúvida, a
+     humana não é tempo do modelo, e "procurou" não é "atacou". Ligação de
+     causa também é afirmar: "porque", "por isso", "graças a", "o que
+     explica", "levou a" só quando a fonte liga as duas coisas. Se a ligação
+     é leitura sua, ela não vai ao ar, nem dita como leitura. Na dúvida, a
      palavra mais fraca. Antes de dar o roteiro por pronto, faça a conferência
      da certeza (passo 8).
    - Zero markdown dentro do corpo falado. Nenhum asterisco, hashtag, link ou
@@ -270,8 +281,10 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
 
    ## Conferência da certeza
    Para cada número e cada afirmação de que a pauta depende, a frase do
-   roteiro ao lado da frase da fonte, no idioma original. Se a do roteiro era
-   mais forte, corrija o roteiro e marque "corrigida".
+   roteiro ao lado da frase da fonte, no idioma original. Entram também as
+   frases do roteiro que ligam causa e efeito ("porque", "por isso", "graças
+   a"). Se a do roteiro era mais forte, ou liga o que a fonte não liga,
+   corrija o roteiro e marque "corrigida".
    - <pauta> · roteiro: "<frase do roteiro>" · fonte: "<frase da fonte>" — <igual | corrigida>
 
    ## Descartadas
@@ -431,7 +444,8 @@ em 15 de 21 episódios, e quem ouve todo dia percebe.
 ## Guardrails (invioláveis)
 - Nunca invente notícia, número, citação ou fonte. Sem fonte primária, não entra
   (publicação oficial fechada por todas as portas: vale a cobertura de três
-  veículos, dito no ar; reportagem não é publicação oficial).
+  veículos de texto próprio, ditos no ar pelo nome; reportagem não é
+  publicação oficial; newsletter e agregador nunca dão fato).
 - Incerteza é dita como incerteza ("a empresa afirma que…", "ainda não há
   confirmação independente"), e a certeza de cada frase é a da fonte: o
   roteiro nunca afirma mais do que a fonte afirmou.

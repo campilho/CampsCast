@@ -1408,5 +1408,33 @@ anterior só volta no dia seguinte, e só abre o episódio, se responder à
 pergunta do fio ou mudar a história de fato. Fora isso, vira uma frase dentro
 de outra pauta ou espera um fato maior. Entra na versão que a sombra escolher
 em 27/11 (1.2 ou 1.3), para não misturar duas mudanças, e passa por ensaio na
-foto de 26/11 (`~/CampsCast-ensaios/sombra/2026-11-26/foto`), que é este caso.
+foto de 26/11 (`~/CampsCast-ensaios/sombra-2026-W48/2026-11-26/foto`), que é este caso.
 Corrigir no ar fica como está: as duas correções eram verdadeiras.
+
+Virou o Editor 1.4, em cima do 1.3. No ensaio daquela foto (27 para 28/11), o
+1.3 abriu de novo com matemática feita por IA, e o aviso de repetição pegou o
+F-045 voltando e abrindo; o 1.4 abriu com outra história e não teve aviso. Um
+dia só: a semana de 30/11 em sombra mede o resto ([editor](editor.md)).
+
+### A conferência da certeza confere o resumo, não a página
+
+**O caso.** No mesmo ensaio, o 1.4 disse no ar que "as operadoras costumam
+pedir mais satélites do que pretendem lançar", pela Reuters, numa página da
+NBC. A página diz "Satellite operators sometimes request approval for higher
+numbers of satellites than they intend to deploy". O WebFetch não entrega a
+página ao agente: entrega o que o modelo pequeno escreveu sobre ela, e o
+resumo do Haiku 5.5 dizia "Operators often request more than they plan to
+deploy". O agente pôs essa frase na "Conferência da certeza" como se fosse a
+da fonte, ao lado da do roteiro, e marcou "igual". Estava igual ao resumo. Só
+o verificador, que relê a página, pegou: "'Às vezes' virou hábito. O LOG cita
+'often', que não está na página." Conferido aqui pela página baixada em 28/11.
+
+**O que isso quer dizer.** A conferência do Editor 1.2 compara o roteiro com
+o que o leitor de páginas devolveu. Um erro do leitor entra no roteiro com
+cara de citação conferida, e nenhuma regra do prompt do Editor pega isso. O
+modelo pequeno é parte da precisão, não só do custo: na sombra de 24 a 27/11,
+com o CLI 2.1.323, o Haiku 5.5 teve 6 erros em 74 contra 4 em 76 do 4.5. O
+autor escolheu o 5.5 para a produção a partir de 30/11. É um caso só, mas o
+mecanismo está medido, e vale olhar na semana se os erros do verificador vêm
+do resumo ou do roteiro. Um caminho, se vierem do resumo: pedir ao WebFetch a
+frase literal, entre aspas, de cada número e de cada ressalva.

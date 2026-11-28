@@ -55,6 +55,8 @@ Python e do Claude CLI.
 Agregador serve para descobrir, nunca para citar. Publicação oficial que
 ficou fechada por todas as portas pode entrar pela cobertura de pelo menos
 três veículos, dito no ar; reportagem não é publicação oficial (Editor 1.1).
+Fato tirado de cobertura, em qualquer pauta, só de veículo com texto próprio,
+dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 
 ## Ferramentas
 

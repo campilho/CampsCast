@@ -26,6 +26,7 @@ instrução; número grande (2.0) é ferramenta, modelo ou papel.
 | 1.0 | 08/11 (prompt de 02/11) | a primeira com ficha; a leitura de páginas fica no próprio agente | a Anthropic trocou a leitura por um subagente sem aviso |
 | 1.1 | 16/11 | fonte oficial fechada entra pela cobertura de três veículos; reportagem não | o RSA do DeepMind, que só se lia pela imprensa |
 | 1.2 | 23/11 | a certeza é a da fonte, com a frase da fonte ao lado da do roteiro | o verificador achou que metade dos erros era paráfrase |
+| 1.3 | 30/11 | fato de cobertura só de veículo com texto próprio, dito pelo nome; "porque" só quando a fonte liga | newsletter dando fato em 16/11 e o "porque" que sobrou no ensaio do 1.2 |
 
 ### Antes da ficha (24/08 a 02/11)
 
@@ -94,14 +95,63 @@ fonte antes da imprensa; em 31/10, o log com nota por página e as escolhas.
   ([aprendizados](aprendizados.md)). Sobra a ligação de causa: o "porque" que a
   fonte não faz, que o agente anota como leitura dele e mantém no ar.
 
+### 1.3: as portas e a ligação de causa (desde 30/11)
+
+- **Por que:** em 16/11 a fala de Craig e os três revisores vieram de
+  newsletter, numa pauta do arXiv, ditos no ar só como "e a cobertura". E no
+  ensaio do 1.2 o único erro de paráfrase que sobrou foi um "porque" que o
+  agente anotou como leitura dele e manteve.
+- **O que mudou:** fato tirado de cobertura, em qualquer pauta, só de veículo
+  com texto próprio; newsletter, agregador e resumo diário nunca dão fato, e o
+  que veio da cobertura diz no ar de qual veículo. "Pela cobertura" diz quantos
+  e quais. "Porque", "por isso", "graças a" só quando a fonte liga as duas
+  coisas, e essas frases entram na conferência da certeza. A cópia do arquivo
+  público sai das portas: o WebFetch não abre o web.archive.org, e cada
+  tentativa contava como página fechada.
+- **Medido na sombra (24 a 27/11, verificador nos dois roteiros de cada dia):**
+  foi a primeira versão medida ao lado da produção, da mesma foto e com a web
+  do mesmo dia, em vez de dias passados. Em 25/11 o filtro de segurança cortou
+  todas as variantes; sobram 24, 26 e 27/11.
+
+  | | 1.2 (produção) | 1.3 |
+  |---|---|---|
+  | Erros por afirmação verificável | 9 de 79 (11,4%) | 2 de 76 (2,6%) |
+  | Paráfrase que acrescenta | 5 | 0 |
+  | Custo do agente por dia | US$ 5,31 | US$ 5,78 |
+
+  Fisher p ≈ 0,057: a mesma direção do ensaio do 1.2, ainda no limite do
+  acaso.
+- **Entra com duas outras mudanças, por decisão do autor:** o Claude CLI
+  2.1.326 (canal estável; a produção estava na 2.1.283) e o Haiku 5.5 como
+  modelo pequeno, o que resume as páginas do WebFetch e faz as buscas. Cada
+  uma foi medida à parte na sombra contra a mesma produção; o Haiku 5.5, com o
+  CLI 2.1.323 e o Editor 1.2, teve 6 erros em 74 contra 4 em 76 do 4.5 (5 dos
+  6 em 27/11), por uns US$ 1,50 a menos por dia. A semana da produção não
+  separa as três; a do 1.4 em sombra roda no mesmo CLI e no mesmo Haiku, e
+  compara só o prompt. A primeira medida das três juntas veio no ensaio do
+  1.4 (foto de 26/11): 3 erros leves em 21, contra 0 em 26 do mesmo 1.3 com
+  o CLI e o Haiku antigos na sombra daquele dia. É um dia só, com a web de
+  dois dias depois; um dos erros do 1.4 no mesmo ensaio veio do resumo do
+  Haiku, não do Editor ([aprendizados](aprendizados.md)).
+
 ## O que vem
 
-- **1.3, as portas:** a proibição de newsletter e agregador vale para qualquer
-  fato tirado de cobertura, e "pela cobertura" no ar diz quantos veículos. A
-  cópia do arquivo público sai das portas enquanto o WebFetch não abrir o
-  web.archive.org.
-- **A ligação de causa:** "porque" que a fonte não diz também é paráfrase que
-  acrescenta. Entra numa versão própria ou junto com o 1.3, sempre com ensaio.
+- **1.4, o dia seguinte:** a história do episódio anterior só volta, e só
+  abre, se responder à pergunta do fio ou mudar a história de fato. Em 25 e
+  26/11 a prova de Riemann abriu dois episódios seguidos, o segundo por uma
+  versão mais curta da mesma prova ([aprendizados](aprendizados.md)). Ensaio na
+  foto de 26/11, de 27 para 28/11, contra o 1.3, os dois no CLI 2.1.326 com o
+  Haiku 5.5:
+
+  | | 1.3 | 1.4 |
+  |---|---|---|
+  | Abertura | artigos do Cogentic (matemática por IA, de novo) | Starmind da FCC |
+  | Aviso de repetição | F-045 volta e abre | nenhum |
+  | Erros por afirmação verificável | 3 de 21 (leves) | 2 de 23 (leves) |
+  | Custo do agente | US$ 6,38 | US$ 5,25 |
+
+  Um dia não decide. De 30/11 a 04/12 ele roda em sombra, só ele, contra o
+  1.3 da produção.
 - **Fora do Editor:** o verificador diário em sombra mediria cada versão na
   produção de graça, e a redação com vários agentes
   ([ADR 0010](decisions/0010-redacao-com-varios-agentes.md)) tiraria trabalho

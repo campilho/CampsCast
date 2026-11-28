@@ -2,46 +2,59 @@
 
 Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 [PROJETO.md](PROJETO.md); o que já foi feito, no git, nos ADRs e em
-[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 14/11/2026.
+[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 27/11/2026.
+
+## Semana de 30/11
+
+- [ ] **Antes de segunda, 05:00 — o autor atualiza o Claude CLI da produção**
+      de 2.1.283 para 2.1.326 (canal estável em 27/11; a última era a 2.1.332):
+      `sudo npm i -g @anthropic-ai/claude-code@2.1.326`. O primeiro episódio
+      avisa "o CLI mudou" no log e no registro.
+- [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
+      Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como
+      modelo pequeno (fixado no `run_episode.sh`, como o 4.5 estava). Cada uma
+      medida à parte na sombra de 24 a 27/11 ([editor](docs/editor.md)): 1.3
+      com 2 erros em 76 contra 9 em 79 do 1.2; Haiku 5.5, 6 em 74 contra 4 em
+      76 do 4.5. Conferir na semana: custo, duração, o `confere_claude.py` sem
+      modelo inesperado nem subagente, e a seção "Conferência da certeza" com
+      as frases de causa.
+- [x] **Ensaio do Editor 1.4 (o dia seguinte) contra o 1.3**, na foto de 26/11
+      (`~/CampsCast-ensaios/sombra-2026-W48/2026-11-26/foto`), os dois no CLI
+      2.1.326 com o Haiku 5.5, com o verificador; rodado de 27 para 28/11,
+      relatório em `logs/ensaio-1.4-2026-11-26.md`. Nenhum abriu com Riemann;
+      o 1.3 abriu com outra matemática por IA (aviso: F-045 volta e abre), o
+      1.4 com a Starmind da FCC. Erros: 3 leves em 21 contra 2 leves em 23.
+      Um erro do 1.4 veio do resumo do Haiku 5.5 ("often" no lugar de
+      "sometimes"), que a conferência da certeza não vê
+      ([aprendizados](docs/aprendizados.md)).
+- [ ] **Na semana: de onde vêm os erros do verificador**, do resumo do
+      WebFetch ou do roteiro. Se vierem do resumo, o Haiku 5.5 volta à mesa
+      (é uma linha no `run_episode.sh` e a ficha), ou o pedido ao WebFetch
+      passa a exigir a frase literal.
+- [ ] **Segunda a sexta, 30/11 a 04/12 — o 1.4 na sombra**, só ele (variante F,
+      `~/CampsCast-ensaios/editor-1.4`), depois da produção, com o verificador
+      nos dois roteiros (uns US$ 3 por dia). A semana 48 da sombra foi para
+      `~/CampsCast-ensaios/sombra-2026-W48/` (`SOMBRA_DIR=... sombra.py
+      --semana` refaz a tabela). Na sexta, `sombra.py --semana` decide se o
+      1.4 vai à produção; depois, `scripts/install_launchd_sombra.sh
+      --uninstall`, se não houver outra variante a medir.
 
 ## Semana de 23/11
 
-- [ ] **Segunda, 23/11 — primeiro episódio do Editor 1.2** (a certeza é a da
-      fonte, e a "Conferência da certeza" no log). Ensaio dos eps. 41 a 46 em
-      20 e 21/11: paráfrase de 7,1% para 3,2%, erros de 12,3% para 8,4%, custo
-      +7% ([plano](docs/plano-editor-1-2.md)). Conferir na semana: a seção
-      nova aparece em todo log, custo e duração no patamar do ensaio. Nenhuma
-      outra mudança no agente até medir. Para a versão seguinte: ligação
-      causal ("porque") que a fonte não fez é paráfrase que acrescenta; e as
-      portas (Editor 1.3).
-- [ ] **Terça a sexta, 24 a 27/11 — a sombra do dia** (`scripts/sombra.py`,
-      `config/sombra.json`). Depois da produção, em fila: B, o Editor 1.3
-      (portas e ligação de causa); C, o CLI 2.1.323 com Haiku 4.5; D, o
-      mesmo CLI com Haiku 5.5; E, busca e leitura de página fechada pelo
-      Parallel. Verificador nos cinco roteiros (uns US$ 32 nos quatro dias,
-      dentro dos US$ 40 aprovados). Na sexta, `python3 scripts/sombra.py
-      --semana` decide: o CLI de 30/11, o Haiku 5.5, o Parallel e se o 1.3
-      vai à produção. Depois, `scripts/install_launchd_sombra.sh --uninstall`.
-- [ ] **Sexta, 27/11 — a regra do dia seguinte, na versão do Editor que a
-      sombra escolher** (1.2 ou 1.3, uma mudança por vez). Em 25 e 26/11 a
-      prova de Riemann abriu dois episódios seguidos, o segundo por um
-      desdobramento que não respondia ao F-047 ([aprendizados](docs/aprendizados.md)).
-      Junto da linha 71 do `prompts/master.md`: a história do episódio
-      anterior só volta no dia seguinte, e só abre, se responder à pergunta
-      do fio ou mudar a história de fato; fora isso, uma frase dentro de outra
-      pauta, ou espera. Versão nova em `config/agentes.json`, ensaio na foto
-      de 26/11 (`~/CampsCast-ensaios/sombra/2026-11-26/foto`) contra a
-      anterior: ainda abre com Riemann? O `confere_repeticao.py` já registra
-      o fio que volta (12 casos em 62 episódios, 6 nos últimos cinco).
-- [ ] **Segunda, 30/11 — atualizar o Claude CLI da produção** de 2.1.283 para
-      2.1.323 (canal estável), depois da semana de medição do 1.2. Ensaiado em
-      21/11 (`scripts/ensaio.sh --cli`): com o modelo pequeno fixado no Haiku
-      4.5, custo, turnos e leitura no patamar da 2.1.283; sem fixar, o CLI
-      trocava sozinho para o Haiku 5.5 ([aprendizados](docs/aprendizados.md)).
-      O autor roda `sudo npm i -g @anthropic-ai/claude-code@2.1.323`; o
-      primeiro episódio avisa "o CLI mudou" no log e no registro. O Haiku 5.5
-      (uns US$ 0,70 a menos por episódio) é decisão à parte, com ensaio e
-      verificador.
+- [x] **Segunda, 23/11 — primeiro episódio do Editor 1.2.** Cinco episódios,
+      59 a 63, US$ 30,14 a preço de API; na sombra, 9 erros em 79 afirmações
+      verificáveis nos três dias comparáveis.
+- [x] **Terça a sexta, 24 a 27/11 — a sombra do dia.** Resultado (24, 26 e
+      27/11; em 25/11 o filtro de segurança cortou todas as variantes): Editor
+      1.3, 2 erros em 76; CLI 2.1.323 com Haiku 4.5, 4 em 76; com Haiku 5.5, 6
+      em 74; Parallel, 4 em 73 por US$ 0,76 a mais por dia que a produção.
+      Decisão do autor (27/11): 1.3, CLI 2.1.326 e Haiku 5.5 na segunda; as
+      outras variantes param, e a sombra seguinte mede só o 1.4.
+- [x] **Sexta, 27/11 — a regra do dia seguinte** vira o Editor 1.4, em cima
+      do 1.3: a história do episódio anterior só volta, e só abre, se
+      responder à pergunta do fio ou mudar a história de fato. O
+      `confere_repeticao.py` já registra o fio que volta (12 casos em 62
+      episódios, 6 nos últimos cinco).
 
 ## Semana de 16/11 — sexta, 20/11, é feriado (Consciência Negra)
 

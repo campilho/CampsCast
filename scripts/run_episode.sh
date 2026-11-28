@@ -70,8 +70,12 @@ export CLAUDE_CODE_WEB_FETCH_AGENT="${CLAUDE_CODE_WEB_FETCH_AGENT:-0}"
 # ficha (modelo_pequeno em config/agentes.json; a suíte confere). Em 21/11 o
 # CLI 2.1.323 trocou o Haiku 4.5 pelo 5.5 sem ninguém pedir; sem isto, atualizar
 # o CLI mudaria também o leitor das páginas. Um ensaio pode pedir outro.
-# O ID completo é o que a 2.1.283 já usava (modelUsage): nada muda nela.
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-claude-haiku-4-5-20251001}"
+# Desde 30/11 (Editor 1.3, CLI 2.1.326) é o Haiku 5.5, o padrão do CLI novo,
+# por decisão do autor; fica fixado assim mesmo, para a próxima troca do CLI
+# não mudar o leitor sem ninguém pedir. Na sombra de 24 a 27/11, com o CLI
+# 2.1.323 e o Editor 1.2: 6 erros em 74 contra 4 em 76 do Haiku 4.5, e uns
+# US$ 1,50 a menos por dia.
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-claude-haiku-5-5}"
 # Jornalista (docs/plano-leitura-por-subagente.md): com JORNALISTA=1 as páginas
 # são lidas por um subagente nosso, com prompt e modelo próprios, e o WebFetch
 # do agente principal fica barrado por um hook. Desligado por padrão: com 0 o

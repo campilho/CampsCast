@@ -39,6 +39,17 @@
           "ferramentas": ["Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"],
           "mudou": "A certeza é a da fonte: o roteiro mantém o 'appeared', o 'could', o 'as many as' e o 'estimated' da fonte, arredondar é dizer 'cerca de', e a medida dita é a que a fonte mediu. Novo passo no log de pesquisa, 'Conferência da certeza': para cada número e afirmação central, a frase do roteiro ao lado da frase da fonte. Motivo: o Verificador V1 (14/11) achou que a paráfrase que tira a cautela decidiu 10 dos 20 erros dos episódios 41 a 46.",
           "medido": "Ensaio dos episódios 41 a 46 (26/10 a 02/11), 1.1 contra 1.2, rodado em 20 e 21/11, com o Verificador V1 (Opus) nos doze roteiros: 155 afirmações verificáveis de cada lado; erros de 12,3% para 8,4%; paráfrase (regra 8) de 11 para 5 (7,1% para 3,2%; z = 1,54, direção clara mas ainda dentro do acaso); nenhum 'errado' no 1.2, contra um. Custo do agente US$ 5,19 contra 4,86 por dia (+7%), 12,6 contra 11,3 min. Sobra: ligação causal que a fonte não fez, anotada na conferência e mantida no ar; datas da memória e arredondamento. Detalhes em docs/plano-editor-1-2.md."
+        },
+        {
+          "versao": "1.3",
+          "desde": "2026-11-30",
+          "prompts": {"prompts/master.md": "dd4b2c810c03"},
+          "modelo": "claude-opus-5-5",
+          "esforco": "high",
+          "modelo_pequeno": "claude-haiku-5-5",
+          "ferramentas": ["Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"],
+          "mudou": "As portas e a ligação de causa. Sai a cópia do arquivo público como porta (o WebFetch não abre o web.archive.org, e cada tentativa contava como página fechada na ficha). Fato tirado de cobertura, em qualquer pauta, só de veículo com texto próprio: newsletter, agregador e resumo diário nunca dão fato, e o que veio da cobertura diz no ar de qual veículo; 'pela cobertura' diz quantos e quais. Ligação de causa ('porque', 'por isso', 'graças a') só quando a fonte liga as duas coisas, e entra na conferência da certeza. Motivos: em 16/11 a fala de Craig e os três revisores vieram de newsletter, numa pauta do arXiv, ditos só como 'e a cobertura'; no ensaio do 1.2, o único erro de paráfrase que sobrou foi um 'porque' que o agente anotou como leitura dele e manteve. Junto, por decisão do autor, o modelo pequeno (que resume as páginas do WebFetch e faz as buscas) passa do Haiku 4.5 ao 5.5, o padrão do Claude CLI 2.1.326, que entra no mesmo dia.",
+          "medido": "Sombra de 24 a 27/11 (variante B, da mesma foto da produção e depois dela), com o Verificador V1 (Opus) nos dois roteiros de cada dia; em 25/11 o filtro de segurança cortou todas as variantes, e sobram três dias comparáveis (24, 26 e 27/11): erros por afirmação verificável 2 de 76 (2,6%) contra 9 de 79 (11,4%) do 1.2; paráfrase que acrescenta (regra 8) 0 contra 5; nenhum 'errado' nos dois; custo do agente US$ 5,78 contra 5,31 por dia (+9%). Fisher p ≈ 0,057: a mesma direção do ensaio do 1.2, ainda no limite do acaso; a produção mede o resto. O prompt foi medido com o Haiku 4.5 e o CLI 2.1.283; o Haiku 5.5 foi medido à parte, com o CLI 2.1.323 e o Editor 1.2 (variante D contra C): 6 erros em 74 (8,1%) contra 4 em 76 (5,3%), 5 deles em 27/11, e US$ 4,17 contra 5,63 por dia. Os três juntos, no ensaio do 1.4 (foto de 26/11, rodado de 27 para 28/11): 3 erros leves em 21 (14,3%), contra 0 em 26 do mesmo 1.3 com o CLI 2.1.283 e o Haiku 4.5 na sombra de 26/11; um dia só, com a web de dois dias depois, não decide."
         }
       ]
     },
