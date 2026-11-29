@@ -45,10 +45,12 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         Conferido no mesmo dia: um `?de=teste` (por `curl`, que conta como
         robô) chegou ao registro das 00:06 com a query `de=teste`, mesmo sem
         a política de cache repassar a query.
-      - [ ] Sitemap (pedido pelo autor em 29/11): o `estudio.py` grava
-        `site/sitemap.xml` (páginas fixas e os roteiros) e `site/robots.txt`.
-        Falta o autor colar a bucket policy nova (as duas chaves na raiz),
-        subir o site, conferir os 200 e enviar o mapa no Search Console.
+      - [x] Sitemap (29/11): o `estudio.py` grava `site/sitemap.xml`
+        (páginas fixas e os roteiros) e `site/robots.txt`; bucket policy
+        nova colada pelo autor, site no ar, os dois com 200 e o podcast
+        intacto (commit ae774d0).
+      - [ ] Do autor: enviar `sitemap.xml` em Sitemaps, no Search Console.
+        Depois, ver em Páginas quantos roteiros o Google indexou.
       - [ ] 14/12: primeira leitura de duas semanas do termômetro.
 - [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
       Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como
