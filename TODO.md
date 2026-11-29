@@ -34,8 +34,10 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         site na segunda) e `scripts/termometro.py` na sexta do relatório, em
         sombra. Primeira leitura (21–27/11) em `logs/termometro-2026-11-27.md`.
       - [x] 29/11, do autor: campo `cs-uri-query` no registro do CloudFront
-        (aparece desde 00:01), link `amigos` no Spotify for Creators (no
-        episódio 58; abre o episódio), app no Spotify for Developers com a
+        (aparece desde 00:01), link `amigos` do programa no Spotify for
+        Creators (aba Programa do compartilhar; o endereço fica em
+        `privado/divulgacao.md`; primeiro uso na terça, 01/12, com o time),
+        app no Spotify for Developers com a
         chave no `.env`, domínio verificado no Search Console (o TXT do
         Google entrou junto do SPF e do encaminhamento; MX intacto). A busca
         do Spotify funciona com a chave do app: na semana 21–27/11, o

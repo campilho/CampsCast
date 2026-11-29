@@ -67,12 +67,15 @@ vê. O clique único só conta quando o link abre no aplicativo do Spotify.
 **A conferir:** se a seção Compartilhamento separa os números por link (a
 ajuda fala só do total do período), o que permitiria um link por canal.
 A ajuda também fala em link "for your show or an episode", mas só ensina o
-do episódio; o do programa (Home → Share) não diz se ganha nome nem se
-conta. E a página do link chama de "Plays" o que o glossário chama de
+do episódio. E a página do link chama de "Plays" o que o glossário chama de
 "Plays (from clicks)"
 ([glossário](https://support.spotify.com/us/creators/article/analytics-glossary/)).
-Em 29/11 o autor criou o primeiro, `amigos`, no episódio 58: o link abre o
-episódio, não o programa.
+**Visto pelo autor em 29/11:** o link do programa também ganha nome. Fica em
+Início → compartilhar → aba Programa → Novo link, com o destino escolhido
+entre o programa e um episódio, e abre a página do programa, com o botão de
+seguir. O primeiro, `amigos`, foi criado assim, depois de um primeiro
+`amigos` no episódio 58, que não será usado. Os links, com o `si=` que os
+identifica, ficam em `privado/divulgacao.md`, fora do repositório.
 
 As conversões que dá para calcular hoje: impressão→play (o painel dá a do
 programa), clique→play (por link) e uma aproximação de play→seguidor (novos
