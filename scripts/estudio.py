@@ -22,6 +22,7 @@ mapa do site para os buscadores, site/sitemap.xml e site/robots.txt.
 Uso:
     python3 scripts/estudio.py --date 2026-10-30
     python3 scripts/estudio.py --orfaos      # passos do prompt sem personagem
+    python3 scripts/estudio.py --paginas-antigas   # página para quem ainda não tem
 
 ESTUDIO_DIR troca a pasta de saída; TRANSCRICOES_DIR, a das transcrições.
 """
@@ -711,10 +712,37 @@ def quem_faz(personagem: str) -> dict | None:
     return {"id": nome, "nome": ag.get("nome", nome), "versao": v["versao"], "desde": v["desde"]}
 
 
+def grava_paginas(saida: pathlib.Path, data: str, ep: dict) -> None:
+    """O roteiro do dia em HTML e, se houver log de pesquisa, a página dele."""
+    import paginas
+    (saida / "roteiros").mkdir(exist_ok=True)
+    log = ROOT / "research" / f"{data}.md"
+    (saida / "roteiros" / f"{data}.html").write_text(
+        paginas.roteiro(data, ep, com_pesquisa=log.exists()), encoding="utf-8")
+    if log.exists():
+        (saida / "pesquisa").mkdir(exist_ok=True)
+        (saida / "pesquisa" / f"{data}.html").write_text(
+            paginas.pesquisa(data, log.read_text(encoding="utf-8"), ep["numero"]), encoding="utf-8")
+
+
+def grava_mapa(saida: pathlib.Path) -> int:
+    """O mapa do site mora na raiz, um nível acima do estúdio, e lista todo
+    roteiro que já tem cópia aqui. Devolve quantos."""
+    import paginas
+    datas = [p.stem for p in (saida / "roteiros").glob("*.html")]
+    mapa, robots = paginas.mapa_do_site(datas, no_site(""))
+    (saida.parent / "sitemap.xml").write_text(mapa, encoding="utf-8")
+    (saida.parent / "robots.txt").write_text(robots, encoding="utf-8")
+    return len(datas)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--date", help="AAAA-MM-DD (padrão: o episódio mais recente)")
     ap.add_argument("--orfaos", action="store_true", help="lista passos do prompt sem personagem e sai")
+    ap.add_argument("--paginas-antigas", action="store_true",
+                    help="gera as páginas de roteiro e de pesquisa dos episódios que ainda não têm, e o mapa; "
+                         "não mexe nos dados do estúdio (depois: publica_site.py --todas-as-paginas)")
     a = ap.parse_args()
 
     if a.orfaos:
@@ -725,6 +753,20 @@ def main() -> int:
     data = a.date or sorted(p.stem for p in (ROOT / "episodes").glob("????-??-??.md"))[-1]
     saida = pathlib.Path(os.environ.get("ESTUDIO_DIR", ROOT / "site" / "estudio"))
     saida.mkdir(parents=True, exist_ok=True)
+
+    if a.paginas_antigas:
+        # As páginas só existem desde 03/11; antes o link ia para o GitHub.
+        # Aqui ganham página os episódios que ainda não têm, sem tocar na de
+        # quem já tem nem no ultimo.json, que é o que o site mostra.
+        feitas = []
+        for p in sorted((ROOT / "episodes").glob("????-??-??.md")):
+            if not (saida / "roteiros" / f"{p.stem}.html").exists():
+                grava_paginas(saida, p.stem, episodio(p.stem))
+                feitas.append(p.stem)
+        total = grava_mapa(saida)
+        print(f"{len(feitas)} páginas novas" + (f" ({feitas[0]} a {feitas[-1]})" if feitas else "")
+              + f"; {total} roteiros no mapa → {rel(str(saida.parent))}/sitemap.xml")
+        return 0
 
     elenco = {"contrato": CONTRATO, "personagens": [{**p, "situacao": p.get("situacao", "ativo"),
                                                      "instrucoes": instrucoes(p["id"]),
@@ -737,20 +779,8 @@ def main() -> int:
     escreve("elenco.json", elenco)
     escreve(f"{data}.json", dia)
     escreve("ultimo.json", dia)
-    import paginas
-    (saida / "roteiros").mkdir(exist_ok=True)
-    log = ROOT / "research" / f"{data}.md"
-    (saida / "roteiros" / f"{data}.html").write_text(
-        paginas.roteiro(data, dia["episodio"], com_pesquisa=log.exists()), encoding="utf-8")
-    if log.exists():
-        (saida / "pesquisa").mkdir(exist_ok=True)
-        (saida / "pesquisa" / f"{data}.html").write_text(
-            paginas.pesquisa(data, log.read_text(encoding="utf-8"), dia["episodio"]["numero"]), encoding="utf-8")
-    # O mapa do site mora na raiz, um nível acima do estúdio, e lista todos os
-    # roteiros que já têm cópia aqui.
-    mapa, robots = paginas.mapa_do_site([p.stem for p in (saida / "roteiros").glob("*.html")], no_site(""))
-    (saida.parent / "sitemap.xml").write_text(mapa, encoding="utf-8")
-    (saida.parent / "robots.txt").write_text(robots, encoding="utf-8")
+    grava_paginas(saida, data, dia["episodio"])
+    grava_mapa(saida)
     faltam = orfaos()
     if faltam:
         print(f"aviso: sem personagem no site: {', '.join(faltam)}", file=sys.stderr)

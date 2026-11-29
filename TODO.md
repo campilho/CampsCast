@@ -49,8 +49,16 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         (páginas fixas e os roteiros) e `site/robots.txt`; bucket policy
         nova colada pelo autor, site no ar, os dois com 200 e o podcast
         intacto (commit ae774d0).
-      - [ ] Do autor: enviar `sitemap.xml` em Sitemaps, no Search Console.
-        Depois, ver em Páginas quantos roteiros o Google indexou.
+        Enviado pelo autor no mesmo dia (na propriedade de domínio vai a URL
+        inteira): "Processado", 22 páginas encontradas. Não precisa reenviar;
+        o Google relê o mapa sozinho.
+        No mesmo dia, a Inspeção de URL: a página inicial já estava no
+        índice; o roteiro de 27/11, ainda não ("o Google não reconhece o
+        URL", com o mapa recém-lido). Os 45 episódios de antes de
+        03/11 ganharam página (`estudio.py --paginas-antigas`,
+        `publica_site.py --todas-as-paginas`): o mapa passa a 67 endereços.
+      - [ ] Sexta, 04/12, com o relatório: ver em Páginas quantas das 67 o
+        Google indexou e, em Desempenho, as primeiras impressões e buscas.
       - [ ] 14/12: primeira leitura de duas semanas do termômetro.
 - [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
       Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como

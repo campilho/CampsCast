@@ -347,7 +347,17 @@ mapa. O log de pesquisa fica fora do mapa: a página que deve aparecer na busca
 é a do roteiro. Os dois são chaves novas na raiz do bucket, e a bucket policy
 lista caminho a caminho: sem colar a policy nova (`--print-policy`), sobem e
 dão 403, como as capas deram. O mapa é entregue ao Google pelo Search Console
-(domínio verificado em 29/11), em Sitemaps.
+(domínio verificado em 29/11), em Sitemaps; na propriedade de domínio vai a URL
+inteira.
+
+As páginas de roteiro só existiam desde 03/11. Em 29/11 os 45 episódios
+anteriores ganharam página (e 42 deles, a do log de pesquisa, que começou em
+01/09):
+`python3 scripts/estudio.py --paginas-antigas` gera para quem ainda não tem,
+sem refazer as outras nem mexer no `ultimo.json`, e
+`python3 scripts/publica_site.py --todas-as-paginas` sobe todas. O mesmo par
+serve se um dia o site não subir depois do episódio: a página daquele dia fica
+na pasta e no mapa, mas não no bucket.
 
 ## Etapas
 

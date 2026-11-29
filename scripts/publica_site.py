@@ -21,6 +21,7 @@ Uso:
     python3 scripts/estudio.py               # gera os dados do estúdio
     python3 scripts/publica_site.py --dry-run   # lista o que subiria
     python3 scripts/publica_site.py             # sobe
+    python3 scripts/publica_site.py --todas-as-paginas   # e o roteiro e o log de todos os dias
 """
 from __future__ import annotations
 
@@ -66,8 +67,9 @@ class Recusa(RuntimeError):
     pass
 
 
-def lista(site: pathlib.Path = SITE) -> list[tuple[pathlib.Path, str, str, str]]:
-    """(arquivo, chave, tipo, cache) de tudo o que sobe, com o HTML no fim."""
+def lista(site: pathlib.Path = SITE, todas_as_paginas: bool = False) -> list[tuple[pathlib.Path, str, str, str]]:
+    """(arquivo, chave, tipo, cache) de tudo o que sobe, com o HTML no fim.
+    `todas_as_paginas` sobe também o roteiro e o log dos dias anteriores."""
     try:
         hoje = json.loads((site / "estudio" / "ultimo.json").read_text(encoding="utf-8")).get("data")
     except (OSError, ValueError, AttributeError):
@@ -81,7 +83,7 @@ def lista(site: pathlib.Path = SITE) -> list[tuple[pathlib.Path, str, str, str]]
             raise Recusa(f"site/{chave} cairia em cima do podcast ({chave}); nada foi enviado.")
         if chave in FORA or DIA.match(chave) or p.suffix not in TIPOS:
             continue
-        if (m := PAGINA_DO_DIA.match(chave)) and m.group(2) != hoje:
+        if (m := PAGINA_DO_DIA.match(chave)) and m.group(2) != hoje and not todas_as_paginas:
             continue
         tipo, cache = TIPOS[p.suffix]
         itens.append((p, chave, tipo, cache))
@@ -102,11 +104,14 @@ def publica(itens, put, bucket: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sobe o site para o S3, sem tocar no podcast.")
     ap.add_argument("--dry-run", action="store_true", help="só lista o que subiria")
+    ap.add_argument("--todas-as-paginas", action="store_true",
+                    help="sobe também o roteiro e o log de todos os dias, não só o de hoje "
+                         "(uma vez, depois do estudio.py --paginas-antigas)")
     ap.add_argument("--site", type=pathlib.Path, default=SITE, help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     try:
-        itens = lista(args.site)
+        itens = lista(args.site, args.todas_as_paginas)
     except Recusa as e:
         print(f"ERRO: {e}", file=sys.stderr)
         return 1

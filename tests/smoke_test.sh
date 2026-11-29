@@ -3018,6 +3018,20 @@ linhas = [
 PY
 ESTUDIO_DIR="$EST_DIR/saida" TRANSCRICOES_DIR="$EST_DIR" METRICAS_ARQ="$EST_DIR/metricas.jsonl" \
   python3 scripts/estudio.py --date "$FIXTURE_DATE" >/dev/null 2>&1
+# 29/11: os episódios de antes de 03/11 ganham página uma vez, com
+# --paginas-antigas, sem refazer a de quem já tem nem mexer no ultimo.json.
+cat > "episodes/1969-12-31.md" <<'MD'
+---
+date: 1969-12-31
+episode: 1
+title: Episódio antigo de teste
+words: 5
+---
+Antigo.
+MD
+echo "<!-- marca -->" >> "$EST_DIR/saida/roteiros/${FIXTURE_DATE}.html"
+ESTUDIO_DIR="$EST_DIR/saida" TRANSCRICOES_DIR="$EST_DIR" METRICAS_ARQ="$EST_DIR/metricas.jsonl" \
+  python3 scripts/estudio.py --paginas-antigas >/dev/null 2>&1
 EST_OK="$(python3 - "$EST_DIR/saida/${FIXTURE_DATE}.json" "$ROOT" <<'PY' 2>&1
 import json, sys
 texto = open(sys.argv[1]).read()
@@ -3047,7 +3061,11 @@ assert sys.argv[2] not in rot + pes, "caminho da máquina na página pública"
 # 29/11: o mapa do site para o Search Console, na raiz, com todo roteiro que
 # tem cópia na pasta (o de hoje e os que já estavam), e sem o log de pesquisa.
 import xml.etree.ElementTree as ET
-(saida / "roteiros" / "1969-12-31.html").write_text("x")
+antigo = (saida / "roteiros" / "1969-12-31.html").read_text()
+assert "Episódio antigo de teste" in antigo and "<p>Antigo.</p>" in antigo, antigo
+assert "Log de pesquisa" not in antigo and not (saida / "pesquisa" / "1969-12-31.html").exists(), "log que não existe"
+assert "<!-- marca -->" in rot, "refez a página de quem já tinha"
+assert json.load(open(saida / "ultimo.json"))["data"] == "1970-01-01", "mexeu no ultimo.json"
 (saida / "roteiros" / "LEIAME.html").write_text("x")
 import importlib; sys.path.insert(0, "scripts"); paginas = importlib.import_module("paginas")
 mapa, robots = paginas.mapa_do_site([p.stem for p in (saida / "roteiros").glob("*.html")], base + "/")
@@ -3060,13 +3078,14 @@ assert robots.endswith(f"Sitemap: {base}/sitemap.xml\n") and "Disallow:\n" in ro
 # o que o estudio.py gravou na raiz do site é o mesmo mapa, com o roteiro do dia
 gravado = (saida.parent / "sitemap.xml").read_text()
 assert f"<loc>{base}/estudio/roteiros/1970-01-01.html</loc>" in gravado and "pesquisa" not in gravado, gravado
+assert f"<loc>{base}/estudio/roteiros/1969-12-31.html</loc>" in gravado, gravado
 assert (saida.parent / "robots.txt").read_text() == robots
 print("ok")
 PY
 )"
-rm -rf "$EST_DIR"; rm -f "episodes/${FIXTURE_DATE}.md" "research/${FIXTURE_DATE}.md"
+rm -rf "$EST_DIR"; rm -f "episodes/${FIXTURE_DATE}.md" "research/${FIXTURE_DATE}.md" "episodes/1969-12-31.md"
 if [[ "$EST_OK" == "ok" ]]; then
-  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site, e o sitemap lista os roteiros"
+  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site, as antigas uma vez, e o sitemap lista os roteiros"
 else
   bad "dados do estúdio errados: $EST_OK"
 fi
@@ -3414,6 +3433,9 @@ with tempfile.TemporaryDirectory() as d:
     # o mapa muda a cada episódio; o robots.txt quase nunca
     assert tipos["sitemap.xml"] == ("application/xml; charset=utf-8", "max-age=300"), tipos
     assert tipos["robots.txt"] == ("text/plain; charset=utf-8", "max-age=86400"), tipos
+    # uma vez, depois do --paginas-antigas: sobem também as páginas dos dias anteriores
+    todas = {c for _, c, _, _ in ps.lista(s, todas_as_paginas=True)}
+    assert todas - set(chaves) == {"estudio/roteiros/2026-10-30.html"}, todas - set(chaves)
 
     # cada chave que sobe está aberta na policy
     abertos = bucket_policy("b")["Statement"][1]["Resource"]
