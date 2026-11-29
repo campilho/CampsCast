@@ -22,6 +22,29 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
       4.8) sai na terça, 01/12, se o autor escrever: `divulga.py --semana
       2026-W48 --marca agendado --minutos N`. Dezembro: se até ~26/12 não
       houver post, escolher entre as pautas de 05, 12, 19 e 26/12.
+- [ ] **Planos aprovados em 28/11:**
+      [Editor 1.5, o título que alguém procura](docs/plano-editor-1-5.md)
+      (só o `title`: o nome procurado nos primeiros 40 caracteres; medido
+      pela posição na busca do Spotify; ensaio 07–11/12, produção 14/12) e
+      [Divulgador 2.0](docs/plano-divulgador-2.md) (termômetro da semana sem
+      modelo, links rastreáveis por canal, um canal por vez a partir de
+      05/01, nada pago na primeira versão).
+      - [x] 28/11: `?de=` contado pelo `acessos_site.py` (só os canais de
+        `config/divulgacao.json`), frase na página de privacidade (sobe com o
+        site na segunda) e `scripts/termometro.py` na sexta do relatório, em
+        sombra. Primeira leitura (21–27/11) em `logs/termometro-2026-11-27.md`.
+      - [x] 29/11, do autor: campo `cs-uri-query` no registro do CloudFront
+        (aparece desde 00:01), link `amigos` no Spotify for Creators (no
+        episódio 58; abre o episódio), app no Spotify for Developers com a
+        chave no `.env`, domínio verificado no Search Console (o TXT do
+        Google entrou junto do SPF e do encaminhamento; MX intacto). A busca
+        do Spotify funciona com a chave do app: na semana 21–27/11, o
+        CampsCast fica fora dos 10 primeiros nos cinco nomes da semana.
+        Conferido no mesmo dia: um `?de=teste` (por `curl`, que conta como
+        robô) chegou ao registro das 00:06 com a query `de=teste`, mesmo sem
+        a política de cache repassar a query.
+      - [ ] 14/12: primeira leitura de duas semanas do termômetro. Propor um
+        sitemap ao Search Console (mexe no site: pede o OK do autor).
 - [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
       Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como
       modelo pequeno (fixado no `run_episode.sh`, como o 4.5 estava). Cada uma

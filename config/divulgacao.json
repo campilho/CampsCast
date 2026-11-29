@@ -3,6 +3,8 @@
   "dia_do_post": 2,
   "hora_do_post": "12:00",
   "limite_caracteres": 2200,
+  "_canais_site": "Os valores de ?de= que o scripts/acessos_site.py conta, um por canal em teste (docs/plano-divulgador-2.md): campscast.com.br/?de=whatsapp. Qualquer outro valor é contado como '(outro)', sem o texto. Canal novo entra aqui antes do primeiro link.",
+  "canais_site": ["whatsapp", "linkedin", "instagram", "amigos", "youtube", "email"],
   "primeiro_comentario": [
     {"rotulo": "🎧 Spotify", "url": "https://open.spotify.com/show/5toSeNQlZxjbCAFPA1gAuJ"},
     {"rotulo": "🍎 Apple Podcasts", "url": "https://podcasts.apple.com/br/podcast/campscast/id6809631318"},

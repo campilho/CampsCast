@@ -22,7 +22,16 @@ foi contado, e o de hoje cresce até fechar.
 Aceita os formatos JSON (uma linha por pedido) e W3C/texto (com `#Fields:`),
 comprimidos ou não. Os nomes de campo são os do CloudFront: `date`, `time`,
 `c-ip`, `cs-uri-stem`, `sc-status`, `cs(Referer)`, `cs(User-Agent)`, `x-edge-location`
-(o ponto da rede da AWS que atendeu, que indica a região; o registro não tem país).
+(o ponto da rede da AWS que atendeu, que indica a região; o registro não tem país)
+e `cs-uri-query`.
+
+O `?de=` dos links de divulgação (Divulgador 2.0, docs/plano-divulgador-2.md):
+`campscast.com.br/?de=whatsapp` conta uma página vista vinda do WhatsApp. Só
+vira contagem o canal da lista `canais_site` do config/divulgacao.json; o resto
+é "(outro)", para que nada escrito à mão na barra de endereço, como um nome ou
+um e-mail, chegue ao arquivo guardado. O CloudFront só grava a query se o campo
+`cs-uri-query` estiver entre os campos escolhidos do registro (não estava em
+28/11: o autor acrescenta no console).
 """
 from __future__ import annotations
 
@@ -49,6 +58,23 @@ ROBO = re.compile(r"bot|crawl|spider|slurp|scrap|curl|wget|python|go-http|java/|
                   r"headless|phantom|monitor|uptime|check|feed|fetch|preview|http-client|axios|"
                   r"node-fetch|scan|zgrab|masscan|nmap|nuclei|^-$|^$", re.I)
 CELULAR = re.compile(r"mobile|android|iphone|ipad|ipod", re.I)
+
+
+def canais() -> frozenset[str]:
+    try:
+        conf = json.loads((ROOT / "config" / "divulgacao.json").read_text(encoding="utf-8"))
+        return frozenset(str(c).lower() for c in conf.get("canais_site", []))
+    except (OSError, ValueError):
+        return frozenset()
+
+
+def canal(query: str, lista: frozenset[str]) -> str:
+    """O valor de `de` na query, se for um canal da lista; "(outro)" se não."""
+    valores = urllib.parse.parse_qs(query or "").get("de")
+    if not valores:
+        return ""
+    v = valores[0].strip().lower()
+    return v if v in lista else "(outro)"
 
 
 def campo(r: dict, *nomes: str) -> str:
@@ -94,12 +120,13 @@ def conta(textos) -> dict[str, dict]:
     """Contagens por dia (horário de Brasília) de todos os registros dados."""
     dias: dict[str, dict] = defaultdict(lambda: {
         "pedidos": 0, "paginas_gente": 0, "paginas_robo": 0, "visitantes": 0,
-        "paginas": Counter(), "origens": Counter(), "dispositivo": Counter(), "paises": Counter(),
-        "bordas": Counter(),
+        "paginas": Counter(), "origens": Counter(), "de": Counter(), "dispositivo": Counter(),
+        "paises": Counter(), "bordas": Counter(),
         "feed_leituras": 0, "feed_leitores": 0, "audio_downloads": Counter()})
     visitantes: dict[str, set] = defaultdict(set)
     leitores: dict[str, set] = defaultdict(set)
     baixados: dict[str, set] = defaultdict(set)
+    lista = canais()
     for texto in textos:
         for r in registros(texto):
             data, hora = campo(r, "date"), campo(r, "time")
@@ -144,6 +171,11 @@ def conta(textos) -> dict[str, dict]:
                     d["origens"][ref] += 1
                 elif not ref:
                     d["origens"]["(direto)"] += 1
+                # A query vem crua do registro (campo() desfaria a codificação
+                # antes da hora); o parse_qs a decodifica uma vez só.
+                de = canal(str(r.get("cs-uri-query") or ""), lista)
+                if de:
+                    d["de"][de] += 1
     saida = {}
     for dia, d in dias.items():
         d["visitantes"] = len(visitantes[dia])
@@ -188,9 +220,13 @@ def resumo(hist: dict) -> str:
     pag = sum(dias[d]["paginas_gente"] for d in ult)
     vis = sum(dias[d]["visitantes"] for d in ult)
     aud = sum(sum(dias[d]["audio_downloads"].values()) for d in ult)
+    de = Counter()
+    for d in ult:
+        de.update(dias[d].get("de", {}))
+    links = ("; pelos links de divulgação, " + ", ".join(f"{c} {n}" for c, n in de.most_common())) if de else ""
     return (f"Acessos ao site: {len(dias)} dias guardados ({min(dias)} a {max(dias)}); nos últimos "
             f"{len(ult)}, {pag} páginas vistas por gente, ~{vis} visitantes por dia somados, "
-            f"{aud} downloads de áudio direto do site.")
+            f"{aud} downloads de áudio direto do site{links}.")
 
 
 def main(argv: list[str] | None = None) -> int:

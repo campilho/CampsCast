@@ -196,6 +196,14 @@ finaliza() {
         python3 scripts/trafego_github.py >>"$LOG" 2>&1 \
           || log "AVISO: tráfego do GitHub não lido; o episódio não é afetado."
       fi
+      # Termômetro da semana (scripts/termometro.py): o que esquentou fora do
+      # programa, das paradas de podcast ao Hacker News, em logs/. Sombra do
+      # Divulgador 2.0 (docs/plano-divulgador-2.md): não entra em prompt
+      # nenhum, e falha vira aviso. TERMOMETRO=0 desliga.
+      if [[ "${TERMOMETRO:-1}" == "1" ]]; then
+        python3 scripts/termometro.py --data "$EPISODE_DATE" >>"$LOG" 2>&1 \
+          || log "AVISO: termômetro da semana falhou; o episódio não é afetado."
+      fi
     fi
     # Acessos ao site (scripts/acessos_site.py): os registros do CloudFront
     # ficam 7 dias no bucket privado; lendo todo dia, nenhum se perde. Só

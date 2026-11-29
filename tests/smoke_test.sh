@@ -82,6 +82,9 @@ export TRAFEGO_GITHUB=0
 # Os acessos ao site leem o bucket dos registros na AWS; desligado aqui, e a
 # seção dele lê arquivos locais.
 export ACESSOS_SITE=0
+# O termômetro da semana lê as paradas de podcast e o Hacker News de verdade, na
+# sexta do relatório. Desligado aqui; a seção dele usa arquivos locais.
+export TERMOMETRO=0
 
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; PASS=$((PASS+1)); }
 bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=$((FAIL+1)); }
@@ -3298,6 +3301,7 @@ assert "ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5" in amb.splitlines(), "mo
 # O que lê a AWS ou o GitHub de verdade não roda no ensaio (20/11: os quatro
 # ensaios do Editor 1.2 tentaram ler os registros de acesso do site).
 assert "ACESSOS_SITE=0" in amb.splitlines() and "TRAFEGO_GITHUB=0" in amb.splitlines(), "acessos/tráfego ligados no ensaio"
+assert "TERMOMETRO=0" in amb.splitlines(), "termômetro ligado no ensaio"
 assert os.path.realpath((ens / "onde").read_text().strip()) == os.path.realpath(copia), "agente fora da cópia"
 assert json.loads((copia / "logs" / "estado.json").read_text())["estado"] == "ok"
 reg = json.loads((copia / "metricas" / "execucoes.jsonl").read_text().splitlines()[-1])
@@ -4524,9 +4528,10 @@ d = pathlib.Path(tempfile.mkdtemp()); (d / "logs").mkdir()
 erros = []
 CEL = "Mozilla/5.0 (Linux; Android 14) Mobile Safari"
 PC = "Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/130"
-def j(data, hora, ip, uri, status, ua, ref="-", pais="BR"):
+def j(data, hora, ip, uri, status, ua, ref="-", pais="BR", q="-"):
     return json.dumps({"date": data, "time": hora, "c-ip": ip, "cs-uri-stem": uri, "sc-status": status,
-                       "cs(User-Agent)": ua, "cs(Referer)": ref, "c-country": pais, "x-edge-location": "GRU3-P1"})
+                       "cs(User-Agent)": ua, "cs(Referer)": ref, "c-country": pais, "x-edge-location": "GRU3-P1",
+                       "cs-uri-query": q})
 linhas = [
     j("2026-11-21", "12:00:00", "200.1.1.1", "/", "200", CEL, "https://www.linkedin.com/feed/"),
     j("2026-11-21", "12:00:05", "200.1.1.1", "/estudio/", "200", CEL, "https://campscast.com.br/"),
@@ -4541,6 +4546,16 @@ linhas = [
     # 01:30 UTC de 22/11 ainda é 21/11 em Brasília
     j("2026-11-22", "01:30:00", "177.4.4.4", "/", "200", CEL, "https://l.instagram.com/"),
 ]
+# O ?de= dos links de divulgação (Divulgador 2.0, Fase 0): só o canal da lista
+# do config/divulgacao.json vira contagem; o resto é "(outro)", para que nada
+# escrito na barra de endereço, como um e-mail, chegue ao arquivo guardado.
+(d / "logs" / "c.json").write_text("\n".join([
+    j("2026-11-21", "16:00:00", "201.5.5.5", "/", "200", CEL, q="de=whatsapp"),
+    j("2026-11-21", "16:00:30", "201.5.5.5", "/estudio/", "200", CEL, q="utm_source=x&de=LinkedIn"),
+    j("2026-11-21", "16:01:00", "201.6.6.6", "/", "200", CEL, q="de=joao%40exemplo.com"),
+    j("2026-11-21", "16:02:00", "66.249.1.1", "/", "200", "Googlebot/2.1", "-", "US", q="de=whatsapp"),
+    j("2026-11-21", "16:03:00", "201.7.7.7", "/capa/capa.css", "200", CEL, q="de=whatsapp"),
+]))
 (d / "logs" / "a.json.gz").write_bytes(gzip.compress("\n".join(linhas[:6]).encode()))
 w3c = ("#Version: 1.0\n#Fields: date time c-ip cs-uri-stem sc-status cs(User-Agent) cs(Referer) c-country\n"
        + "\n".join("\t".join(json.loads(l)[k] for k in ["date", "time", "c-ip", "cs-uri-stem", "sc-status",
@@ -4554,34 +4569,193 @@ if r.returncode != 0:
 saida = (d / "acessos.json").read_text()
 h = json.loads(saida)["dias"]
 x = h.get("2026-11-21", {})
-esperado = {"pedidos": 11, "paginas_gente": 4, "paginas_robo": 1, "visitantes": 3, "feed_leituras": 2, "feed_leitores": 1}
+esperado = {"pedidos": 16, "paginas_gente": 7, "paginas_robo": 2, "visitantes": 5, "feed_leituras": 2, "feed_leitores": 1}
 for k, v in esperado.items():
     if x.get(k) != v:
         erros.append(f"{k}: {x.get(k)} (esperado {v})")
 if x.get("audio_downloads") != {"2026-11-23.mp3": 1}:
     erros.append(f"áudio: {x.get('audio_downloads')}")
-if x.get("origens") != {"linkedin.com": 1, "(direto)": 1, "l.instagram.com": 1}:
+if x.get("origens") != {"(direto)": 4, "linkedin.com": 1, "l.instagram.com": 1}:
     erros.append(f"origens: {x.get('origens')}")
-if x.get("dispositivo") != {"celular": 3, "computador": 1} or x.get("paises", {}).get("BR") != 3 \
-        or x.get("bordas", {}).get("GRU") != 3:
+if x.get("de") != {"whatsapp": 1, "linkedin": 1, "(outro)": 1}:
+    erros.append(f"de: {x.get('de')}")
+if x.get("dispositivo") != {"celular": 6, "computador": 1} or x.get("paises", {}).get("BR") != 6 \
+        or x.get("bordas", {}).get("GRU") != 6:
     erros.append(f"dispositivo/país: {x.get('dispositivo')} {x.get('paises')}")
 if "2026-11-22" in h:
     erros.append("01:30 UTC de 22/11 devia contar em 21/11 (Brasília)")
-for vazado in ("200.1.1.1", "189.2.2.2", "Mozilla", "AppleCoreMedia", "Googlebot"):
+for vazado in ("200.1.1.1", "189.2.2.2", "Mozilla", "AppleCoreMedia", "Googlebot", "joao", "utm_source"):
     if vazado in saida:
         erros.append(f"vazou {vazado} no arquivo guardado")
 # Releitura com só metade da janela (o dia saindo dos 7 dias): não diminui.
 (d / "logs" / "a.json.gz").unlink()
 subprocess.run([sys.executable, "scripts/acessos_site.py", "--dir", str(d / "logs")], capture_output=True, env=amb)
-if json.loads((d / "acessos.json").read_text())["dias"]["2026-11-21"]["pedidos"] != 11:
+if json.loads((d / "acessos.json").read_text())["dias"]["2026-11-21"]["pedidos"] != 16:
     erros.append("dia pela metade apagou a contagem maior")
 print("; ".join(erros) or "ok")
 PYACS
 )"
 if [[ "$ACS" == "ok" ]] && grep -q 'ACESSOS_SITE:-1' scripts/run_episode.sh; then
-  ok "acessos ao site: contagens por dia em Brasília, gente e robô à parte, sem IP nem navegador guardados; dia só cresce"
+  ok "acessos ao site: contagens por dia em Brasília, gente e robô à parte, sem IP nem navegador guardados; dia só cresce; ?de= só da lista de canais"
 else
   bad "acessos ao site: $ACS"
+fi
+
+# ------------------------------------------------------- termômetro da semana
+# Fase 0 do Divulgador 2.0 (docs/plano-divulgador-2.md): o que esquentou fora do
+# programa, sem modelo e em sombra. Tudo local: arquivos file:// no lugar das
+# paradas, do Hacker News e do Hugging Face, e um servidor na própria máquina
+# no lugar do token e da busca do Spotify. A chave não pode aparecer em nada.
+head_ "Termômetro da semana"
+TRM="$(python3 - <<'PYTRM' 2>&1
+import base64, http.server, json, os, pathlib, subprocess, sys, tempfile, threading
+d = pathlib.Path(tempfile.mkdtemp()); erros = []
+def grava(nome, texto):
+    (d / nome).write_text(texto if isinstance(texto, str) else json.dumps(texto), encoding="utf-8")
+    return "file://" + str(d / nome)
+apple = {"feed": {"entry": [
+    {"im:name": {"label": "Papo de IA Semanal"}, "im:artist": {"label": "Fulano"},
+     "summary": {"label": "Inteligência artificial toda semana"}, "id": {"attributes": {"im:id": "111"}}},
+    {"im:name": {"label": "Games e Mais"}, "im:artist": {"label": "Beltrano"},
+     "summary": {"label": "eu ia falar de jogos"}, "id": {"attributes": {"im:id": "222"}}},
+    {"im:name": {"label": "CampsCast"}, "im:artist": {"label": "nós"},
+     "summary": {"label": "IA todo dia"}, "id": {"attributes": {"im:id": "6809631318"}}}]}}
+spotify = [
+    {"showName": "Só no Spotify: IA", "showPublisher": "X", "showDescription": "", "showUri": "spotify:show:aaa", "chartRankMove": "UP"},
+    {"showName": "Papo de IA Semanal", "showPublisher": "Fulano", "showDescription": "", "showUri": "spotify:show:bbb", "chartRankMove": "DOWN"},
+    {"showName": "CampsCast", "showPublisher": "nós", "showDescription": "", "showUri": "spotify:show:5toSeNQlZxjbCAFPA1gAuJ"}]
+em_alta = [
+    {"showName": "Economia Já", "episodeName": "Pânico na IA? O que muda", "episodeDescription": ""},
+    {"showName": "Economia Já", "episodeName": "O dólar e os juros", "episodeDescription": "a IA aparece de passagem"},
+    {"showName": "Contos", "episodeName": "Eu ia sair, mas fiquei", "episodeDescription": ""}]
+# RSS cortado no meio do terceiro item: os dois completos têm de sair.
+rss = ("<?xml version='1.0'?><rss version='2.0'><channel><title>p</title>"
+       "<item><title>A volta de Jensen Huang à NVIDIA</title><pubDate>Thu, 26 Nov 2026 10:00:00 -0300</pubDate></item>"
+       "<item><title>Episódio velho sobre o Claude</title><pubDate>Mon, 02 Nov 2026 10:00:00 -0300</pubDate></item>"
+       "<item><title>Cortado no mei")
+entidade = "<?xml version='1.0'?><!DOCTYPE r [<!ENTITY x 'y'>]><rss><channel><item><title>&x;</title></item></channel></rss>"
+hn = {"hits": [
+    {"title": "Nvidia Reinstates Jensen Huang as CEO", "points": 2800, "num_comments": 3800, "objectID": "1", "created_at_i": 1795694400},
+    {"title": "Claude sabotaging ML research tasks?", "points": 700, "num_comments": 300, "objectID": "2", "created_at_i": 1795694400},
+    {"title": "Google shuts down a photo app", "points": 900, "num_comments": 10, "objectID": "3", "created_at_i": 1795694400},
+    {"title": "Old AI story from last month", "points": 5000, "num_comments": 1, "objectID": "4", "created_at_i": 1792497600},
+    {"title": "GPT 6.2 Astra Solves a Historical Mystery", "points": 500, "num_comments": 50, "objectID": "5", "created_at_i": 1795694400},
+    {"title": "Astra and the AI benchmark wars", "points": 300, "num_comments": 5, "objectID": "6", "created_at_i": 1795694400}]}
+hf = [{"id": "thinkingmachines/Inkling-2-Mini", "trendingScore": 900, "likes": 6000, "downloads": 1, "pipeline_tag": "image-text-to-text", "createdAt": "2026-11-17T00:00:00Z"},
+      {"id": "unsloth/Inkling-2-Mini-GGUF", "trendingScore": 800, "likes": 1600, "downloads": 1, "createdAt": "2026-11-20T00:00:00Z"}]
+grava("lookup-111.json", {"results": [{"collectionName": "Papo de IA Semanal", "feedUrl": grava("feed1.xml", rss)}]})
+grava("busca.json", {"results": [{"collectionName": "Só no Spotify: IA", "feedUrl": grava("feed2.xml", entidade)},
+                                 {"collectionName": "Outro", "feedUrl": "file:///nao/existe"}]})
+# O Spotify falso: só dá token para a chave certa, e a busca só com o token.
+ID, SEG = "id-teste", "segredo-teste-123"
+class Falso(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def responde(self, codigo, corpo):
+        self.send_response(codigo); self.send_header("Content-Type", "application/json"); self.end_headers()
+        self.wfile.write(json.dumps(corpo).encode())
+    def do_POST(self):
+        certo = "Basic " + base64.b64encode(f"{ID}:{SEG}".encode()).decode()
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        self.responde(200, {"access_token": "tok-1"}) if self.headers.get("Authorization") == certo else self.responde(401, {})
+    def do_GET(self):
+        if self.headers.get("Authorization") != "Bearer tok-1":
+            return self.responde(401, {})
+        self.responde(200, {"episodes": {"items": [
+            {"name": "Outro programa fala de NVIDIA", "release_date": "2026-11-25", "languages": ["pt-BR"]},
+            None,
+            {"name": "Um Claude interno diz ter provado VP ≠ VNP, e Huang volta à NVIDIA", "release_date": "2026-11-24", "languages": ["pt"]},
+            {"name": "Nvidia earnings", "release_date": "2026-11-20", "languages": ["en"]}]}})
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Falso); porta = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+conf = json.loads(pathlib.Path("config/termometro.json").read_text(encoding="utf-8"))
+f = conf["fontes"]
+f["apple_tecnologia"]["url"] = grava("apple.json", apple)
+f["apple_lookup"]["url"] = "file://" + str(d / "lookup-{id}.json")
+f["apple_busca"]["url"] = "file://" + str(d / "busca.json")
+f["spotify_tecnologia"]["url"] = grava("spotify.json", spotify)
+f["spotify_episodios"]["url"] = grava("em_alta.json", em_alta)
+f["hacker_news"]["url"] = grava("hn.json", hn)
+f["hugging_face"]["url"] = "file://" + str(d / "hf-nao-existe.json")
+f["spotify_token"]["url"] = f"http://127.0.0.1:{porta}/token"
+f["spotify_busca"]["url"] = f"http://127.0.0.1:{porta}/search?q={{termo}}&market={{mercado}}"
+cfg = d / "cfg.json"; cfg.write_text(json.dumps(conf))
+eps = d / "episodes"; eps.mkdir()
+(eps / "2026-11-24.md").write_text("---\ndate: 2026-11-24\nepisode: 60\ntitle: Um Claude interno diz ter provado VP ≠ VNP, e Huang volta à NVIDIA\n"
+                                   "topics:\n  - title: A Anthropic e a prova\n    source_url: https://x.test\n---\ntexto\n", encoding="utf-8")
+(eps / "2026-11-10.md").write_text("---\ndate: 2026-11-10\nepisode: 50\ntitle: Fora da semana, sobre a Meta\n---\n", encoding="utf-8")
+(d / "saida").mkdir()
+(d / "saida" / "termometro-2026-11-20.json").write_text(json.dumps(
+    {"ate": "2026-11-20", "nomes": [{"nome": "NVIDIA", "hn_historias": 1, "hn_pontos": 100}]}))
+amb = {"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/tmp")}
+def roda(env_extra, saida):
+    return subprocess.run([sys.executable, "scripts/termometro.py", "--data", "2026-11-27", "--config", str(cfg),
+                           "--episodios", str(eps), "--env", str(d / "sem.env"), "--saida", str(d / "saida" / saida)],
+                          capture_output=True, text=True, env={**amb, **env_extra})
+r1 = roda({}, "sem-chave")
+(d / "chave.env").write_text(f"SPOTIFY_CLIENT_ID={ID}\nSPOTIFY_CLIENT_SECRET='{SEG}'\nOUTRA=nao-carrega\n")
+r2 = subprocess.run([sys.executable, "scripts/termometro.py", "--data", "2026-11-27", "--config", str(cfg),
+                     "--episodios", str(eps), "--env", str(d / "chave.env"), "--saida", str(d / "saida" / "termometro-2026-11-27")],
+                    capture_output=True, text=True, env=amb)
+r3 = roda({"SPOTIFY_CLIENT_ID": ID, "SPOTIFY_CLIENT_SECRET": "errado"}, "chave-errada")
+srv.shutdown()
+for nome, r in (("sem chave", r1), ("com chave", r2), ("chave errada", r3)):
+    if r.returncode != 0:
+        erros.append(f"{nome}: rc {r.returncode} {r.stderr[-300:]}")
+md1 = (d / "saida" / "sem-chave.md").read_text()
+md = (d / "saida" / "termometro-2026-11-27.md").read_text()
+js = json.loads((d / "saida" / "termometro-2026-11-27.json").read_text())
+md3 = (d / "saida" / "chave-errada.md").read_text()
+nv = next(n for n in js["nomes"] if n["nome"] == "NVIDIA")
+go = next(n for n in js["nomes"] if n["nome"] == "Google")
+op = next(n for n in js["nomes"] if n["nome"] == "OpenAI")
+if (nv["hn_historias"], nv["podcasts_br"], nv["nossos"], nv["nosso_titulo"]) != (1, 1, ["2026-11-24"], ["2026-11-24"]):
+    erros.append(f"NVIDIA: {nv}")
+if go["hn_historias"] or any("Google shuts" in h["titulo"] for h in js["hacker_news"]):
+    erros.append("big tech sem IA no título entrou no Hacker News")
+if any("Old AI story" in h["titulo"] for h in js["hacker_news"]):
+    erros.append("história fora da semana entrou")
+if op["hn_historias"] != 1:
+    erros.append(f"GPT 6.2 (com espaço) não contou para a OpenAI: {op}")
+if [e["episodio"] for e in js["episodios_em_alta"]] != ["Pânico na IA? O que muda"]:
+    erros.append(f"episódios em alta: {[e['episodio'] for e in js['episodios_em_alta']]}")
+progs = {p["nome"]: p for p in js["programas_de_ia"]}
+if set(progs) != {"Papo de IA Semanal", "Só no Spotify: IA"}:
+    erros.append(f"programas de IA: {sorted(progs)}")
+elif progs["Papo de IA Semanal"]["posicoes"] != {"Apple": 1, "Spotify": 2} \
+        or progs["Papo de IA Semanal"]["episodios"] != [{"titulo": "A volta de Jensen Huang à NVIDIA", "data": "2026-11-26"}] \
+        or progs["Só no Spotify: IA"]["episodios"] is not None:
+    erros.append(f"programa de IA: {progs}")
+if js["nosso_nas_paradas"] != {"apple": 3, "spotify": 3}:
+    erros.append(f"nosso nas paradas: {js['nosso_nas_paradas']}")
+if "| NVIDIA | 1 (2800 pts) | 1 | — | 24/11 (título) | 100 pts |" not in md or "HN na semana até 20/11" not in md:
+    erros.append("tabela dos nomes com a semana anterior")
+if "- Astra (2 vezes)" not in md:
+    erros.append("termo fora da lista")
+if "Hugging Face:" not in md or "entidade" not in md:
+    erros.append("falhas não listadas")
+if "Sem chave" not in md1:
+    erros.append("sem chave não disse")
+busca = js.get("busca") or []
+if not busca or busca[0]["termo"] != "NVIDIA" or busca[0]["nosso"] != {"pos": 2, "data": "2026-11-24"} \
+        or [x["portugues"] for x in busca[0]["resultados"]] != [True, True, False]:
+    erros.append(f"busca: {busca[:1]}")
+if "CampsCast em 2º (ep. de 24/11)" not in md:
+    erros.append("posição na busca no texto")
+if "token do Spotify: HTTP 401" not in md3:
+    erros.append("chave errada não virou falha")
+for nome, texto in (("md", md), ("json", json.dumps(js)), ("saída", r2.stdout + r2.stderr), ("md3", md3 + r3.stdout + r3.stderr)):
+    if SEG in texto or "tok-1" in texto or "errado" in texto:
+        erros.append(f"chave do Spotify vazou em {nome}")
+r = subprocess.run([sys.executable, "scripts/termometro.py", "--config", str(d / "nao.json")], capture_output=True, text=True, env=amb)
+if r.returncode != 2:
+    erros.append(f"configuração ausente devia dar 2: {r.returncode}")
+print("; ".join(erros) or "ok")
+PYTRM
+)"
+if [[ "$TRM" == "ok" ]] && grep -q 'TERMOMETRO:-1' scripts/run_episode.sh && grep -q 'scripts/termometro.py' scripts/run_episode.sh; then
+  ok "termômetro: paradas, programas de IA e o RSS cortado, Hacker News, nomes e semana anterior, busca do Spotify; falha não para; chave não vaza; sexta do relatório"
+else
+  bad "termômetro: $TRM"
 fi
 
 # ------------------------------------------------------------- prints do site

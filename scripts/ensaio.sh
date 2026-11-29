@@ -229,8 +229,9 @@ TESTE+=("VARREDURA=${VARREDURA:-0}")
 # ensaio fica desligada, a menos que se peça (LIMITES_MAX=1).
 TESTE+=("LIMITES_MAX=${LIMITES_MAX:-0}")
 # Os acessos ao site e o tráfego do GitHub leem a AWS e o GitHub de verdade, e
-# gravam em privado/ da produção; no ensaio, desligados.
-TESTE+=("ACESSOS_SITE=0" "TRAFEGO_GITHUB=0")
+# gravam em privado/ da produção; no ensaio, desligados. O termômetro da semana
+# lê as paradas e o Hacker News de agora, não os do dia ensaiado: desligado.
+TESTE+=("ACESSOS_SITE=0" "TRAFEGO_GITHUB=0" "TERMOMETRO=0")
 [[ -n "$CLI" ]] && TESTE+=("CLAUDE_BIN=$CLI")
 echo
 set +e

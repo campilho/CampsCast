@@ -109,7 +109,7 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `precos.py` | preço dos modelos; o registro refaz por ele o custo de modelo que o CLI não conhece e cobraria como Opus |
 | `memoria_custo.py` | reparte o cache lido de cada execução entre prompt, índice, backlog, roteiros e web; o dos subagentes, à parte |
 | `transcricoes.py` | a transcrição de uma sessão com as dos subagentes dela; desde 05/11 as leituras de página moram lá |
-| `acessos_site.py` | conta as visitas ao site pelos registros do CloudFront (bucket privado `campscast-registros`, apagados em 7 dias) e guarda só contagens por dia em `privado/dados/`; roda no fim de toda execução; `--dir`, `--mostra`; `ACESSOS_SITE=0` desliga |
+| `acessos_site.py` | conta as visitas ao site pelos registros do CloudFront (bucket privado `campscast-registros`, apagados em 7 dias) e guarda só contagens por dia em `privado/dados/`, com o `?de=` dos links de divulgação (só os canais de `config/divulgacao.json`); roda no fim de toda execução; `--dir`, `--mostra`; `ACESSOS_SITE=0` desliga |
 | `trafego_github.py` | guarda o tráfego do repositório no GitHub (que só mostra 14 dias) em `privado/dados/`, pelo `gh`; roda na sexta do relatório; `--mostra`; `TRAFEGO_GITHUB=0` desliga |
 | `estado.py` | publica `estado.json` no S3 dizendo como a execução terminou; é o que o vigia externo lê |
 
@@ -118,6 +118,7 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 |---|---|
 | `divulga.py` | o Divulgador: no sábado, a pauta do post da semana em `privado/divulgacao/` (o agente escolhe a história e ancora cada fato em arquivo e linha), a conferência sem modelo e a entrega ao autor, que escreve e agenda; `--only pauta,confere,entrega`, `--dry-run`, `--lembrete`, `--marca agendado\|sem-post`, `--mostra` ([ADR 0014](docs/decisions/0014-o-divulgador.md), [plano](docs/plano-divulgador.md)) |
 | `install_launchd_divulgador.sh` | o agendamento do Divulgador, à parte do episódio; `--print`, `--uninstall` |
+| `termometro.py` | o que esquentou na semana fora do programa, sem modelo: paradas de podcast de Tecnologia do Brasil (Apple e Spotify) e o que os programas de IA delas publicaram, Hacker News, Hugging Face, busca do Spotify (com chave) e os nomes da semana; em sombra, na sexta do relatório, em `logs/termometro-AAAA-MM-DD.md`; `--data`; `TERMOMETRO=0` desliga ([plano](docs/plano-divulgador-2.md)) |
 
 ### Clonagem de voz
 | Script | O que faz |
@@ -148,7 +149,8 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `config/varredura.json` | feeds, sitemaps e APIs que o `varredura.py` lê, com teto por fonte e prazos; fora do `sources.yaml` porque o agente lê aquele |
 | `config/rubrica-pautas.md` | régua das pautas: porteira da fonte e quatro notas ([ADR 0012](docs/decisions/0012-nota-das-pautas.md)); ainda fora da produção |
 | `prompts/divulgador.md` | o Divulgador; as regras do texto ficam em `config/divulgacao.md`, e as duas entram na ficha dele |
-| `config/divulgacao.json` | dia e hora do post, teto do rascunho e os links do primeiro comentário |
+| `config/divulgacao.json` | dia e hora do post, teto do rascunho, os links do primeiro comentário e os canais do `?de=` |
+| `config/termometro.json` | fontes do termômetro da semana e a lista de nomes que ele conta |
 | `config/sombra.json` | variantes da sombra do dia, na ordem em que rodam, e a data em que ela se encerra sozinha |
 | `prompts/busca-pelo-parallel.md` | o que o agente ganha no prompt com `BUSCA=parallel` (só ensaio e sombra): a busca do Parallel no lugar do WebSearch e a leitura dele na página que o WebFetch não abre |
 | `prompts/verificador-sombra.md` | o Verificador V1 aplicado a um roteiro da produção ou da sombra, com a rubrica de `prompts/verificador-rubrica.md` |

@@ -1,0 +1,133 @@
+{
+  "_sobre": "O que o scripts/termometro.py lê, uma vez por semana, para dizer o que esquentou fora do programa (Fase 0 do Divulgador 2.0, docs/plano-divulgador-2.md). Em sombra: o resultado vai para logs/termometro-AAAA-MM-DD.md e não entra em prompt nenhum. Endereços medidos em 28/11/2026, todos abertos a um leitor genérico (urllib), sem chave, e nenhum proibido por robots.txt: a parada da Apple é o RSS antigo do iTunes, que ainda filtra por gênero (1318 = Tecnologia; o endpoint novo, rss.marketingtools.apple.com, não respondeu); as do Spotify são o JSON que a página podcastcharts.byspotify.com usa (sem documentação: pode mudar sem aviso, e aí vira linha em 'Falharam'); a de episódios do Spotify é a geral do Brasil, sem gênero, e o script fica só com os que falam de IA. A busca do Spotify pede um app no Spotify for Developers: sem SPOTIFY_CLIENT_ID e SPOTIFY_CLIENT_SECRET no ambiente ou no .env, fica de fora e diz isso. Nos endereços, {de}, {ate}, {pontos}, {id}, {termo} e {mercado} são trocados pelo script.",
+  "prazo_por_pedido_s": 15,
+  "prazo_total_s": 120,
+  "nosso_programa": {
+    "apple_id": "6809631318",
+    "spotify_uri": "spotify:show:5toSeNQlZxjbCAFPA1gAuJ",
+    "nome": "CampsCast"
+  },
+  "fontes": {
+    "apple_tecnologia": {
+      "url": "https://itunes.apple.com/br/rss/toppodcasts/limit=50/genre=1318/json"
+    },
+    "apple_lookup": {
+      "url": "https://itunes.apple.com/lookup?id={id}"
+    },
+    "apple_busca": {
+      "url": "https://itunes.apple.com/search?term={termo}&media=podcast&country=br&limit=5"
+    },
+    "spotify_tecnologia": {
+      "url": "https://podcastcharts.byspotify.com/api/charts/technology?region=br"
+    },
+    "spotify_episodios": {
+      "url": "https://podcastcharts.byspotify.com/api/charts/top-episodes?region=br"
+    },
+    "hacker_news": {
+      "url": "https://hn.algolia.com/api/v1/search?tags=story&numericFilters=points%3E%3D{pontos},created_at_i%3E%3D{de},created_at_i%3C{ate}&hitsPerPage=1000",
+      "pontos_min": 100,
+      "teto": 15
+    },
+    "hugging_face": {
+      "url": "https://huggingface.co/api/models?sort=trendingScore&limit=15",
+      "teto": 15
+    },
+    "spotify_token": {
+      "url": "https://accounts.spotify.com/api/token"
+    },
+    "spotify_busca": {
+      "url": "https://api.spotify.com/v1/search?q={termo}&type=episode&market={mercado}&limit=10",
+      "mercado": "BR",
+      "termos": 5
+    }
+  },
+  "programas_de_ia": {
+    "_sobre": "Programa das paradas que fala de IA: nome ou descrição batem com o padrão. Deles se leem os episódios da semana pelo RSS (o endereço vem da Apple).",
+    "padrao": "(?-i:\\bIA\\b|\\bAI\\b)|intelig[êe]ncia artificial|ChatGPT|\\bLLMs?\\b|machine learning|aprendizado de m[áa]quina",
+    "teto": 10
+  },
+  "assunto_ia": "(?-i:\\bAI\\b|\\bIA\\b)|\\bLLMs?\\b|\\bGPT|intelig[êe]ncia artificial|artificial intelligence|machine learning|neural|transformer|agentic|\\bAI agents?|agentes de IA|chatbot|deep ?learning|diffusion|open[- ]weights?|modelos? de linguagem|language models?",
+  "nomes": [
+    {
+      "nome": "OpenAI",
+      "padrao": "openai|chatgpt|\\bgpt[- ]?\\d|\\bsora\\b|\\bcodex\\b|altman"
+    },
+    {
+      "nome": "Anthropic",
+      "padrao": "anthropic|\\bclaude\\b|amodei"
+    },
+    {
+      "nome": "Google",
+      "padrao": "\\bgoogle\\b|deepmind|gemini|gemma|hassabis|pichai",
+      "exige_assunto": true
+    },
+    {
+      "nome": "Meta",
+      "padrao": "(?-i:\\bMeta\\b)|\\bllama\\b|zuckerberg|lecun",
+      "exige_assunto": true
+    },
+    {
+      "nome": "NVIDIA",
+      "padrao": "nvidia|jensen|\\bhuang\\b"
+    },
+    {
+      "nome": "Microsoft",
+      "padrao": "microsoft|copilot|nadella|\\bphi-?\\d",
+      "exige_assunto": true
+    },
+    {
+      "nome": "Apple",
+      "padrao": "\\bapple\\b|\\bsiri\\b",
+      "exige_assunto": true
+    },
+    {
+      "nome": "Amazon",
+      "padrao": "amazon|\\baws\\b|alexa|bedrock",
+      "exige_assunto": true
+    },
+    {
+      "nome": "xAI",
+      "padrao": "\\bxai\\b|\\bgrok\\b"
+    },
+    {
+      "nome": "DeepSeek",
+      "padrao": "deepseek"
+    },
+    {
+      "nome": "Qwen e Alibaba",
+      "padrao": "\\bqwen|alibaba",
+      "busca": "Qwen"
+    },
+    {
+      "nome": "Mistral",
+      "padrao": "mistral"
+    },
+    {
+      "nome": "Zhipu (GLM)",
+      "padrao": "zhipu|\\bglm-?\\d|z\\.ai",
+      "busca": "GLM"
+    },
+    {
+      "nome": "Moonshot (Kimi)",
+      "padrao": "moonshot|\\bkimi\\b",
+      "busca": "Kimi"
+    },
+    {
+      "nome": "Thinking Machines",
+      "padrao": "thinking machines|inkling|murati"
+    },
+    {
+      "nome": "Hugging Face",
+      "padrao": "hugging ?face"
+    },
+    {
+      "nome": "Perplexity",
+      "padrao": "(?-i:Perplexity)"
+    },
+    {
+      "nome": "Cursor",
+      "padrao": "(?-i:\\bCursor\\b)|anysphere"
+    }
+  ],
+  "_nomes": "Cada nome conta quando o padrão bate (sem diferença de maiúscula, salvo dentro de (?-i:...), usado onde a palavra também é português ou inglês comum: Meta, IA, AI, Perplexity, Cursor). exige_assunto: no Hacker News, a história só conta para esse nome se o título também falar de IA (big tech tem muita notícia fora da nossa pauta). busca: o termo levado à busca do Spotify, quando não é o próprio nome."
+}

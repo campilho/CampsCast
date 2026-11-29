@@ -152,6 +152,10 @@ fonte antes da imprensa; em 31/10, o log com nota por página e as escolhas.
 
   Um dia não decide. De 30/11 a 04/12 ele roda em sombra, só ele, contra o
   1.3 da produção.
+- **1.5, o título que alguém procura** (proposto em 28/11): só o `title`
+  muda, com o nome que se digita na busca nos primeiros 40 caracteres, e a
+  medida é a posição do episódio na busca do Spotify
+  ([plano](plano-editor-1-5.md)). Parte da versão que ganhar a sombra do 1.4.
 - **Fora do Editor:** o verificador diário em sombra mediria cada versão na
   produção de graça, e a redação com vários agentes
   ([ADR 0010](decisions/0010-redacao-com-varios-agentes.md)) tiraria trabalho
