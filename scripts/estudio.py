@@ -16,6 +16,8 @@ Saída, no contrato `campscast.estudio/1`:
     site/estudio/elenco.json        os personagens e as instruções de cada um
     site/estudio/AAAA-MM-DD.json    a execução do dia, evento a evento
     site/estudio/ultimo.json        cópia da execução mais recente
+E, fora do contrato, o roteiro e o log do dia em HTML (scripts/paginas.py) e o
+mapa do site para os buscadores, site/sitemap.xml e site/robots.txt.
 
 Uso:
     python3 scripts/estudio.py --date 2026-10-30
@@ -744,6 +746,11 @@ def main() -> int:
         (saida / "pesquisa").mkdir(exist_ok=True)
         (saida / "pesquisa" / f"{data}.html").write_text(
             paginas.pesquisa(data, log.read_text(encoding="utf-8"), dia["episodio"]["numero"]), encoding="utf-8")
+    # O mapa do site mora na raiz, um nível acima do estúdio, e lista todos os
+    # roteiros que já têm cópia aqui.
+    mapa, robots = paginas.mapa_do_site([p.stem for p in (saida / "roteiros").glob("*.html")], no_site(""))
+    (saida.parent / "sitemap.xml").write_text(mapa, encoding="utf-8")
+    (saida.parent / "robots.txt").write_text(robots, encoding="utf-8")
     faltam = orfaos()
     if faltam:
         print(f"aviso: sem personagem no site: {', '.join(faltam)}", file=sys.stderr)

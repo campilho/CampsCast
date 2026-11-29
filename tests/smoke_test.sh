@@ -3044,12 +3044,29 @@ pes = (saida / "pesquisa" / "1970-01-01.html").read_text()
 assert "Teste do estúdio" in rot and "<p>Corpo.</p>" in rot and 'href="https://example.com/a"' in rot, rot
 assert "openai.com/news/ — não abriu (403)" in pes and "<h1>Log de pesquisa — 1970-01-01</h1>" in pes, pes
 assert sys.argv[2] not in rot + pes, "caminho da máquina na página pública"
+# 29/11: o mapa do site para o Search Console, na raiz, com todo roteiro que
+# tem cópia na pasta (o de hoje e os que já estavam), e sem o log de pesquisa.
+import xml.etree.ElementTree as ET
+(saida / "roteiros" / "1969-12-31.html").write_text("x")
+(saida / "roteiros" / "LEIAME.html").write_text("x")
+import importlib; sys.path.insert(0, "scripts"); paginas = importlib.import_module("paginas")
+mapa, robots = paginas.mapa_do_site([p.stem for p in (saida / "roteiros").glob("*.html")], base + "/")
+ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+urls = [(u.findtext(f"{ns}loc"), u.findtext(f"{ns}lastmod")) for u in ET.fromstring(mapa).findall(f"{ns}url")]
+assert urls == [(f"{base}/", "1970-01-01"), (f"{base}/estudio/", "1970-01-01"), (f"{base}/sugestao/", None),
+                (f"{base}/privacidade/", None), (f"{base}/estudio/roteiros/1970-01-01.html", "1970-01-01"),
+                (f"{base}/estudio/roteiros/1969-12-31.html", "1969-12-31")], urls
+assert robots.endswith(f"Sitemap: {base}/sitemap.xml\n") and "Disallow:\n" in robots, robots
+# o que o estudio.py gravou na raiz do site é o mesmo mapa, com o roteiro do dia
+gravado = (saida.parent / "sitemap.xml").read_text()
+assert f"<loc>{base}/estudio/roteiros/1970-01-01.html</loc>" in gravado and "pesquisa" not in gravado, gravado
+assert (saida.parent / "robots.txt").read_text() == robots
 print("ok")
 PY
 )"
 rm -rf "$EST_DIR"; rm -f "episodes/${FIXTURE_DATE}.md" "research/${FIXTURE_DATE}.md"
 if [[ "$EST_OK" == "ok" ]]; then
-  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site"
+  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site, e o sitemap lista os roteiros"
 else
   bad "dados do estúdio errados: $EST_OK"
 fi
@@ -3373,7 +3390,7 @@ with tempfile.TemporaryDirectory() as d:
     for nome in ["index.html", "capa/capa.css", "capa/capa-960.jpg", "estudio/index.html", "estudio/app.js",
                  "estudio/elenco.json", "estudio/ultimo.json", "estudio/2026-10-30.json", "estudio/LEIAME.md",
                  "estudio/folha.html", "sugestao/index.html", "privacidade/index.html", "fontes/a.woff2",
-                 "fontes/OFL.txt", ".DS_Store", "capa/.DS_Store"]:
+                 "fontes/OFL.txt", ".DS_Store", "capa/.DS_Store", "sitemap.xml", "robots.txt"]:
         (s / nome).parent.mkdir(parents=True, exist_ok=True)
         (s / nome).write_text("x")
     # As páginas do roteiro e do log ficam na pasta de um dia para o outro; sobe
@@ -3388,11 +3405,15 @@ with tempfile.TemporaryDirectory() as d:
     assert set(chaves) == {"index.html", "capa/capa.css", "capa/capa-960.jpg", "estudio/index.html", "estudio/app.js",
                            "estudio/elenco.json", "estudio/ultimo.json", "sugestao/index.html",
                            "privacidade/index.html", "fontes/a.woff2", "fontes/OFL.txt",
-                           "estudio/roteiros/2026-11-03.html", "estudio/pesquisa/2026-11-03.html"}, chaves
+                           "estudio/roteiros/2026-11-03.html", "estudio/pesquisa/2026-11-03.html",
+                           "sitemap.xml", "robots.txt"}, chaves
     assert chaves[-1] == "index.html" and all(c.endswith(".html") for c in chaves[-4:]), chaves
     tipos = {c: (t, k) for _, c, t, k in itens}
     assert tipos["estudio/index.html"] == ("text/html; charset=utf-8", "max-age=300"), tipos
     assert tipos["fontes/a.woff2"] == ("font/woff2", "max-age=86400"), tipos
+    # o mapa muda a cada episódio; o robots.txt quase nunca
+    assert tipos["sitemap.xml"] == ("application/xml; charset=utf-8", "max-age=300"), tipos
+    assert tipos["robots.txt"] == ("text/plain; charset=utf-8", "max-age=86400"), tipos
 
     # cada chave que sobe está aberta na policy
     abertos = bucket_policy("b")["Statement"][1]["Resource"]

@@ -290,7 +290,9 @@ def _explain(code: int, body: str, bucket: str, region: str, leitura: bool = Fal
 # fora da policy tudo o que não for página, estilo, script, imagem, fonte ou
 # dado do estúdio.
 CAMINHOS_DO_SITE = ("index.html", "capa/*", "estudio/*", "sugestao/*",
-                    "privacidade/*", "fontes/*")
+                    "privacidade/*", "fontes/*",
+                    # o mapa do site para os buscadores (29/11, Search Console)
+                    "sitemap.xml", "robots.txt")
 
 
 def bucket_policy(bucket: str) -> dict:

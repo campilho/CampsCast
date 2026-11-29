@@ -180,6 +180,35 @@ def roteiro(data: str, ep: dict, com_pesquisa: bool) -> str:
     return pagina(f"Roteiro do episódio {ep.get('numero', '')}", ep.get("titulo", ""), corpo)
 
 
+DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def mapa_do_site(datas: list[str], base: str) -> tuple[str, str]:
+    """O sitemap.xml e o robots.txt, para o Google achar os roteiros (29/11).
+
+    `datas` são os dias com cópia do roteiro na pasta: as cópias se acumulam,
+    e cada uma subiu no seu dia. Entram as páginas fixas e esses roteiros,
+    com a data do episódio como última mudança. O log de pesquisa fica fora
+    do mapa: é o caderno de trabalho, e a página que deve aparecer na busca é
+    a do roteiro. Fora do mapa não é escondido: o robots.txt não fecha nada.
+    """
+    base = base.rstrip("/")
+    dias = sorted({d for d in datas if DATA.match(d)}, reverse=True)
+    ultimo = dias[0] if dias else None
+    paginas = [("/", ultimo), ("/estudio/", ultimo), ("/sugestao/", None), ("/privacidade/", None),
+               *((f"/estudio/roteiros/{d}.html", d) for d in dias)]
+    linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for caminho, quando in paginas:
+        linhas.append(f"  <url><loc>{esc(base + caminho)}</loc>"
+                      + (f"<lastmod>{quando}</lastmod>" if quando else "") + "</url>")
+    linhas.append("</urlset>")
+    robots = ("# CampsCast: nada fechado. O mapa das páginas, para os buscadores:\n"
+              "User-agent: *\nDisallow:\n\n"
+              f"Sitemap: {base}/sitemap.xml\n")
+    return "\n".join(linhas) + "\n", robots
+
+
 def pesquisa(data: str, md: str, numero: int | str = "") -> str:
     """Página do log de pesquisa, com o Markdown que o agente escreveu."""
     corpo = "\n".join([

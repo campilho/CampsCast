@@ -41,6 +41,7 @@ TIPOS = {
     ".css": ("text/css; charset=utf-8", CURTO),
     ".js": ("text/javascript; charset=utf-8", CURTO),
     ".json": ("application/json; charset=utf-8", CURTO),
+    ".xml": ("application/xml; charset=utf-8", CURTO),
     ".jpg": ("image/jpeg", LONGO),
     ".png": ("image/png", LONGO),
     ".svg": ("image/svg+xml", LONGO),

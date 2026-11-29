@@ -340,6 +340,15 @@ Conferir no ar: `/`, `/estudio/`, `/estudio` (redireciona), `/studio`,
 `/sugestao/`, `/privacidade/`, e que o `feed.xml` e um MP3 continuam
 respondendo como antes. A prévia do link: o Post Inspector do LinkedIn.
 
+**Para os buscadores (29/11):** o `estudio.py` grava na raiz do site o
+`sitemap.xml`, com as páginas fixas e todo roteiro que tem cópia em
+`site/estudio/roteiros/`, e o `robots.txt`, que não fecha nada e aponta o
+mapa. O log de pesquisa fica fora do mapa: a página que deve aparecer na busca
+é a do roteiro. Os dois são chaves novas na raiz do bucket, e a bucket policy
+lista caminho a caminho: sem colar a policy nova (`--print-policy`), sobem e
+dão 403, como as capas deram. O mapa é entregue ao Google pelo Search Console
+(domínio verificado em 29/11), em Sitemaps.
+
 ## Etapas
 
 | Etapa | O quê |

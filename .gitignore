@@ -45,6 +45,9 @@ site/estudio/*.json
 # está em episodes/ e research/
 site/estudio/roteiros/
 site/estudio/pesquisa/
+# O mapa do site, que lista essas cópias (também do estudio.py)
+site/sitemap.xml
+site/robots.txt
 
 # Teste A da leitura: páginas de terceiros e o que os modelos escreveram sobre elas
 analysis/leitura/saida/
