@@ -69,6 +69,35 @@ def ler(p: pathlib.Path) -> str:
         return ""
 
 
+# A cada quantos dias na mesma versão o relatório lembra de olhar o Claude Code.
+CLI_DIAS = 30
+
+
+def cli_da_producao(hoje: str) -> tuple[str, str, int] | None:
+    """A versão do Claude Code que rodou por último, desde quando e há quantos dias.
+
+    Pelo registro (`claude_cli` de cada execução), então a contagem recomeça
+    sozinha quando a versão muda. O CLI troca de versão quase todo dia, e
+    trocas já mudaram coisas sem aviso (o leitor de páginas em 21/11): atualizar
+    é decisão do autor, passando pela sombra. O relatório só lembra de olhar."""
+    por_dia = {}
+    for linha in ler(arq("METRICAS_ARQ", "metricas/execucoes.jsonl")).splitlines():
+        try:
+            r = json.loads(linha)
+        except ValueError:
+            continue
+        data, versao = str(r.get("data", "")), r.get("claude_cli")
+        if versao and DATA.fullmatch(data) and data <= hoje:
+            por_dia[data] = str(versao)          # a última execução do dia vale
+    versao = desde = None
+    for data in sorted(por_dia):
+        if por_dia[data] != versao:
+            versao, desde = por_dia[data], data
+    if not versao:
+        return None
+    return versao, desde, (dt.date.fromisoformat(hoje) - dt.date.fromisoformat(desde)).days
+
+
 def registros(ini: str, fim: str) -> list[dict]:
     saida = {}
     for linha in ler(arq("METRICAS_ARQ", "metricas/execucoes.jsonl")).splitlines():
@@ -177,6 +206,9 @@ def monta(d: dt.date) -> tuple[str, dict]:
                        if isinstance(l, dict) and DATA.fullmatch(str(l.get("data", "")))
                        and l.get("texto") and hoje <= l["data"] <= limite)
 
+    cli = cli_da_producao(hoje)
+    cli_parado = cli if cli and cli[2] >= CLI_DIAS else None
+
     L = [f"# Relatório do autor — semana {semana} ({ini_d:%d/%m} a {fim_d:%d/%m})", ""]
     L += ["## Episódios", ""]
     if regs:
@@ -207,10 +239,16 @@ def monta(d: dt.date) -> tuple[str, dict]:
         L.append("Nenhuma execução registrada na semana.")
 
     L += ["", "## Para decidir", ""]
-    if not (pendentes or vencidos or vencendo or lembretes):
+    if not (pendentes or vencidos or vencendo or lembretes or cli_parado):
         L.append("Nada pendente.")
     for data, texto in lembretes:
         L.append(f"- **Lembrete para {data[8:]}/{data[5:7]}** — {texto}")
+    if cli_parado:
+        versao, desde, dias = cli_parado
+        L.append(f"- **Claude Code da produção:** a {versao} roda desde {desde[8:]}/{desde[5:7]}, "
+                 f"há {dias} dias. A cada {CLI_DIAS} dias, ver a versão estável "
+                 "(`curl -s https://registry.npmjs.org/-/package/@anthropic-ai/claude-code/dist-tags`) "
+                 "e decidir se atualiza, passando pela sombra.")
     for s in pendentes:
         c = s["campos"]
         L.append(f"- **Sugestão de tema {s['id']}** — {c.get('pergunta de fundo', '')} "
@@ -276,7 +314,7 @@ def monta(d: dt.date) -> tuple[str, dict]:
     resumo = {"semana": semana, "episodios": len(regs), "sugestoes_pendentes": len(pendentes),
               "fios_vencidos": len(vencidos), "fios_fechados": len(fechados),
               "fios_abertos_semana": abertos_semana, "fios_expirados": len(expirados),
-              "avisos": len(avisos), "lembretes": len(lembretes)}
+              "avisos": len(avisos), "lembretes": len(lembretes) + bool(cli_parado)}
     return "\n".join(L) + "\n", resumo
 
 

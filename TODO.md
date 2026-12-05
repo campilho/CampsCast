@@ -587,6 +587,13 @@ aposentar, juntar ou subir o teto.
       audiência, apagar as de mais de um ano; as primeiras vencem em 11/2027.
       Com o formulário, uma regra de ciclo de vida no bucket privado apaga
       sozinha em 365 dias
+- [ ] **A cada 30 dias — olhar a versão do Claude Code da produção.** Ele
+      troca de versão quase todo dia (em 05/12: produção 2.1.326, estável
+      2.1.332, última 2.1.337), e trocas já mudaram coisas sem aviso. Desde
+      05/12 o relatório de sexta lembra sozinho quando a produção passa 30
+      dias na mesma versão, contando pelo registro (`relatorio.py`, com teste).
+      Atualizar é decisão do autor, uma mudança por vez, passando pela sombra.
+      A primeira vez cai em 30/12
 - [ ] O painel do Spotify for Creators tem um **"Programa sem título"** vazio,
       e é ele que abre primeiro. Apagar, se não tiver uso
 

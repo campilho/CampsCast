@@ -2749,6 +2749,28 @@ else
   bad "tabela de fontes sem tentativas: $(printf '%s' "$REL_F" | grep -A4 'Fontes que falharam')"
 fi
 
+# O Claude Code troca de versão quase todo dia. Desde 05/12, por pedido do
+# autor, o relatório lembra de olhar a versão estável quando a produção passa
+# 30 dias na mesma. Conta pelo registro, desde a última troca: 30 dias lembra,
+# 29 não, e a contagem recomeça sozinha quando a versão muda.
+CLI_DIR="$(mktemp -d)"
+python3 - "$CLI_DIR" <<'PYF'
+import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+for nome, linhas in (("parado", [("2026-08-20", "2.1.200"), ("2026-09-02", "2.1.250"), ("2026-09-30", "2.1.250")]),
+                     ("recente", [("2026-08-20", "2.1.200"), ("2026-09-03", "2.1.250"), ("2026-09-30", "2.1.250")])):
+    (d / f"{nome}.jsonl").write_text("".join(json.dumps({"data": a, "claude_cli": v}) + "\n" for a, v in linhas))
+PYF
+CLI_30="$(METRICAS_ARQ="$CLI_DIR/parado.jsonl" python3 scripts/relatorio.py --data 2026-10-02 2>/dev/null)"
+CLI_29="$(METRICAS_ARQ="$CLI_DIR/recente.jsonl" python3 scripts/relatorio.py --data 2026-10-02 2>/dev/null)"
+rm -rf "$CLI_DIR"
+if [[ "$CLI_30" == *"Claude Code da produção:** a 2.1.250 roda desde 02/09, há 30 dias"* \
+      && "$CLI_29" != *"Claude Code da produção"* ]]; then
+  ok "relatório lembra de olhar o Claude Code depois de 30 dias na mesma versão, e não antes"
+else
+  bad "lembrete do Claude Code errado — 30 dias: '$(printf '%s' "$CLI_30" | grep -i 'claude code')' / 29 dias: '$(printf '%s' "$CLI_29" | grep -i 'claude code')'"
+fi
+
 # O relatório sai no último episódio da semana, que o calendário decide: na
 # semana da Sexta-feira Santa de 2026, é a quinta.
 F_QUI="$(python3 scripts/relatorio.py --fecha-semana 2026-08-27; echo $?)"
