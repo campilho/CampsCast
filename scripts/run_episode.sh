@@ -45,7 +45,15 @@ if [[ -f .env ]]; then
   done < .env
 fi
 
+# Qual Claude Code roda o agente. Na produção, o .env aponta para uma cópia só
+# do CampsCast (~/CampsCast-cli/claude, link para a versão em uso, numa pasta
+# só leitura), e não para o /usr/local/bin/claude: aquele é de quem rodar
+# `npm i -g` nesta máquina, e o CampsVerso, que mora no mesmo Mac, atualiza os
+# componentes dele (05/12). Trocar de versão é pasta nova e o link apontando
+# para ela, depois da sombra (docs/setup-macos.md). Sem o .env, o do PATH.
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
+# E a cópia não se atualiza sozinha: a versão só muda por decisão.
+export DISABLE_AUTOUPDATER="${DISABLE_AUTOUPDATER:-1}"
 # Modelo do agente fixado aqui, e não deixado no padrão da assinatura: a ficha
 # técnica diz em voz alta quem escreveu, e isso só é verdade por construção.
 CLAUDE_MODEL="${CLAUDE_MODEL:-claude-opus-5-5}"
@@ -514,6 +522,11 @@ $PAUTAS"
     CC_ERR="$(mktemp)"
     CLI_VERSAO="$("$CLAUDE_BIN" --version 2>/dev/null | head -1 | awk '{print $1}' || true)"
     [[ "$CLI_VERSAO" =~ ^[0-9]+\.[0-9]+ ]] || CLI_VERSAO=""
+    # E qual binário: a cópia do CampsCast e o /usr/local/bin/claude podem ter
+    # a mesma versão, e só o caminho diz qual rodou. A pasta do usuário vira ~.
+    CLI_ONDE="$CLAUDE_BIN"
+    [[ -n "${HOME:-}" && "$CLI_ONDE" == "$HOME"/* ]] && CLI_ONDE="~${CLI_ONDE#"$HOME"}"
+    log "Claude CLI: ${CLI_VERSAO:-versão não lida} em $CLI_ONDE"
     AVISOS_CLAUDE="$(python3 scripts/confere_claude.py antes --cli "$CLI_VERSAO" 2>"$CC_ERR" || true)"
     while IFS= read -r l; do log "$l"; done < "$CC_ERR"; rm -f "$CC_ERR"
 

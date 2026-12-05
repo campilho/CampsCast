@@ -127,6 +127,54 @@ Anote onde o binário ficou — o launchd vai precisar do caminho absoluto:
 which claude
 ```
 
+### Um Claude Code só do CampsCast
+
+O `npm i -g` instala o CLI para a máquina inteira: qualquer outro projeto que
+rode `npm i -g @anthropic-ai/claude-code` troca a versão que escreve o
+episódio, sem aviso e sem sombra. Desde 05/12/2026 a produção roda uma cópia
+própria, que o `npm` não alcança:
+
+```
+~/CampsCast-cli/
+  claude  -> 2.1.326/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+  2.1.326/        (só leitura)
+```
+
+e o `.env` aponta para o link, que não muda de nome:
+
+```
+CLAUDE_BIN=/Users/<você>/CampsCast-cli/claude
+```
+
+O `run_episode.sh` e o `divulga.py` passam `DISABLE_AUTOUPDATER=1` ao CLI, e
+a pasta da versão é só leitura: a versão só muda quando o link muda. O
+`ensaio.sh` leva o `CLAUDE_BIN` do `.env` para a cópia do ensaio, e o
+`--cli` continua escolhendo outro.
+
+**Trocar de versão**, depois de a nova passar pela sombra (variante `cli` em
+`config/sombra.json`):
+
+```bash
+V=2.1.332
+npm install --prefix ~/CampsCast-cli/$V @anthropic-ai/claude-code@$V
+~/CampsCast-cli/$V/node_modules/@anthropic-ai/claude-code/bin/claude.exe --version
+chmod -R a-w ~/CampsCast-cli/$V
+ln -sfn $V/node_modules/@anthropic-ai/claude-code/bin/claude.exe ~/CampsCast-cli/claude
+```
+
+Se o `npm` reclamar do cache (`EACCES` em `~/.npm`, que um `sudo npm` antigo
+deixou com dono root), acrescente `--cache "$(mktemp -d)"`. **Voltar** é o
+mesmo `ln -sfn` para a pasta anterior, que fica até a nova provar uma semana.
+Para apagar uma pasta velha: `chmod -R u+w` nela antes do `rm -rf`.
+
+A primeira execução de um binário novo levou 2,6 s em vez de 0,02 s (o macOS
+e o antivírus examinam o arquivo uma vez); da segunda em diante, igual.
+
+**O que continua compartilhado** com os outros Claude Code da máquina (o do
+app, o embutido no CampsVerso): a conta e as janelas do Max, o `~/.claude/`
+(login, `settings.json`, interruptores remotos da Anthropic, transcrições) e
+o Python do sistema.
+
 ## 5. Credenciais da AWS (só se for publicar)
 
 Nada a instalar. No console da AWS, em **IAM → Users → Security credentials →

@@ -3441,6 +3441,9 @@ assert f"ESTADO_ARQ={copia}/logs/estado.json" in amb, "estado não desviado"
 # De 05 a 08/11 um experimento da Anthropic trocou o WebFetch por um subagente
 # (ADR 0013). O orquestrador fixa o modo de leitura; não fica no sorteio.
 assert "CLAUDE_CODE_WEB_FETCH_AGENT=0" in amb.splitlines(), "modo de leitura não fixado"
+# A versão do Claude Code só muda por decisão: a cópia do CampsCast
+# (~/CampsCast-cli) não se atualiza sozinha.
+assert "DISABLE_AUTOUPDATER=1" in amb.splitlines(), "o CLI pode se atualizar sozinho"
 assert "JORNALISTA_MODELO=claude-haiku-5-5" in amb.splitlines(), "chave da variante não passou ao ensaio"
 assert "ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5" in amb.splitlines(), "modelo pequeno da variante não passou"
 # O que lê a AWS ou o GitHub de verdade não roda no ensaio (20/11: os quatro
@@ -3456,6 +3459,10 @@ assert r.returncode != 0 and "desligado" in r.stderr, "S3 ligado na cópia"
 outro = json.loads((ens / "outro-cli" / "ENSAIO.json").read_text())
 assert (ens / "cli2-rodou").exists(), "o ensaio não rodou o CLI pedido"
 assert outro["cli"] == str(ens / "claude2") and outro["cli_versao"] == "9.9.9", outro
+# O log diz qual binário rodou, não só a versão: a cópia do CampsCast
+# (~/CampsCast-cli) e o /usr/local/bin/claude podem ter a mesma.
+log2 = (ens / "outro-cli" / "logs" / "2026-10-29.log").read_text()
+assert f"Claude CLI: 9.9.9 em {ens / 'claude2'}" in log2, [l for l in log2.splitlines() if "CLI" in l]
 assert json.loads((copia / "ENSAIO.json").read_text())["cli"] is None
 reg2 = json.loads((ens / "outro-cli" / "metricas" / "execucoes.jsonl").read_text().splitlines()[-1])
 foto = json.loads((ens / "da-foto" / "ENSAIO.json").read_text())
@@ -4460,6 +4467,7 @@ fi
 cat > "$DIV_DIR/claude" <<'STUB'
 #!/bin/sh
 printf '%s\n' "${ANTHROPIC_API_KEY:-sem-chave}" > "$DIV_DIR/chave"
+printf '%s\n' "${DISABLE_AUTOUPDATER:-ligado}" > "$DIV_DIR/atualiza"
 printf '%s\n' "$@" > "$DIV_DIR/args"
 SEM="$(printf '%s\n' "$@" | sed -n 's/^- SEMANA: //p')"
 [ "$SEM" = "2026-W49" ] && { printf '%s' '{"type":"result","is_error":true,"result":"Failed to authenticate"}'; exit 0; }
@@ -4505,6 +4513,7 @@ DIV_E2E="$(
   O1="$(ANTHROPIC_API_KEY=sk-teste CLAUDE_BIN="$DIV_DIR/claude" python3 scripts/divulga.py --data 2026-11-21 --only pauta,confere 2>&1)"; RC=$?
   [[ $RC -eq 0 && "$(estado 2026-W47)" == "conferida" ]] || falha "pauta boa não saiu conferida (rc=$RC): $O1"
   [[ "$(cat "$DIV_DIR/chave")" == "sem-chave" ]] || falha "ANTHROPIC_API_KEY chegou ao agente"
+  [[ "$(cat "$DIV_DIR/atualiza")" == "1" ]] || falha "o CLI do Divulgador pode se atualizar sozinho"
   grep -q -- '- POST_PARA: 2026-11-24' "$DIV_DIR/args" && grep -qx 'Read,Write,Glob,Grep' "$DIV_DIR/args" \
     || falha "parâmetros ou ferramentas fora do comando"
   grep -q 'open.spotify.com/show/5toSeNQlZxjbCAFPA1gAuJ' "$DIVULGACAO_DIR/2026-W47.md" \

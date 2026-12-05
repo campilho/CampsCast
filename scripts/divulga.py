@@ -370,12 +370,17 @@ def ambiente_do_agente() -> dict:
 
     O token vem do .env quando não está no ambiente, como no run_episode.sh: o
     launchd não o passa, e sem ele o CLI usa o login interativo do Mac, que
-    pode estar desligado (15/11). Só esse valor sai do .env; o resto não."""
+    pode estar desligado (15/11). Só ele e o CLAUDE_BIN saem do .env; o resto não."""
     env = dict(os.environ)
     if env.pop("ANTHROPIC_API_KEY", None):
         print("AVISO: ANTHROPIC_API_KEY no ambiente; removida para a pauta rodar no Max (docs/custos.md)")
     if not env.get("CLAUDE_CODE_OAUTH_TOKEN") and (tok := env_do_ponto_env("CLAUDE_CODE_OAUTH_TOKEN")):
         env["CLAUDE_CODE_OAUTH_TOKEN"] = tok
+    # O CLI do .env (a cópia do CampsCast) também na leitura do limite do Max,
+    # e nenhum dos dois se atualiza sozinho, como no run_episode.sh.
+    if not env.get("CLAUDE_BIN") and (binario := env_do_ponto_env("CLAUDE_BIN")):
+        env["CLAUDE_BIN"] = binario
+    env.setdefault("DISABLE_AUTOUPDATER", "1")
     return env
 
 

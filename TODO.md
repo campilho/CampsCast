@@ -37,6 +37,15 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 - [x] **05/12 — relatório de audiência de novembro** em
       `privado/audiencia.md` (Spotify, site, GitHub, LinkedIn e Google), e o
       Search Console (o item de sexta, abaixo).
+- [x] **05/12 — o Claude Code da produção é só do CampsCast.** O headless
+      rodava o `/usr/local/bin/claude`, o mesmo que um `npm i -g` de qualquer
+      projeto troca, e o autor planeja atualizar os componentes do CampsVerso
+      no mesmo Mac. Agora roda uma cópia da 2.1.326, idêntica byte a byte à
+      de antes, em `~/CampsCast-cli/` (só leitura, `CLAUDE_BIN` no `.env`), e o
+      CLI não se atualiza sozinho (`DISABLE_AUTOUPDATER=1`, com teste).
+      Conferido pela cópia: versão, limite do Max e uma tarefa com Grep e
+      WebFetch. O primeiro episódio com ela é o de segunda, 07/12; o log diz
+      a versão. Continuam compartilhados o `~/.claude/`, o Max e o Python.
 
 ## Semana de 30/11
 
@@ -592,7 +601,9 @@ aposentar, juntar ou subir o teto.
       2.1.332, última 2.1.337), e trocas já mudaram coisas sem aviso. Desde
       05/12 o relatório de sexta lembra sozinho quando a produção passa 30
       dias na mesma versão, contando pelo registro (`relatorio.py`, com teste).
-      Atualizar é decisão do autor, uma mudança por vez, passando pela sombra.
+      Atualizar é decisão do autor, uma mudança por vez, passando pela sombra;
+      desde 05/12, pasta nova em `~/CampsCast-cli/` e o link apontando para
+      ela, sem `sudo` ([setup](docs/setup-macos.md#um-claude-code-só-do-campscast)).
       A primeira vez cai em 30/12
 - [ ] O painel do Spotify for Creators tem um **"Programa sem título"** vazio,
       e é ele que abre primeiro. Apagar, se não tiver uso

@@ -47,6 +47,12 @@ experimento da Anthropic trocou isso por um subagente sem aviso nem versão nova
 ([ADR 0013](docs/decisions/0013-leitura-de-paginas.md)); o `confere_claude.py`
 avisa se voltar.
 
+**Claude Code próprio.** A produção roda o CLI de `~/CampsCast-cli/claude`
+(`CLAUDE_BIN` no `.env`): um link para uma cópia só leitura da versão em uso,
+e não o `/usr/local/bin/claude`, que um `npm i -g` de outro projeto da máquina
+troca sem aviso. Versão nova é pasta nova, sombra, e o link apontando para
+ela ([como](docs/setup-macos.md#um-claude-code-só-do-campscast)).
+
 **Sem dependências.** Nada de `pip install`. Duração de MP3 lendo frames MPEG,
 upload ao S3 assinando SigV4, tudo em biblioteca padrão. Quem clona precisa de
 Python e do Claude CLI.
