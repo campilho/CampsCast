@@ -7,3 +7,6 @@
 {"quando": "2026-11-28T08:02:20-03:00", "semana": "2026-W48", "evento": "conferencia", "resultado": "ok", "fatos": 21, "contas": 1, "problemas": 0, "avisos": 0}
 {"quando": "2026-11-28T08:02:25-03:00", "semana": "2026-W48", "evento": "entrega", "canal": "e-mail", "ressalvas": false}
 {"quando": "2026-11-28T12:06:23-03:00", "semana": "2026-W47", "evento": "marca", "estado": "sem-post"}
+{"quando": "2026-12-05T11:05:14-03:00", "semana": "2026-W49", "evento": "pauta", "estado": "ok", "versao": "1.0", "modelo": "claude-opus-5-5", "custo_usd": 1.6375155999999997, "turnos": 28, "duracao_s": 306, "max": {"antes": {"lido_em": "2026-12-05T08:08:41-03:00", "cinco_horas": 0, "semana": 0.21, "reset_cinco_horas": "2026-12-05T13:00-03:00", "reset_semana": "2026-12-05T23:00-03:00", "status": "allowed"}, "depois": {"lido_em": "2026-12-05T11:05:14-03:00", "cinco_horas": 0.02, "semana": 0.22, "reset_cinco_horas": "2026-12-05T13:00-03:00", "reset_semana": "2026-12-05T23:00-03:00", "status": "allowed"}, "gasto_pontos": {"cinco_horas": 2, "semana": 1}}}
+{"quando": "2026-12-05T11:05:14-03:00", "semana": "2026-W49", "evento": "conferencia", "resultado": "ok", "fatos": 15, "contas": 3, "problemas": 0, "avisos": 0}
+{"quando": "2026-12-05T11:05:17-03:00", "semana": "2026-W49", "evento": "entrega", "canal": "e-mail", "ressalvas": false}

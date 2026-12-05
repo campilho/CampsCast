@@ -18,8 +18,14 @@ Regras:
 
 ---
 
-## NVIDIA pausa embarques de servidores para Malásia, Singapura, Tailândia e Indonésia
-- data_original: 2026-11-26
-- fonte: à espera de fonte oficial — furo do Wall Street Journal (26/11), lido pelo TechCrunch; regra de base é a interim final rule do BIS "Addressing Remote Access to Advanced Semiconductors" (Federal Register, 19/11), não lida
-- validade: 2026-12-03
-- resumo: segundo o WSJ, a NVIDIA mandou Dell, Supermicro e outros pararem os embarques aos quatro países enquanto confere se os parceiros cumprem a regra americana contra acesso remoto chinês; nenhuma nota da NVIDIA no newsroom até 26/11. Só entra com comunicado da NVIDIA ou do governo (T-04, F-040).
+## Parlamento britânico pede à Anthropic o relatório da METR sem cortes
+- data_original: 2026-11-27
+- fonte: Business, Innovation, Science and Trade Committee — carta do presidente à Anthropic, 27/11 (https://api.parliament.uk/committees/publications/56062 lido; PDF em committees.parliament.uk deu 403); conteúdo só pelo The Decoder
+- validade: 2026-12-04
+- resumo: Liam Byrne pede a Pip White (Anthropic no Reino Unido) a versão integral do relatório da METR de 05/11, cuja maior parte da evidência mais informativa foi cortada pela Anthropic, e a base dos cortes, até 04/12. Entra com o PDF lido, três veículos de texto próprio ou a resposta da Anthropic (F-004, T-03).
+
+## Japão prepara revisão da lei de IA com obrigações de segurança e penalidades
+- data_original: 2026-11-27
+- fonte: à espera de fonte oficial — rascunho noticiado por Yomiuri, NHK e Nikkei (26/11) e pela Jiji (27/11, via nippon.com); nenhum documento do governo lido
+- validade: 2026-12-04
+- resumo: o esboço obrigaria provedores de IA avançada (OpenAI, Anthropic, Google, Alibaba e DeepSeek, segundo o Yomiuri) a recusar pedidos de ataque cibernético e substâncias perigosas e a avisar incidentes, com recomendação, ordem e penalidade para quem descumprir. Entra quando o governo publicar o esboço.
