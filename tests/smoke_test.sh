@@ -3018,8 +3018,9 @@ linhas = [
 PY
 ESTUDIO_DIR="$EST_DIR/saida" TRANSCRICOES_DIR="$EST_DIR" METRICAS_ARQ="$EST_DIR/metricas.jsonl" \
   python3 scripts/estudio.py --date "$FIXTURE_DATE" >/dev/null 2>&1
-# 29/11: os episódios de antes de 03/11 ganham página uma vez, com
-# --paginas-antigas, sem refazer a de quem já tem nem mexer no ultimo.json.
+# 29/11: os episódios de antes de 03/11 ganham página. 03/12: o modelo das
+# páginas mudou (endereço oficial, links entre elas), e o --refaz-paginas
+# refaz a de todos, sem mexer no ultimo.json.
 cat > "episodes/1969-12-31.md" <<'MD'
 ---
 date: 1969-12-31
@@ -3031,8 +3032,13 @@ Antigo.
 MD
 echo "<!-- marca -->" >> "$EST_DIR/saida/roteiros/${FIXTURE_DATE}.html"
 ESTUDIO_DIR="$EST_DIR/saida" TRANSCRICOES_DIR="$EST_DIR" METRICAS_ARQ="$EST_DIR/metricas.jsonl" \
-  python3 scripts/estudio.py --paginas-antigas >/dev/null 2>&1
-EST_OK="$(python3 - "$EST_DIR/saida/${FIXTURE_DATE}.json" "$ROOT" <<'PY' 2>&1
+  python3 scripts/estudio.py --refaz-paginas >/dev/null 2>&1
+REFEITA="$(grep -c '<!-- marca -->' "$EST_DIR/saida/roteiros/${FIXTURE_DATE}.html")"
+# No dia seguinte, o roteiro do episódio anterior é refeito com o "próximo".
+echo "<!-- marca -->" >> "$EST_DIR/saida/roteiros/1969-12-31.html"
+ESTUDIO_DIR="$EST_DIR/saida" TRANSCRICOES_DIR="$EST_DIR" METRICAS_ARQ="$EST_DIR/metricas.jsonl" \
+  python3 scripts/estudio.py --date "$FIXTURE_DATE" >/dev/null 2>&1
+EST_OK="$(REFEITA="$REFEITA" python3 - "$EST_DIR/saida/${FIXTURE_DATE}.json" "$ROOT" <<'PY' 2>&1
 import json, sys
 texto = open(sys.argv[1]).read()
 d = json.loads(texto)
@@ -3064,14 +3070,33 @@ import xml.etree.ElementTree as ET
 antigo = (saida / "roteiros" / "1969-12-31.html").read_text()
 assert "Episódio antigo de teste" in antigo and "<p>Antigo.</p>" in antigo, antigo
 assert "Log de pesquisa" not in antigo and not (saida / "pesquisa" / "1969-12-31.html").exists(), "log que não existe"
-assert "<!-- marca -->" in rot, "refez a página de quem já tinha"
+import os
+assert os.environ["REFEITA"] == "0", "o --refaz-paginas não refez a página de quem já tinha"
+assert "<!-- marca -->" not in antigo, "o dia seguinte não refez o roteiro anterior"
 assert json.load(open(saida / "ultimo.json"))["data"] == "1970-01-01", "mexeu no ultimo.json"
+# 03/12: cada página diz o próprio endereço oficial, e os roteiros se ligam
+# entre si e à lista de todos os episódios.
+canon = lambda t: t.split('<link rel="canonical" href="', 1)[1].split('"', 1)[0]
+assert canon(rot) == f"{base}/estudio/roteiros/1970-01-01.html", canon(rot)
+assert canon(antigo) == f"{base}/estudio/roteiros/1969-12-31.html", canon(antigo)
+assert canon(pes) == f"{base}/estudio/pesquisa/1970-01-01.html", canon(pes)
+assert '<a rel="prev" href="/estudio/roteiros/1969-12-31.html">Episódio 1: Episódio antigo de teste</a>' in rot, rot
+assert 'rel="next"' not in rot, "próximo no episódio mais novo"
+assert '<a rel="next" href="/estudio/roteiros/1970-01-01.html">Episódio 1: Teste do estúdio</a>' in antigo, antigo
+assert 'rel="prev"' not in antigo, "anterior no episódio mais antigo"
+assert all('href="/estudio/roteiros/">Todos os episódios' in t for t in (rot, antigo)), "sem link para a lista"
+lista = (saida / "roteiros" / "index.html").read_text()
+assert canon(lista) == f"{base}/estudio/roteiros/", canon(lista)
+assert "<h2>Janeiro de 1970</h2>" in lista and "<h2>Dezembro de 1969</h2>" in lista, lista
+assert 0 < lista.index('href="/estudio/roteiros/1970-01-01.html">Teste do estúdio') \
+    < lista.index('href="/estudio/roteiros/1969-12-31.html">Episódio antigo de teste'), "lista fora de ordem"
 (saida / "roteiros" / "LEIAME.html").write_text("x")
 import importlib; sys.path.insert(0, "scripts"); paginas = importlib.import_module("paginas")
 mapa, robots = paginas.mapa_do_site([p.stem for p in (saida / "roteiros").glob("*.html")], base + "/")
 ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 urls = [(u.findtext(f"{ns}loc"), u.findtext(f"{ns}lastmod")) for u in ET.fromstring(mapa).findall(f"{ns}url")]
-assert urls == [(f"{base}/", "1970-01-01"), (f"{base}/estudio/", "1970-01-01"), (f"{base}/sugestao/", None),
+assert urls == [(f"{base}/", "1970-01-01"), (f"{base}/estudio/", "1970-01-01"),
+                (f"{base}/estudio/roteiros/", "1970-01-01"), (f"{base}/sugestao/", None),
                 (f"{base}/privacidade/", None), (f"{base}/estudio/roteiros/1970-01-01.html", "1970-01-01"),
                 (f"{base}/estudio/roteiros/1969-12-31.html", "1969-12-31")], urls
 assert robots.endswith(f"Sitemap: {base}/sitemap.xml\n") and "Disallow:\n" in robots, robots
@@ -3085,7 +3110,7 @@ PY
 )"
 rm -rf "$EST_DIR"; rm -f "episodes/${FIXTURE_DATE}.md" "research/${FIXTURE_DATE}.md" "episodes/1969-12-31.md"
 if [[ "$EST_OK" == "ok" ]]; then
-  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site, as antigas uma vez, e o sitemap lista os roteiros"
+  ok "estúdio: transcrição e subagentes viram eventos por personagem, no fuso de São Paulo, com a nota do log e sem caminho da máquina; roteiro e log viram páginas do site, com endereço oficial, anterior, próximo e a lista de todos, e o sitemap lista os roteiros"
 else
   bad "dados do estúdio errados: $EST_OK"
 fi
@@ -3374,13 +3399,17 @@ fi
 # --------------------------------------------------------------------- site
 # A página de privacidade promete "sem rastreamento". Fonte, estilo ou script
 # vindo de outro servidor entrega o IP de quem visita; em 01/11 todas as
-# páginas pediam as fontes ao Google. Link para clicar (<a>) não conta.
+# páginas pediam as fontes ao Google. Link para clicar (<a>) não conta, nem o
+# <link rel="canonical"> (03/12): ele diz ao buscador o endereço oficial e o
+# navegador não baixa nada dele.
 FORA="$(python3 - <<'PY' 2>&1
 import pathlib, re
 achados = []
 for p in sorted(pathlib.Path("site").rglob("*.html")):
     for m in re.finditer(r"<(link|script)\b[^>]*\b(href|src)\s*=\s*[\"']?(https?:)?//[^\s\"'>]+",
                          p.read_text(encoding="utf-8"), flags=re.I):
+        if re.match(r'<link\s+rel="canonical"', m.group(0)):
+            continue
         achados.append(f"{p}: {m.group(0)}")
 for p in sorted(pathlib.Path("site").rglob("*.css")):
     for m in re.finditer(r"(@import|url\()\s*[\"']?(https?:)?//[^\s\"')]+", p.read_text(encoding="utf-8"), flags=re.I):
@@ -3412,11 +3441,13 @@ with tempfile.TemporaryDirectory() as d:
                  "fontes/OFL.txt", ".DS_Store", "capa/.DS_Store", "sitemap.xml", "robots.txt"]:
         (s / nome).parent.mkdir(parents=True, exist_ok=True)
         (s / nome).write_text("x")
-    # As páginas do roteiro e do log ficam na pasta de um dia para o outro; sobe
-    # só a do dia que o site mostra, e as antigas continuam no bucket.
+    # As páginas do roteiro e do log ficam na pasta de um dia para o outro; sobem
+    # as do dia que o site mostra e o roteiro anterior, que ganhou o "próximo"
+    # (03/12); as mais antigas continuam no bucket. A lista sobe sempre.
     (s / "estudio/ultimo.json").write_text('{"data": "2026-11-03"}')
     for nome in ["estudio/roteiros/2026-11-03.html", "estudio/pesquisa/2026-11-03.html",
-                 "estudio/roteiros/2026-10-30.html"]:
+                 "estudio/roteiros/2026-10-30.html", "estudio/pesquisa/2026-10-30.html",
+                 "estudio/roteiros/2026-10-29.html", "estudio/roteiros/index.html"]:
         (s / nome).parent.mkdir(parents=True, exist_ok=True)
         (s / nome).write_text("x")
     itens = ps.lista(s)
@@ -3425,6 +3456,7 @@ with tempfile.TemporaryDirectory() as d:
                            "estudio/elenco.json", "estudio/ultimo.json", "sugestao/index.html",
                            "privacidade/index.html", "fontes/a.woff2", "fontes/OFL.txt",
                            "estudio/roteiros/2026-11-03.html", "estudio/pesquisa/2026-11-03.html",
+                           "estudio/roteiros/2026-10-30.html", "estudio/roteiros/index.html",
                            "sitemap.xml", "robots.txt"}, chaves
     assert chaves[-1] == "index.html" and all(c.endswith(".html") for c in chaves[-4:]), chaves
     tipos = {c: (t, k) for _, c, t, k in itens}
@@ -3433,9 +3465,10 @@ with tempfile.TemporaryDirectory() as d:
     # o mapa muda a cada episódio; o robots.txt quase nunca
     assert tipos["sitemap.xml"] == ("application/xml; charset=utf-8", "max-age=300"), tipos
     assert tipos["robots.txt"] == ("text/plain; charset=utf-8", "max-age=86400"), tipos
-    # uma vez, depois do --paginas-antigas: sobem também as páginas dos dias anteriores
+    # uma vez, depois do --refaz-paginas: sobem também as páginas dos dias anteriores
     todas = {c for _, c, _, _ in ps.lista(s, todas_as_paginas=True)}
-    assert todas - set(chaves) == {"estudio/roteiros/2026-10-30.html"}, todas - set(chaves)
+    assert todas - set(chaves) == {"estudio/roteiros/2026-10-29.html", "estudio/pesquisa/2026-10-30.html"}, \
+        todas - set(chaves)
 
     # cada chave que sobe está aberta na policy
     abertos = bucket_policy("b")["Statement"][1]["Resource"]
@@ -3473,6 +3506,25 @@ if [[ "$PUB" == "ok" ]]; then
   ok "publica_site: não toca no podcast, HTML por último, tudo aberto na policy"
 else
   bad "publica_site: $PUB"
+fi
+
+# 03/12: o www, o /index.html e os links com ?de= entregam a mesma página; a
+# tag canonical diz ao Google qual é o endereço oficial. Escrita à mão nas
+# páginas fixas, ela tem de bater com o base_url e com a pasta de cada uma.
+CANON="$(python3 - <<'PY' 2>&1
+import json, pathlib, re
+base = json.load(open("config/show.json"))["base_url"].rstrip("/")
+for arq, caminho in [("site/index.html", "/"), ("site/estudio/index.html", "/estudio/"),
+                     ("site/sugestao/index.html", "/sugestao/"), ("site/privacidade/index.html", "/privacidade/")]:
+    achadas = re.findall(r'<link rel="canonical" href="([^"]+)">', pathlib.Path(arq).read_text())
+    assert achadas == [base + caminho], (arq, achadas)
+print("ok")
+PY
+)"
+if [[ "$CANON" == "ok" ]]; then
+  ok "site: as páginas fixas dizem o próprio endereço oficial, no domínio do feed"
+else
+  bad "site, endereço oficial: $CANON"
 fi
 
 # A função do CloudFront roda na frente do feed e dos MP3: tem de deixar passar

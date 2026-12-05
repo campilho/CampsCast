@@ -209,6 +209,13 @@ main > section:not(.hero) { padding-block: clamp(48px, 7vw, 88px); }
 .texto a { overflow-wrap: anywhere; }
 .texto code { font: .88em var(--f-mono); color: var(--crt-texto); overflow-wrap: anywhere; }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 28px; }
+/* o episódio de antes e o de depois, no pé do roteiro, e a lista de todos */
+.vizinhos { display: grid; gap: 14px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--linha); }
+.vizinhos p { margin: 0; }
+.vizinhos .rotulo { display: block; margin-bottom: 4px; }
+.texto .episodios { list-style: none; padding-left: 0; }
+.episodios li + li { margin-top: 14px; }
+.episodios .nota { font-size: 14px; }
 .aviso { background: var(--sup); border: 1px solid var(--crt-linha); border-left: 3px solid var(--crt-fg); border-radius: 0 var(--raio-p) var(--raio-p) 0;
   padding: 14px 16px; font-size: 16px; }
 .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 22px 0; }

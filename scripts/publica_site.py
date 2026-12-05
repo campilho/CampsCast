@@ -57,8 +57,10 @@ PREFIXOS_DO_PODCAST = ("audio/", "referencias/")
 FORA = {"estudio/folha.html"}
 DIA = re.compile(r"^estudio/\d{4}-\d{2}-\d{2}\.json$")
 # O roteiro e o log de pesquisa de cada dia (scripts/paginas.py) se acumulam
-# na pasta; sobe só o do dia que o ultimo.json mostra. Os anteriores já estão
-# no bucket, e o link de quem os compartilhou continua valendo.
+# na pasta; sobem os do dia que o ultimo.json mostra e o roteiro do episódio
+# anterior, que ganhou o link "próximo" para o do dia (03/12). Os mais antigos
+# já estão no bucket, e o link de quem os compartilhou continua valendo. A
+# lista de todos (roteiros/index.html) sobe sempre.
 PAGINA_DO_DIA = re.compile(r"^estudio/(roteiros|pesquisa)/(\d{4}-\d{2}-\d{2})\.html$")
 DADOS = ("estudio/elenco.json", "estudio/ultimo.json")
 
@@ -69,11 +71,14 @@ class Recusa(RuntimeError):
 
 def lista(site: pathlib.Path = SITE, todas_as_paginas: bool = False) -> list[tuple[pathlib.Path, str, str, str]]:
     """(arquivo, chave, tipo, cache) de tudo o que sobe, com o HTML no fim.
-    `todas_as_paginas` sobe também o roteiro e o log dos dias anteriores."""
+    `todas_as_paginas` sobe também o roteiro e o log de todos os dias."""
     try:
         hoje = json.loads((site / "estudio" / "ultimo.json").read_text(encoding="utf-8")).get("data")
     except (OSError, ValueError, AttributeError):
         hoje = None
+    roteiros = [m.group(2) for p in (site / "estudio" / "roteiros").glob("*.html")
+                if (m := PAGINA_DO_DIA.match(f"estudio/roteiros/{p.name}"))]
+    anterior = max((d for d in roteiros if hoje and d < hoje), default=None)
     itens = []
     for p in sorted(site.rglob("*")):
         if not p.is_file() or any(parte.startswith(".") for parte in p.relative_to(site).parts):
@@ -83,7 +88,8 @@ def lista(site: pathlib.Path = SITE, todas_as_paginas: bool = False) -> list[tup
             raise Recusa(f"site/{chave} cairia em cima do podcast ({chave}); nada foi enviado.")
         if chave in FORA or DIA.match(chave) or p.suffix not in TIPOS:
             continue
-        if (m := PAGINA_DO_DIA.match(chave)) and m.group(2) != hoje and not todas_as_paginas:
+        if ((m := PAGINA_DO_DIA.match(chave)) and not todas_as_paginas and m.group(2) != hoje
+                and (m.group(1), m.group(2)) != ("roteiros", anterior)):
             continue
         tipo, cache = TIPOS[p.suffix]
         itens.append((p, chave, tipo, cache))
@@ -106,7 +112,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="só lista o que subiria")
     ap.add_argument("--todas-as-paginas", action="store_true",
                     help="sobe também o roteiro e o log de todos os dias, não só o de hoje "
-                         "(uma vez, depois do estudio.py --paginas-antigas)")
+                         "(uma vez, depois do estudio.py --refaz-paginas)")
     ap.add_argument("--site", type=pathlib.Path, default=SITE, help=argparse.SUPPRESS)
     args = ap.parse_args()
 

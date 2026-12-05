@@ -89,10 +89,10 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `confere_repeticao.py` | avisa pauta do dia com link já usado antes (ignora páginas de listagem) e fio que volta do episódio anterior, dizendo se a pauta abriu os dois; registra |
 | `relatorio.py` | relatório semanal do autor: decisões pendentes, temas, fios, fontes que falharam, avisos; `--semana`, `--fecha-semana` |
 | `confere_roteiro.py` | confere o que a abertura e a ficha não podem deixar de dizer; registra, não bloqueia |
-| `estudio.py` | dados do site: a execução evento a evento, por personagem, e as instruções de cada um; `--orfaos`, `--paginas-antigas` |
-| `paginas.py` | cópia do roteiro e do log de pesquisa do dia em HTML, para o site, e o mapa do site para os buscadores (`sitemap.xml` com todos os roteiros, `robots.txt`); chamado pelo `estudio.py` |
+| `estudio.py` | dados do site: a execução evento a evento, por personagem, e as instruções de cada um; `--orfaos`, `--refaz-paginas` |
+| `paginas.py` | cópia do roteiro e do log de pesquisa do dia em HTML, para o site, cada roteiro ligado ao anterior e ao próximo, a lista de todos os episódios (`/estudio/roteiros/`) e o mapa do site para os buscadores (`sitemap.xml` com todos os roteiros, `robots.txt`); toda página diz o endereço oficial (`canonical`); chamado pelo `estudio.py` |
 | `prints_site.py` | fotografa a abertura do site em 8 aparelhos (os do autor primeiro) pelo Chrome sem janela e mede se a ilustração e os botões cabem sem rolar; `logs/prints-site/`; `--url`, `--so`, `--listar` |
-| `publica_site.py` | sobe o site (capa, estúdio, sugestão, privacidade) para o bucket, sem tocar no podcast; o orquestrador chama no fim de cada episódio publicado; `--dry-run`, `--todas-as-paginas` |
+| `publica_site.py` | sobe o site (capa, estúdio, sugestão, privacidade) para o bucket, sem tocar no podcast; das páginas de roteiro, sobem a do dia e a do anterior (que ganhou o "próximo"); o orquestrador chama no fim de cada episódio publicado; `--dry-run`, `--todas-as-paginas` |
 
 ### Diagnóstico e manutenção
 | Script | O que faz |

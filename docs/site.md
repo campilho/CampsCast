@@ -353,11 +353,36 @@ inteira.
 As páginas de roteiro só existiam desde 03/11. Em 29/11 os 45 episódios
 anteriores ganharam página (e 42 deles, a do log de pesquisa, que começou em
 01/09):
-`python3 scripts/estudio.py --paginas-antigas` gera para quem ainda não tem,
-sem refazer as outras nem mexer no `ultimo.json`, e
+`estudio.py --paginas-antigas` gerou as que faltavam e
+`publica_site.py --todas-as-paginas` subiu todas.
+
+**Endereço oficial e links entre os roteiros (03/12):** o primeiro relatório
+de Páginas do Search Console (dados de 29/11) trouxe 4 indexadas e 24 não: 15
+"Detectada, mas não indexada", 8 "Rastreada, mas não indexada" e 1 "Página com
+redirecionamento". O redirecionamento é de propósito (o `http://` vai para o
+`https://`, e `/estudio` sem barra, `/studio`, `/sugestao` e `/privacidade`
+ganham a barra), e o Google indexa o destino. Os roteiros, porém, estavam
+órfãos: nenhuma página do site apontava para eles, só o sitemap, e página que
+só o mapa aponta fica para depois. Desde 03/12:
+- a lista de todos os episódios em `/estudio/roteiros/`, por mês, do mais novo
+  ao mais antigo, com link na capa (seção Ouvir e rodapé), no rodapé do
+  estúdio e no menu das páginas de texto, e no mapa;
+- cada roteiro aponta o anterior e o próximo, com o título. O próximo só existe
+  no dia seguinte: o `estudio.py` refaz o roteiro anterior junto com o do dia,
+  e o `publica_site.py` sobe os dois;
+- toda página traz `<link rel="canonical">` com o endereço oficial, porque o
+  `www.campscast.com.br` entrega o site inteiro sem redirecionar (o certificado
+  e o DNS cobrem o www), e o `/index.html`, o `/estudio/?replay=1` e os links
+  com `?de=` são endereços diferentes da mesma página. Nas páginas fixas a tag
+  é escrita à mão, e a suíte confere que bate com o `base_url`.
+
+Mudou o modelo das páginas: `python3 scripts/estudio.py --refaz-paginas` refaz
+a de todo episódio, a lista e o mapa, sem mexer no `ultimo.json`, e
 `python3 scripts/publica_site.py --todas-as-paginas` sobe todas. O mesmo par
 serve se um dia o site não subir depois do episódio: a página daquele dia fica
-na pasta e no mapa, mas não no bucket.
+na pasta e no mapa, mas não no bucket. O `www` redirecionar para o domínio sem
+`www` fica para depois: pede a função nova colada no console do CloudFront, e
+o `canonical` já diz ao Google qual endereço vale.
 
 ## Etapas
 

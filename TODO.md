@@ -57,8 +57,19 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         URL", com o mapa recém-lido). Os 45 episódios de antes de
         03/11 ganharam página (`estudio.py --paginas-antigas`,
         `publica_site.py --todas-as-paginas`): o mapa passa a 67 endereços.
-      - [ ] Sexta, 04/12, com o relatório: ver em Páginas quantas das 67 o
-        Google indexou e, em Desempenho, as primeiras impressões e buscas.
+      - [x] 03/12: e-mail do Search Console, "Página com redirecionamento".
+        Relatório de Páginas com dados de 29/11: 4 indexadas, 24 não (15
+        detectadas, 8 rastreadas, 1 redirecionamento). O redirecionamento é
+        de propósito (`http://` e as pastas sem barra). Os roteiros eram
+        órfãos, só o mapa os apontava: ganharam a lista de todos os episódios
+        em `/estudio/roteiros/`, anterior e próximo em cada roteiro, e toda
+        página, o `canonical` (o `www` entrega o site sem redirecionar).
+        Refeitas todas com `estudio.py --refaz-paginas` ([site](docs/site.md)).
+      - [ ] Sexta, 04/12, com o relatório: ver em Páginas quantas o Google
+        indexou e, em Desempenho, as primeiras impressões e buscas. Os
+        números de 03/12 ainda não aparecem: o relatório anda dias atrás.
+      - [ ] Depois, se o `www` aparecer no Search Console como cópia: a função
+        do CloudFront redireciona o `www` para o domínio sem `www`.
       - [ ] 14/12: primeira leitura de duas semanas do termômetro.
 - [ ] **Segunda, 30/11 — três mudanças juntas, por decisão do autor:** o
       Editor 1.3 (portas e ligação de causa), o CLI 2.1.326 e o Haiku 5.5 como

@@ -16,13 +16,15 @@ Saída, no contrato `campscast.estudio/1`:
     site/estudio/elenco.json        os personagens e as instruções de cada um
     site/estudio/AAAA-MM-DD.json    a execução do dia, evento a evento
     site/estudio/ultimo.json        cópia da execução mais recente
-E, fora do contrato, o roteiro e o log do dia em HTML (scripts/paginas.py) e o
-mapa do site para os buscadores, site/sitemap.xml e site/robots.txt.
+E, fora do contrato, o roteiro e o log do dia em HTML (scripts/paginas.py), a
+lista de todos os episódios e o mapa do site para os buscadores,
+site/sitemap.xml e site/robots.txt. O roteiro do episódio anterior é refeito
+junto, para ganhar o link "próximo" para o do dia.
 
 Uso:
     python3 scripts/estudio.py --date 2026-10-30
     python3 scripts/estudio.py --orfaos      # passos do prompt sem personagem
-    python3 scripts/estudio.py --paginas-antigas   # página para quem ainda não tem
+    python3 scripts/estudio.py --refaz-paginas   # refaz a página de todos os episódios
 
 ESTUDIO_DIR troca a pasta de saída; TRANSCRICOES_DIR, a das transcrições.
 """
@@ -712,24 +714,49 @@ def quem_faz(personagem: str) -> dict | None:
     return {"id": nome, "nome": ag.get("nome", nome), "versao": v["versao"], "desde": v["desde"]}
 
 
+def resumo(data: str) -> dict | None:
+    """Data, número e título de um episódio, para os links entre as páginas."""
+    from publish import parse_front_matter
+    arq = ROOT / "episodes" / f"{data}.md"
+    if not arq.exists():
+        return None
+    fm = parse_front_matter(arq.read_text(encoding="utf-8"))
+    return {"data": data, "numero": int(fm.get("episode", 0) or 0), "titulo": fm.get("title", "")}
+
+
+def vizinhos(data: str) -> tuple[dict | None, dict | None]:
+    """O episódio de antes e o de depois de `data`, pela pasta episodes/."""
+    datas = sorted(p.stem for p in (ROOT / "episodes").glob("????-??-??.md"))
+    antes = [d for d in datas if d < data]
+    depois = [d for d in datas if d > data]
+    return (resumo(antes[-1]) if antes else None), (resumo(depois[0]) if depois else None)
+
+
 def grava_paginas(saida: pathlib.Path, data: str, ep: dict) -> None:
-    """O roteiro do dia em HTML e, se houver log de pesquisa, a página dele."""
+    """O roteiro do dia em HTML, com os links para o anterior e o próximo, e,
+    se houver log de pesquisa, a página dele."""
     import paginas
     (saida / "roteiros").mkdir(exist_ok=True)
+    base = no_site("")
     log = ROOT / "research" / f"{data}.md"
+    anterior, proximo = vizinhos(data)
     (saida / "roteiros" / f"{data}.html").write_text(
-        paginas.roteiro(data, ep, com_pesquisa=log.exists()), encoding="utf-8")
+        paginas.roteiro(data, ep, log.exists(), base, anterior, proximo), encoding="utf-8")
     if log.exists():
         (saida / "pesquisa").mkdir(exist_ok=True)
         (saida / "pesquisa" / f"{data}.html").write_text(
-            paginas.pesquisa(data, log.read_text(encoding="utf-8"), ep["numero"]), encoding="utf-8")
+            paginas.pesquisa(data, log.read_text(encoding="utf-8"), ep["numero"], base), encoding="utf-8")
 
 
 def grava_mapa(saida: pathlib.Path) -> int:
-    """O mapa do site mora na raiz, um nível acima do estúdio, e lista todo
-    roteiro que já tem cópia aqui. Devolve quantos."""
+    """A lista de todos os episódios (roteiros/index.html) e o mapa do site,
+    que mora na raiz, um nível acima do estúdio: os dois com todo roteiro que
+    já tem cópia aqui. Devolve quantos."""
     import paginas
-    datas = [p.stem for p in (saida / "roteiros").glob("*.html")]
+    datas = sorted(p.stem for p in (saida / "roteiros").glob("*.html") if paginas.DATA.match(p.stem))
+    (saida / "roteiros").mkdir(exist_ok=True)
+    (saida / "roteiros" / "index.html").write_text(
+        paginas.lista([r for d in datas if (r := resumo(d))], no_site("")), encoding="utf-8")
     mapa, robots = paginas.mapa_do_site(datas, no_site(""))
     (saida.parent / "sitemap.xml").write_text(mapa, encoding="utf-8")
     (saida.parent / "robots.txt").write_text(robots, encoding="utf-8")
@@ -740,9 +767,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--date", help="AAAA-MM-DD (padrão: o episódio mais recente)")
     ap.add_argument("--orfaos", action="store_true", help="lista passos do prompt sem personagem e sai")
-    ap.add_argument("--paginas-antigas", action="store_true",
-                    help="gera as páginas de roteiro e de pesquisa dos episódios que ainda não têm, e o mapa; "
-                         "não mexe nos dados do estúdio (depois: publica_site.py --todas-as-paginas)")
+    ap.add_argument("--refaz-paginas", action="store_true",
+                    help="refaz as páginas de roteiro e de pesquisa de todos os episódios, a lista e o mapa, "
+                         "depois de mudar o modelo das páginas; não mexe nos dados do estúdio "
+                         "(depois: publica_site.py --todas-as-paginas)")
     a = ap.parse_args()
 
     if a.orfaos:
@@ -754,18 +782,17 @@ def main() -> int:
     saida = pathlib.Path(os.environ.get("ESTUDIO_DIR", ROOT / "site" / "estudio"))
     saida.mkdir(parents=True, exist_ok=True)
 
-    if a.paginas_antigas:
-        # As páginas só existem desde 03/11; antes o link ia para o GitHub.
-        # Aqui ganham página os episódios que ainda não têm, sem tocar na de
-        # quem já tem nem no ultimo.json, que é o que o site mostra.
-        feitas = []
-        for p in sorted((ROOT / "episodes").glob("????-??-??.md")):
-            if not (saida / "roteiros" / f"{p.stem}.html").exists():
-                grava_paginas(saida, p.stem, episodio(p.stem))
-                feitas.append(p.stem)
+    if a.refaz_paginas:
+        # As páginas só existem desde 03/11; antes o link ia para o GitHub. Em
+        # 29/11 os episódios anteriores ganharam página, e em 03/12 todas foram
+        # refeitas com o endereço oficial e os links entre elas. Aqui se refaz
+        # a de todo episódio, sem tocar no ultimo.json, que é o que o site mostra.
+        feitas = [p.stem for p in sorted((ROOT / "episodes").glob("????-??-??.md"))]
+        for d in feitas:
+            grava_paginas(saida, d, episodio(d))
         total = grava_mapa(saida)
-        print(f"{len(feitas)} páginas novas" + (f" ({feitas[0]} a {feitas[-1]})" if feitas else "")
-              + f"; {total} roteiros no mapa → {rel(str(saida.parent))}/sitemap.xml")
+        print(f"{len(feitas)} páginas refeitas" + (f" ({feitas[0]} a {feitas[-1]})" if feitas else "")
+              + f"; {total} roteiros na lista e no mapa → {rel(str(saida.parent))}/sitemap.xml")
         return 0
 
     elenco = {"contrato": CONTRATO, "personagens": [{**p, "situacao": p.get("situacao", "ativo"),
@@ -780,6 +807,10 @@ def main() -> int:
     escreve(f"{data}.json", dia)
     escreve("ultimo.json", dia)
     grava_paginas(saida, data, dia["episodio"])
+    # o roteiro anterior ganha o link "próximo" para o do dia; o publica_site.py sobe os dois
+    anterior, _ = vizinhos(data)
+    if anterior:
+        grava_paginas(saida, anterior["data"], episodio(anterior["data"]))
     grava_mapa(saida)
     faltam = orfaos()
     if faltam:
