@@ -39,7 +39,14 @@ def session_dir() -> pathlib.Path | None:
 
     O slug troca tudo que não é alfanumérico por `-`, inclusive as barras e os
     espaços do caminho ("Claude Code" vira "Claude-Code").
+
+    TRANSCRICOES_DIR aponta direto para a pasta, como no memoria_custo.py. A
+    suíte roda numa cópia do repositório, sem transcrição no caminho derivado
+    dela; sem a variável, o watcher saía sozinho e o teste do encerramento
+    passava sem watcher vivo.
     """
+    if os.environ.get("TRANSCRICOES_DIR"):
+        return pathlib.Path(os.environ["TRANSCRICOES_DIR"])
     base = pathlib.Path.home() / ".claude" / "projects"
     slug = re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
     exact = base / slug

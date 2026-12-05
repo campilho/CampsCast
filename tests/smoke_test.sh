@@ -531,10 +531,30 @@ assert wa.newest_session(tmp, newer_than=2**40) is None
 print("    slug, detecção e resumo conferidos")
 PYEOF
 
-# O watcher não pode deixar processo órfão nem travar a etapa.
+# O watcher não pode deixar processo órfão nem segurar a etapa.
+#
+# Para o teste valer, o watcher tem de estar vivo. Na cópia da suíte não há
+# transcrição no caminho derivado da cópia, e até 05/12 ele saía sozinho em
+# 0,05 s ("Nenhuma transcrição encontrada"): não sobrava nada para o
+# orquestrador encerrar. Com TRANSCRICOES_DIR vazia, ele espera a sessão como na
+# produção (até 120 s) e só sai quando o orquestrador o encerra; o stub confere
+# que ele está vivo enquanto o "agente" roda.
+#
+# O tempo medido vai do fim do agente até o $(...) voltar. Pega as duas formas de
+# segurar: o `wait` do orquestrador preso num watcher que não sai, e o watcher
+# esquecido vivo, que segura a captura porque herda o stdout. As duas dão uns
+# 115 s, o que falta para ele desistir da sessão; o normal é 0 ou 1. Antes media
+# a etapa inteira: ela leva uns 5 s, e passou de 30 s em 03/12 com o Mac lento,
+# sem watcher vivo.
+#
+# O padrão do pgrep traz o log desta data, que só o teste usa: o antigo
+# `pkill -f watch_agent.py` mataria o watcher da produção rodando ao mesmo tempo.
 FAKE2="$(mktemp -d)"
+mkdir "$FAKE2/transcricoes"
+WATCHER_TESTE='scripts/watch_agent.py --newer-than [0-9]+ --log logs/2026-08-25.log'
 cat > "$FAKE2/claude" <<'STUB'
 #!/bin/sh
+pgrep -f "$WATCHER_TESTE" >/dev/null 2>&1 && touch "$FAKE_W/watcher-vivo"
 python3 -c "import time; time.sleep(2)"
 cat > episodes/2026-08-25.md <<'MD'
 ---
@@ -551,12 +571,27 @@ from_backlog: []
 Corpo de teste.
 MD
 echo "OK episodes/2026-08-25.md 10 00:04"
+date +%s > "$FAKE_W/agente-fim"
 STUB
 chmod +x "$FAKE2/claude"
-START=$(date +%s)
-OUT_W="$(CLAUDE_BIN="$FAKE2/claude" bash scripts/run_episode.sh \
+OUT_W="$(WATCHER_TESTE="$WATCHER_TESTE" FAKE_W="$FAKE2" TRANSCRICOES_DIR="$FAKE2/transcricoes" \
+          CLAUDE_BIN="$FAKE2/claude" bash scripts/run_episode.sh \
           --date 2026-08-25 --only research 2>&1 || true)"
-ELAPSED=$(( $(date +%s) - START ))
+SEGURA=$(( $(date +%s) - $(cat "$FAKE2/agente-fim" 2>/dev/null || date +%s) ))
+VIVO=0; [[ -f "$FAKE2/watcher-vivo" ]] && VIVO=1
+ORFAO=0; pgrep -f "$WATCHER_TESTE" >/dev/null 2>&1 && ORFAO=1
+pkill -f "$WATCHER_TESTE" 2>/dev/null || true
+
+# E o SIGTERM o encerra na hora, que é como o orquestrador o encerra.
+TRANSCRICOES_DIR="$FAKE2/transcricoes" python3 scripts/watch_agent.py \
+  --newer-than "$(date +%s)" --quiet >/dev/null 2>&1 &
+W_PID=$!
+sleep 1
+W_VIVO=0; kill -0 "$W_PID" 2>/dev/null && W_VIVO=1
+T_W=$(date +%s)
+kill "$W_PID" 2>/dev/null || true
+wait "$W_PID" 2>/dev/null || true
+PARADA=$(( $(date +%s) - T_W ))
 rm -rf "$FAKE2" episodes/2026-08-25.md logs/2026-08-25.log
 
 if [[ "$OUT_W" == *"Concluído"* ]]; then
@@ -564,14 +599,25 @@ if [[ "$OUT_W" == *"Concluído"* ]]; then
 else
   bad "watcher quebrou a etapa de pesquisa"
 fi
-if [[ $ELAPSED -lt 30 ]]; then
-  ok "watcher não segura a execução (${ELAPSED}s)"
+if [[ $VIVO -eq 1 ]]; then
+  ok "watcher vivo enquanto o agente roda, como na produção"
 else
-  bad "watcher travou a execução por ${ELAPSED}s"
+  bad "watcher não estava vivo durante o agente: o teste não exercita o encerramento"
 fi
-if pgrep -f "watch_agent.py" >/dev/null 2>&1; then
+if [[ $SEGURA -lt 60 ]]; then
+  ok "watcher não segura a execução (${SEGURA}s do fim do agente à volta da captura)"
+else
+  bad "watcher segurou a execução por ${SEGURA}s depois do fim do agente"
+fi
+if [[ $W_VIVO -eq 1 && $PARADA -le 5 ]]; then
+  ok "SIGTERM encerra o watcher que espera a sessão (${PARADA}s)"
+elif [[ $W_VIVO -eq 0 ]]; then
+  bad "watcher saiu sozinho antes do SIGTERM: não há o que encerrar"
+else
+  bad "watcher levou ${PARADA}s para sair depois do SIGTERM"
+fi
+if [[ $ORFAO -eq 1 ]]; then
   bad "watcher ficou órfão depois da etapa"
-  pkill -f "watch_agent.py" 2>/dev/null || true
 else
   ok "watcher encerrado sem deixar órfão"
 fi

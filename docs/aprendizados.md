@@ -76,6 +76,28 @@ falso "está tudo bem".
 relação sinal/ruído com voz na distância real. Para comparar microfones é
 preciso gravar a mesma fala, na mesma distância, ao mesmo tempo.
 
+### Um teste passou dois meses sem exercitar nada
+
+"Watcher não segura a execução" falhou duas vezes em 03/12: 27 s e 30 s,
+contra um teto de 30 s. Medido em 05/12, o teto valia para a etapa de pesquisa
+inteira, que leva uns 5 s (4 deles de `sleep` do stub). Naquela noite a suíte
+toda levou 18 minutos por rodada, contra 2 min 48 s em 05/12. No mesmo dia, o
+diário do CampsVerso registra o antivírus do Mac (Kaspersky, `kavd`) a uns
+148% de CPU, com o Python levando 26 s só para carregar.
+
+Pior: o watcher nem estava vivo. Desde 03/10 a suíte roda numa cópia
+temporária do repositório, e no caminho da cópia não há transcrição. O
+watcher saía em 0,05 s com "Nenhuma transcrição encontrada", e o teste passava
+sem nada para o orquestrador encerrar.
+
+Agora o watcher lê a mesma `TRANSCRICOES_DIR` do `memoria_custo.py`, e o stub
+confere que ele está vivo. O tempo medido vai do fim do agente à volta da
+captura: dá 0 ou 1 s, com qualquer carga. Três versões quebradas de propósito
+falharam, com 118 a 120 s: sem o `kill`, sem o encerramento e com o SIGTERM
+ignorado. **Antes de confiar num teste, quebre o que ele protege e veja se ele
+falha.** Um teto de tempo sobre um intervalo maior que o necessário vira
+teste da velocidade da máquina.
+
 ## Agentes
 
 ### Duas execuções do mesmo dia escolhem pautas diferentes
