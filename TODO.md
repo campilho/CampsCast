@@ -6,21 +6,19 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 
 ## Fim de semana de 05–06/12 e semana de 07/12
 
-- [ ] **Decidir o Editor, pelo autor: fica o 1.3, vai o 1.4, e o 1.5 parte
-      de qual.** O autor decide depois do relatório de audiência de novembro e
-      do Search Console. A sombra do 1.4 terminou em 04/12
-      (`sombra.py --semana`): 10 erros em 112 afirmações verificáveis (8,9%),
-      contra 8 em 131 (6,1%) da produção, e regra 8 em 7 contra 4. O
-      objetivo do 1.4 era a história da véspera não abrir de novo. Avisos de
-      repetição: a produção teve 3, nenhum abrindo o dia (um deles, F-048,
-      foi o fio que fechou); o 1.4 teve 1, e abriu o dia (F-040, Jensen
-      Huang no Senado, 04/12). As pautas saíram quase iguais nos cinco dias.
-      Recomendação registrada em 05/12: não levar o 1.4, e o 1.5 (só o
-      título) partir do 1.3, para o ensaio medir uma mudança só. O
-      [plano do 1.5](docs/plano-editor-1-5.md) previa ensaio de 07 a 11/12 e
-      produção em 14/12; o calendário anda junto com a decisão. A sombra
+- [x] **05/12 — o autor decidiu: fica o 1.3, e o 1.4 vai para o arquivo**
+      ([editor](docs/editor.md), com a regra guardada por inteiro). Na sombra
+      de 30/11 a 04/12: 10 erros em 112 (8,9%) contra 8 em 131 (6,1%) da
+      produção, paráfrase que acrescenta 7 contra 4, e o caso que a regra
+      mirava não apareceu ([aprendizados](docs/aprendizados.md)). A sombra
       parou sozinha (`"ate": "2026-12-04"` em `config/sombra.json`); o
       agendamento continua instalado e sai sem fazer nada.
+- [ ] **Editor 1.5, o título, em cima do 1.3** (aprovado pelo autor em
+      05/12). Ensaio de 07 a 11/12 em 2 ou 3 fotos de novembro, uma variante
+      depois da outra; produção em 14/12 se passar. A medida principal mudou
+      para as impressões por episódio em 7 dias: a busca da API deixa o
+      CampsCast fora dos 10 primeiros até em "Fable 5.2"
+      ([plano](docs/plano-editor-1-5.md)).
 - [ ] **Divulgação da semana 49, junto com a decisão do Editor:** a pauta de
       05/12 (post para terça, 08/12) conta que a versão que ganhou o ensaio
       de um dia errou mais na semana. Dezembro ainda não tem post.
@@ -128,10 +126,14 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
       Um erro do 1.4 veio do resumo do Haiku 5.5 ("often" no lugar de
       "sometimes"), que a conferência da certeza não vê
       ([aprendizados](docs/aprendizados.md)).
-- [ ] **Na semana: de onde vêm os erros do verificador**, do resumo do
-      WebFetch ou do roteiro. Se vierem do resumo, o Haiku 5.5 volta à mesa
-      (é uma linha no `run_episode.sh` e a ficha), ou o pedido ao WebFetch
-      passa a exigir a frase literal.
+- [x] **05/12 — de onde vêm os erros do verificador:** dos 18 da semana de
+      30/11 a 04/12, 11 nasceram no roteiro, 6 no resumo do Haiku 5.5 e 1 nos
+      dois ([aprendizados](docs/aprendizados.md); tabela em
+      `logs/origem-erros-2026-W49.md`). O resumo chega a pôr entre aspas uma
+      frase sem a ressalva do começo. Pedir a frase literal ao WebFetch não
+      basta: o agente já pede em 113 de 476 leituras, e o resumo devolve aspas
+      assim mesmo. O que
+      fazer com os 6 fica para o autor decidir, uma mudança por vez.
 - [x] **Segunda a sexta, 30/11 a 04/12 — o 1.4 na sombra**, só ele (variante F,
       `~/CampsCast-ensaios/editor-1.4`), depois da produção, com o verificador
       nos dois roteiros (uns US$ 3 por dia). A semana 48 da sombra foi para
@@ -627,6 +629,17 @@ aposentar, juntar ou subir o teto.
       valor de `ANTHROPIC_API_KEY_VERIFICADOR` no `.env`. Os dois avisos saem
       no relatório semanal (`config/lembretes.json`)
 - [ ] **03/01/2027 — Apple Podcasts: sem nenhum acesso, sair** (ver Divulgação)
+- [ ] **Janeiro de 2027 — o Fable 5.2 no lugar do Opus 5.5, uma semana em
+      sombra** (decisão do autor em 05/12), depois que o 1.5 assentar e fora
+      das festas. Seria o Editor 2.0 (modelo novo leva número grande), com o
+      mesmo prompt e o verificador nos dois roteiros. O que medir: erros e
+      paráfrase, custo (o Fable custa o dobro na entrada e na saída e o mesmo
+      no cache lido; com os tokens de 04/12, uns US$ 8 contra 5,06 por dia),
+      duração e o teto semanal do Fable no Max, que é à parte. Dois cuidados:
+      o Fable continua lendo as páginas pelo resumo do Haiku 5.5, então o
+      erro que nasce no resumo não muda; e a orientação da Anthropic diz que
+      prompt escrito para modelo anterior costuma ser prescritivo demais para
+      ele, o que pode pedir uma segunda variante com o prompt enxuto, em fila
 - [ ] **05/08/2027 — renovar `campscast.com.br`** no registro.br (R$ 40 por
       ano), um mês antes do vencimento em 05/09/2027
 - [ ] **Até 05/08/2027 — decidir o `campscast.com`**, que não é usado e renova

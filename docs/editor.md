@@ -27,6 +27,7 @@ instrução; número grande (2.0) é ferramenta, modelo ou papel.
 | 1.1 | 16/11 | fonte oficial fechada entra pela cobertura de três veículos; reportagem não | o RSA do DeepMind, que só se lia pela imprensa |
 | 1.2 | 23/11 | a certeza é a da fonte, com a frase da fonte ao lado da do roteiro | o verificador achou que metade dos erros era paráfrase |
 | 1.3 | 30/11 | fato de cobertura só de veículo com texto próprio, dito pelo nome; "porque" só quando a fonte liga | newsletter dando fato em 16/11 e o "porque" que sobrou no ensaio do 1.2 |
+| 1.4 | não foi ao ar (arquivado em 05/12) | a história da véspera só volta, e só abre, com fato novo | Riemann abrindo dois dias seguidos; na semana de sombra, sem ganho e com mais paráfrase |
 
 ### Antes da ficha (24/08 a 02/11)
 
@@ -134,14 +135,26 @@ fonte antes da imprensa; em 31/10, o log com nota por página e as escolhas.
   dois dias depois; um dos erros do 1.4 no mesmo ensaio veio do resumo do
   Haiku, não do Editor ([aprendizados](aprendizados.md)).
 
-## O que vem
+### 1.4: o dia seguinte (arquivado em 05/12, nunca foi ao ar)
 
-- **1.4, o dia seguinte:** a história do episódio anterior só volta, e só
-  abre, se responder à pergunta do fio ou mudar a história de fato. Em 25 e
-  26/11 a prova de Riemann abriu dois episódios seguidos, o segundo por uma
-  versão mais curta da mesma prova ([aprendizados](aprendizados.md)). Ensaio na
-  foto de 26/11, de 27 para 28/11, contra o 1.3, os dois no CLI 2.1.326 com o
-  Haiku 5.5:
+- **Por que:** em 25 e 26/11 a prova de Riemann abriu dois episódios seguidos,
+  o segundo por uma versão mais curta da mesma prova
+  ([aprendizados](aprendizados.md)).
+- **O que mudava:** um parágrafo no `prompts/master.md`, logo depois da regra
+  de não repetir pauta. Fica aqui inteiro, para voltar se o caso voltar:
+
+  > **No dia seguinte, a régua sobe.** Se a história esteve no episódio
+  > anterior — o mesmo fato, ou um fio que ganhou marco nele —, ela só volta
+  > hoje como pauta se responder à pergunta do fio ou mudar a história de fato:
+  > uma conferência de fora, um número que muda a conclusão, um recuo, uma
+  > decisão. Versão nova ou mais curta do mesmo resultado, mais um comentário
+  > ou mais uma reação não bastam: viram uma frase dentro de outra pauta, ou
+  > esperam o desfecho. E mesmo quando volta, ela só abre o episódio se for, de
+  > longe, a maior notícia do dia; havendo outra de impacto parecido, abra com
+  > a outra.
+
+- **Ensaio** na foto de 26/11, de 27 para 28/11, contra o 1.3, os dois no CLI
+  2.1.326 com o Haiku 5.5:
 
   | | 1.3 | 1.4 |
   |---|---|---|
@@ -150,12 +163,39 @@ fonte antes da imprensa; em 31/10, o log com nota por página e as escolhas.
   | Erros por afirmação verificável | 3 de 21 (leves) | 2 de 23 (leves) |
   | Custo do agente | US$ 6,38 | US$ 5,25 |
 
-  Um dia não decide. De 30/11 a 04/12 ele roda em sombra, só ele, contra o
-  1.3 da produção.
+- **Sombra de 30/11 a 04/12**, só ele (variante F), da mesma foto da produção
+  e depois dela, com o mesmo CLI e o mesmo Haiku: só o prompt mudava. O
+  verificador conferiu os dois roteiros de cada dia
+  (`python3 scripts/sombra.py --semana`).
+
+  | | 1.3 (produção) | 1.4 (sombra) |
+  |---|---|---|
+  | Erros por afirmação verificável | 8 de 131 (6,1%) | 10 de 112 (8,9%) |
+  | Paráfrase que acrescenta (regra 8) | 4 | 7 |
+  | Erro grave | 0 | 0 |
+  | Custo médio do agente | US$ 5,43 | US$ 5,06 |
+  | Avisos de repetição | 3, nenhum na abertura | 1, na abertura |
+
+  Os 18 erros são leves, e a diferença cabe no acaso (Fisher p ≈ 0,47 nos
+  erros, 0,35 na paráfrase). As pautas saíram quase iguais: as três de 02/12
+  e duas de três em 01/12. A história que voltou todo dia foi a do Huang
+  (F-040), com fato novo a cada dia (a Câmara a portas fechadas, o diretor
+  jurídico, o Senado em público); a produção a manteve em segundo, e o 1.4
+  abriu com ela em 04/12. O caso que a regra mirava, a mesma história
+  voltando sem fato novo, não apareceu na semana.
+- **Decisão do autor (05/12):** fica o 1.3; o 1.4 vai para o arquivo. A
+  semana não mostrou ganho, e a paráfrase que acrescenta, alvo do Editor desde
+  o 1.2, foi um pouco maior. O `confere_repeticao.py` segue avisando o fio que
+  volta e abre; se o caso de Riemann se repetir, a regra acima volta, com
+  ensaio na foto do dia. O prompt completo fica em
+  `~/CampsCast-ensaios/editor-1.4/`, fora do repositório.
+
+## O que vem
+
 - **1.5, o título que alguém procura** (proposto em 28/11): só o `title`
   muda, com o nome que se digita na busca nos primeiros 40 caracteres, e a
-  medida é a posição do episódio na busca do Spotify
-  ([plano](plano-editor-1-5.md)). Parte da versão que ganhar a sombra do 1.4.
+  medida são as impressões de cada episódio nos primeiros 7 dias
+  ([plano](plano-editor-1-5.md)). Parte do 1.3, por decisão do autor em 05/12.
 - **Fora do Editor:** o verificador diário em sombra mediria cada versão na
   produção de graça, e a redação com vários agentes
   ([ADR 0010](decisions/0010-redacao-com-varios-agentes.md)) tiraria trabalho

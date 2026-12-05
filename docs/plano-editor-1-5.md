@@ -1,8 +1,9 @@
 # Editor 1.5: o título que alguém procura
 
 Proposto em 28/11/2026. Os números de audiência ficam em
-`privado/audiencia.md`; aqui vai o desenho e o que se mede. Entra em cima da
-versão que ganhar a sombra de 30/11 a 04/12 (o 1.3 ou o 1.4).
+`privado/audiencia.md`; aqui vai o desenho e o que se mede. Entra em cima do
+1.3: em 05/12 o autor manteve o 1.3 e arquivou o 1.4 ([editor](editor.md)).
+Na mesma data a medida principal mudou (ver "Como medir").
 
 ## Por quê
 
@@ -42,8 +43,29 @@ Rascunho da regra para o `prompts/master.md`:
 
 ## Como medir
 
-O título não muda a notícia; muda quem acha o episódio. Três medidas, da mais
-direta para a mais ruidosa:
+O título não muda a notícia; muda quem acha o episódio.
+
+**Mudança de 05/12: a busca da API não serve de medida principal.** Medido
+naquele dia pela chave do app (`scripts/termometro.py`, mercado Brasil, 10
+primeiros): o CampsCast fica fora dos 10 primeiros em "Fable 5.2", e o
+episódio de 10/11 já começa por esse nome e foi o de mais impressões do mês.
+Fica fora também em "Sonnet 5.5", "Gemini 4 Neon", "MiniMax M4", "Amazon
+Ergo", "MedGemma 2", "Gemini 4 Live" e em todos os nomes do termômetro de
+27/11 e 04/12. Com dois termos do título ("Fable 5.2 OpenAI botão") ele vem
+em 1º, e em "CampsCast" também. A busca da API ficaria no chão antes e depois
+do 1.5 e não mostraria efeito. Uma explicação possível, não medida: a busca do
+aplicativo leva em conta quem busca, e a da API não. Outra, do autor: boa
+parte das impressões da Busca vem de quem procura "CampsCast" pelo nome, pelo
+boca a boca. Por isso a ordem das medidas passa a ser:
+
+1. **Impressões por episódio nos primeiros 7 dias** (a antiga medida 2, abaixo):
+   a principal. Se o título com o nome não mudar as impressões, fica a
+   hipótese do autor; se mudar, o nome conta.
+2. **Conversão de impressão em play e a parte da Busca** (a antiga 3).
+3. **A busca da API** (a antiga 1), só como sinal: o termo da linha "Título",
+   sozinho e com o segundo nome do título.
+
+O texto original das três medidas segue abaixo, para registro.
 
 1. **Posição na busca do Spotify.** Para cada episódio, o termo da linha
    "Título" vai à busca da API do Spotify (tipo episódio, mercado Brasil): o
@@ -76,7 +98,7 @@ existe depois de publicar.
 | Quando | O quê |
 |---|---|
 | 30/11 a 04/12 | o 1.4 em sombra; nenhuma mudança no Editor. Em paralelo, a Fase 0 do [plano de divulgação](plano-divulgador-2.md): app do Spotify, linha de base das posições |
-| 04/12 | decide o 1.4; o 1.5 parte da versão que ganhar |
+| 05/12 | o autor mantém o 1.3 e arquiva o 1.4; o 1.5 parte do 1.3 |
 | 07 a 11/12 | ensaio do 1.5 |
 | 14/12 | o 1.5 na produção, se o ensaio passar |
 | 21/12 a 03/01 | festas: os dias continuam sendo medidos, mas ficam fora da comparação |

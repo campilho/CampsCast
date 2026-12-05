@@ -1438,6 +1438,18 @@ Virou o Editor 1.4, em cima do 1.3. No ensaio daquela foto (27 para 28/11), o
 F-045 voltando e abrindo; o 1.4 abriu com outra história e não teve aviso. Um
 dia só: a semana de 30/11 em sombra mede o resto ([editor](editor.md)).
 
+**A semana desfez o ensaio, e o caso não apareceu.** Na sombra de 30/11 a
+04/12, da mesma foto e com o mesmo CLI e o mesmo Haiku da produção, o 1.4 teve
+10 erros em 112 afirmações contra 8 em 131 do 1.3, e 7 paráfrases que
+acrescentam contra 4 (no acaso, p ≈ 0,47 e 0,35). O único aviso de abertura da
+semana foi dele. O que a regra mirava, a mesma história voltando sem fato
+novo, não aconteceu nenhuma vez: a história que voltou todo dia, a do Huang,
+trouxe fato novo a cada dia. Então a semana mediu só os efeitos colaterais da
+regra, e não o efeito. **Regra feita para um caso raro se mede na foto do dia
+em que o caso aconteceu**, ou em várias delas; uma semana qualquer quase
+sempre não o contém. O autor arquivou o 1.4 em 05/12 e manteve o 1.3; o texto
+da regra está em [editor](editor.md), para voltar com ensaio se o caso voltar.
+
 ### A conferência da certeza confere o resumo, não a página
 
 **O caso.** No mesmo ensaio, o 1.4 disse no ar que "as operadoras costumam
@@ -1460,3 +1472,40 @@ autor escolheu o 5.5 para a produção a partir de 30/11. É um caso só, mas o
 mecanismo está medido, e vale olhar na semana se os erros do verificador vêm
 do resumo ou do roteiro. Um caminho, se vierem do resumo: pedir ao WebFetch a
 frase literal, entre aspas, de cada número e de cada ressalva.
+
+### Um terço dos erros nasce no resumo da página, e o resumo inventa citação
+
+**A medida (05/12).** Os 18 erros do verificador na semana de 30/11 a 04/12
+(8 da produção, 10 do Editor 1.4 na sombra, todos leves), um a um, contra o que
+o leitor de páginas entregou ao agente, tirado das transcrições. Tabela
+completa em `logs/origem-erros-2026-W49.md`.
+
+| Origem | Produção (1.3) | 1.4 | Total |
+|---|---|---|---|
+| O roteiro mudou o que o resumo dizia certo | 6 | 5 | 11 |
+| O resumo do Haiku 5.5 já vinha errado | 2 | 4 | 6 |
+| Os dois | 0 | 1 | 1 |
+
+**Os erros do resumo são do mesmo tipo que o 1.2 combate**, só que antes do
+roteiro: "would loosen or tighten" onde a fonte diz "can evolve as confidence
+increases"; "mostly claimed ignorance rather than making denials", com três
+palavras que a fonte não tem; "Most benchmarks are internal", sem o "most" na
+ficha; a observação de um comentarista atribuída ao dono do blog. E o pior caso
+é de citação: o resumo da transcrição do Senado listou a frase de Huang entre
+aspas, como literal, sem o "It is my belief" do começo, e a conferência da
+certeza marcou "igual". O agente já pede citação literal ("verbatim", "exact
+quotes") em um quarto das leituras (113 de 476 na semana), e esse pedido foi um
+deles; o resumo devolve aspas assim mesmo. Pedir a frase literal, sozinho, não
+resolve.
+
+**Os erros do roteiro são de encurtar:** tirar a condição ("if risks can't be
+contained"), o "quase" de "quase três horas e meia", o "segundo o LinkedIn
+dele"; trocar "can access" por "passam a usar"; trocar "P-384 e P-521" por "as
+duas maiores"; generalizar "neoclouds de fora dos EUA" para toda nuvem de fora.
+Dois vieram da memória do programa, não da leitura do dia.
+
+**O que isso quer dizer.** Trocar o modelo principal (o teste do Fable 5.2 em
+janeiro) mira os 11 do roteiro e não toca nos 6 do resumo, que continuam com o
+Haiku 5.5 lendo as páginas. E a diferença entre o 1.4 e a produção na semana
+está quase toda no resumo (4 contra 2), que não depende do prompt do Editor: é
+mais um sinal de que a diferença era acaso.
