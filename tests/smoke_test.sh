@@ -2591,6 +2591,22 @@ if [[ -z "$BOM" && "$RUIM" == *"F-001 repetido"* && "$RUIM" == *"fechado"* \
 else
   bad "conferência dos fios errada — bom: '${BOM}' / ruim: '${RUIM}'"
 fi
+# Teto do arquivo: 50 KB desde 05/12, por decisão do autor. Era 30 KB, e a
+# semana 49 fechou com 39 KB e 28 fios abertos. 45 KB passa; 51 KB avisa.
+python3 - "$FIO_DIR" <<'PYF'
+import sys, pathlib
+d = pathlib.Path(sys.argv[1])
+bom = (d / "bom.md").read_text()
+for nome, kb in (("medio.md", 45), ("grande.md", 51)):
+    (d / nome).write_text("Texto de preenchimento.\n" * (kb * 1024 // 24 + 1) + bom)
+PYF
+MEDIO="$(python3 scripts/confere_fios.py "$FIO_DIR/medio.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+GRANDE="$(python3 scripts/confere_fios.py "$FIO_DIR/grande.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+if [[ -z "$MEDIO" && "$GRANDE" == *"acima do teto de 50 KB"* ]]; then
+  ok "fios.md avisa acima de 50 KB, e não antes"
+else
+  bad "teto do fios.md errado — 45 KB: '${MEDIO}' / 51 KB: '${GRANDE}'"
+fi
 
 # Temas: questões de fundo que nunca fecham, criadas pelo autor. Guardam um
 # estado reescrito e os episódios recentes; os fios apontam para eles, e não

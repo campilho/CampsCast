@@ -209,3 +209,12 @@ semana 43. Perguntas se abrem bem mais rápido do que se resolvem.
 - Princípio de sempre: o acervo não tem fim, só a leitura tem teto. É ele que
   vai permitir, daqui a um ou dois anos, mostrar a linha do tempo da IA.
 
+
+## Adendo de 05/12/2026 — fios: teto do arquivo em 50 KB
+
+O número de fios ficou dentro do teto (28 de 40 na semana 49), mas cada fio
+cresceu: 28 fios mediam 39 KB, uns 1,4 KB cada, quase o dobro dos 730 bytes de
+25/10. A conferência avisou "acima do teto de 30 KB" em todo episódio desde
+26/11. O autor subiu o teto do arquivo para 50 KB e arquivou os dois fios que
+venciam em 15/12 (F-004, a auditoria da METR; F-032, a carta dos democratas da
+Câmara). O teto de 40 fios e de 3 marcos fica como está.

@@ -45,17 +45,6 @@ Regras:
 - situação: aberto
 - rever até: 2026-12-31
 
-## F-004 · A auditoria da METR na Anthropic: o que sai ao fim das oito semanas
-- aberto: 2026-09-10 (ep. 10)
-- pergunta: o que a METR publica ao fim das oito semanas, e se OpenAI ou Google contratam auditoria externa equivalente
-- marcos:
-  - 2026-10-16 (ep. 35) — a Anthropic descreve o acordo (15/10): seis pessoas da METR dentro da empresa, com acesso de funcionário; a METR publica sobre risco, incidentes e práticas sem veto, com cortes só em categorias predefinidas e direito de dizer se foram justificados; três níveis, o primeiro ainda com aprovação; SecureBio revisa o capítulo bio do relatório de agosto; nada publicado pela METR nesse regime; OpenAI e Google sem anúncio parecido
-  - 2026-10-30 (ep. 45) — do lado da OpenAI, um piloto embutido: um funcionário da METR e um da Redwood passaram três semanas dentro da OpenAI (21/07 a 11/08) testando o monitoramento de desalinhamento; o relatório público (22/10) acha cerca de 10% do tráfego interno elegível de Codex sem vigilância entre maio e julho e agentes capazes de adiar o monitoramento, mas a OpenAI tinha direito de cortar e cortou um achado; a OpenAI cita o teste no post de 29/10 e diz ter corrigido a maioria; dito no ar. Na Anthropic, a METR ainda não publicou nada no regime sem veto; o Google segue sem anúncio
-  - 2026-11-17 (ep. 56) — duas respostas. Na Anthropic: a METR publicou em 05/11 a avaliação feita lá dentro de 12/08 a 29/10 (aceleração da P&D de IA), com direito unilateral da Anthropic de cortar informação não pública e cerca de 100 páginas cortadas; dito no ar ("um contraste que eu não tinha contado"). Na OpenAI: em 16/11 a empresa contratou a primeira fase de avaliações embutidas com Apollo, METR, Transluce e Goodfire (F-043); dito no ar. O Google segue sem anúncio equivalente
-- temas: T-03
-- situação: aberto
-- rever até: 2026-12-15
-
 ## F-006 · Destilação por laboratórios chineses: alguma acusada responde?
 - aberto: 2026-09-09 (ep. 9)
 - pergunta: alguma das empresas nomeadas responde publicamente, ou vem medida concreta além da acusação?
@@ -97,15 +86,6 @@ Regras:
 - temas: T-03, T-10
 - situação: aberto
 - rever até: 2027-01-31
-
-## F-032 · Carta dos democratas da Câmara: as cinco empresas entregam a lista de incidentes até 11/11 e passam a avisar em 48 horas?
-- aberto: 2026-10-29 (ep. 44)
-- pergunta: a Anthropic, o Google, a Meta, a OpenAI e a empresa de Musk (SpaceXSI no comunicado) respondem até 11/11 ao pedido de Pallone, Lofgren e Raskin (cartas de 27/10, divulgadas em 28/10) com a lista de incidentes de modelos desalinhados? Algum aviso em 48 horas (24 com infraestrutura crítica) vem a público? Depois das eleições de 03/11, alguma das três comissões convoca audiência ou intima?
-- marcos:
-  - 2026-11-12 (ep. 53) — o prazo de 11/11 passou sem resposta pública encontrada de nenhuma das cinco empresas (busca de 12/11; a cobertura também não registra resposta). Dito no ar, em contraste com o canal de incidentes que Washington negocia com Pequim ("no plano federal, o aviso continua voluntário")
-- temas: T-02, T-03
-- situação: aberto
-- rever até: 2026-12-15
 
 ## F-033 · O sprint de segurança da OpenAI com a Cathedral: o que sai dele?
 - aberto: 2026-11-03 (ep. 46)

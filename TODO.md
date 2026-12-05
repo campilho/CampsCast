@@ -2,7 +2,43 @@
 
 Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 [PROJETO.md](PROJETO.md); o que já foi feito, no git, nos ADRs e em
-[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 28/11/2026.
+[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 05/12/2026.
+
+## Fim de semana de 05–06/12 e semana de 07/12
+
+- [ ] **Decidir o Editor, pelo autor: fica o 1.3, vai o 1.4, e o 1.5 parte
+      de qual.** O autor decide depois do relatório de audiência de novembro e
+      do Search Console. A sombra do 1.4 terminou em 04/12
+      (`sombra.py --semana`): 10 erros em 112 afirmações verificáveis (8,9%),
+      contra 8 em 131 (6,1%) da produção, e regra 8 em 7 contra 4. O
+      objetivo do 1.4 era a história da véspera não abrir de novo. Avisos de
+      repetição: a produção teve 3, nenhum abrindo o dia (um deles, F-048,
+      foi o fio que fechou); o 1.4 teve 1, e abriu o dia (F-040, Jensen
+      Huang no Senado, 04/12). As pautas saíram quase iguais nos cinco dias.
+      Recomendação registrada em 05/12: não levar o 1.4, e o 1.5 (só o
+      título) partir do 1.3, para o ensaio medir uma mudança só. O
+      [plano do 1.5](docs/plano-editor-1-5.md) previa ensaio de 07 a 11/12 e
+      produção em 14/12; o calendário anda junto com a decisão. A sombra
+      parou sozinha (`"ate": "2026-12-04"` em `config/sombra.json`); o
+      agendamento continua instalado e sai sem fazer nada.
+- [ ] **Divulgação da semana 49, junto com a decisão do Editor:** a pauta de
+      05/12 (post para terça, 08/12) conta que a versão que ganhou o ensaio
+      de um dia errou mais na semana. Dezembro ainda não tem post.
+- [x] **05/12 — fios:** o autor arquivou F-004 (auditoria da METR) e F-032
+      (carta dos democratas da Câmara), que venciam em 15/12, e subiu o teto
+      do `fios.md` de 30 para 50 KB (ADR 0008, adendo de 05/12). Ficam 26
+      fios, 36 KB.
+- [x] **05/12 — o teste do watcher** voltou a ter watcher vivo (desde 03/10
+      passava sem ele) e mede só o que ele segura
+      ([aprendizados](docs/aprendizados.md)).
+- [ ] **O Kaspersky do Mac** (`kavd`) chegou a ~150% de CPU em 03/12, e a
+      suíte levou 18 minutos por rodada, contra 2 min 48 s em 05/12. Ele pede
+      reinício para usar os bancos atualizados. Exclusão de pasta: decisão do
+      autor; se vier, a cópia da suíte pode passar a nascer numa pasta só
+      (`~/CampsCast-ensaios/`), para a exclusão ser estreita.
+- [x] **05/12 — relatório de audiência de novembro** em
+      `privado/audiencia.md` (Spotify, site, GitHub, LinkedIn e Google), e o
+      Search Console (o item de sexta, abaixo).
 
 ## Semana de 30/11
 
@@ -65,9 +101,13 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         em `/estudio/roteiros/`, anterior e próximo em cada roteiro, e toda
         página, o `canonical` (o `www` entrega o site sem redirecionar).
         Refeitas todas com `estudio.py --refaz-paginas` ([site](docs/site.md)).
-      - [ ] Sexta, 04/12, com o relatório: ver em Páginas quantas o Google
-        indexou e, em Desempenho, as primeiras impressões e buscas. Os
-        números de 03/12 ainda não aparecem: o relatório anda dias atrás.
+      - [x] 05/12 (era para sexta): Páginas ainda com dados de 29/11, os
+        mesmos de 03/12 (4 indexadas, 24 não). O redirecionamento é
+        `http://campscast.com.br/`, de propósito. O mapa foi relido em 05/12,
+        com 73 páginas. Desempenho só tem até 03/12; anotado em
+        `privado/audiencia.md` (relatório de novembro).
+      - [ ] Sexta, 11/12: Páginas de novo, a primeira leitura depois da lista
+        e do `canonical` de 03/12.
       - [ ] Depois, se o `www` aparecer no Search Console como cópia: a função
         do CloudFront redireciona o `www` para o domínio sem `www`.
       - [ ] 14/12: primeira leitura de duas semanas do termômetro.
@@ -92,7 +132,7 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
       WebFetch ou do roteiro. Se vierem do resumo, o Haiku 5.5 volta à mesa
       (é uma linha no `run_episode.sh` e a ficha), ou o pedido ao WebFetch
       passa a exigir a frase literal.
-- [ ] **Segunda a sexta, 30/11 a 04/12 — o 1.4 na sombra**, só ele (variante F,
+- [x] **Segunda a sexta, 30/11 a 04/12 — o 1.4 na sombra**, só ele (variante F,
       `~/CampsCast-ensaios/editor-1.4`), depois da produção, com o verificador
       nos dois roteiros (uns US$ 3 por dia). A semana 48 da sombra foi para
       `~/CampsCast-ensaios/sombra-2026-W48/` (`SOMBRA_DIR=... sombra.py

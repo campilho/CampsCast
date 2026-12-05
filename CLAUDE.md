@@ -77,7 +77,7 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `chamada.py` | decide se o episódio convida a seguir o podcast (dias em `config/show.json`) |
 | `pautas.py` | lista compacta do que já foi ao ar, uma linha por pauta, escrita no prompt |
 | `confere_backlog.py` | confere se o backlog guarda só pauta ativa; registra, não bloqueia |
-| `confere_fios.py` | confere fios (teto de 40, marcos, datas) e temas (teto de 10); registra |
+| `confere_fios.py` | confere fios (teto de 40 e de 50 KB, marcos, datas) e temas (teto de 10); registra |
 | `expira_fios.py` | move fio sem marco há 30 dias para `memoria/fios-expirados/`; roda antes do agente |
 | `confere_autoria.py` | quem escreveu o texto que vai ao ar: outro modelo que não o pedido só no cabeçalho do roteiro vira aviso; no corpo, o orquestrador reescreve na ficha técnica quem escreveu ("e terminado pelo Claude Opus quatro ponto oito, depois que o filtro de segurança interrompeu a sessão") e o episódio sai com a pauta escolhida; sem a frase da ficha para corrigir, não sai e a repescagem refaz (em 25/11 o filtro passou ao Opus 4.8 as seis execuções com a pauta das proteínas) |
 | `prazo.py` | roda o agente com prazo em tempo de Mac acordado (45 min, `PRAZO_AGENTE_S`); passado, encerra o grupo de processos inteiro e sai com 124 |
