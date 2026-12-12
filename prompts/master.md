@@ -273,6 +273,9 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
    ## Escolhas
    - <a vaga em disputa>: <a que ficou> em vez de <a que perdeu> — <por quê>
 
+   ## Título
+   - termo: <o nome do começo do título> — <por que ele, entre os nomes do dia>
+
    ## Entraram no episódio
    ### 1. <título da pauta>
    - fonte: <nome> — <url primária>
@@ -317,6 +320,11 @@ Decida sozinho e siga em frente. Nunca peça confirmação.
    perdeu e por quê. É o "por que A e não B" que o motivo do descarte sozinho
    não conta. Se não houve disputa, escreva "nenhuma disputa".
 
+   **Título:** uma linha com o termo de busca que abre o título (o nome que
+   alguém digitaria) e por que ele, entre os nomes das pautas do dia. Se
+   nenhuma pauta tinha nome assim, "termo: nenhum" e o porquê. É essa linha
+   que a medida do título usa (ver "O título", no formato do roteiro).
+
 9. Ao final, imprima EXATAMENTE uma linha, nada mais:
    `OK <caminho-do-roteiro> <palavras> <duracao-estimada-mm:ss>`
    Estime a duração dividindo as palavras por WORDS_PER_MINUTE.
@@ -334,7 +342,7 @@ date: YYYY-MM-DD
 episode: <valor de EPISODE_NUMBER>
 window_start: <valor de WINDOW_START>
 window_end: <valor de WINDOW_END>
-title: <manchete do dia, até 70 caracteres>
+title: <o título do episódio, até 70 caracteres; ver "O título", abaixo>
 words: <contagem>
 estimated_duration: mm:ss
 topics:
@@ -351,6 +359,26 @@ from_backlog: []          # títulos puxados do backlog, se houver
 `window_start` e `window_end` são obrigatórios e devem repetir exatamente os
 valores recebidos. A próxima execução lê `window_end` para saber onde começar —
 errar esse campo faz o episódio seguinte repetir ou pular um dia inteiro.
+
+**O título.** O `title` é o que aparece no Spotify, na busca e nas listas, e
+é por ele que alguém acha o episódio. As listas no celular cortam o título
+por volta do 40º caractere. Ninguém digita "perplexidade" ou "expoente" na
+busca; digita o nome do modelo, da empresa ou da pessoa.
+
+1. **Os primeiros 40 caracteres levam o nome que alguém digitaria para achar
+   o episódio:** o modelo, a empresa ou a pessoa conhecida, escrito como as
+   pessoas escrevem ("Claude", "GPT-6", "Gemini", "OpenAI").
+2. **O nome sai da pauta mais procurada entre as do dia**, não
+   necessariamente da que abre o episódio. Se a manchete não tem nome
+   conhecido e a segunda pauta tem, o título começa pela segunda. A ordem das
+   pautas e o cold open não mudam por causa do título.
+3. **Termo técnico fica para depois da vírgula**, se couber.
+4. **Até 70 caracteres.** A certeza é a da fonte, como no roteiro: "diz ter
+   provado" não vira "prova". Nada de pergunta nem de suspense.
+5. Se nenhuma pauta do dia tem nome que alguém digitaria, o título é a
+   manchete, como antes. Não invente um nome nem puxe um que a pauta não tem.
+
+O termo escolhido, e por que ele, vai ao log de pesquisa, na seção "Título".
 
 Estrutura do corpo (siga esta ordem, sem escrever os rótulos entre colchetes):
 

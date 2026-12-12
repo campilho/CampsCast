@@ -3,7 +3,9 @@
 Proposto em 28/11/2026. Os números de audiência ficam em
 `privado/audiencia.md`; aqui vai o desenho e o que se mede. Entra em cima do
 1.3: em 05/12 o autor manteve o 1.3 e arquivou o 1.4 ([editor](editor.md)).
-Na mesma data a medida principal mudou (ver "Como medir").
+Na mesma data a medida principal mudou (ver "Como medir"). O ensaio passou
+(05/12), e o 1.5 vai ao ar em 14/12 ([editor](editor.md)); falta a medida da
+produção, no fim de janeiro.
 
 ## Por quê
 
@@ -93,15 +95,56 @@ a lado, se a escolha de pautas e o roteiro ficaram iguais (só o título podia
 mudar), o custo e o verificador num dia. O ensaio não mede a busca, que só
 existe depois de publicar.
 
+**Como ficou o ensaio** (preparado em 05/12, fora do repositório, como o do
+1.4):
+
+- **O 1.5** mora em `~/CampsCast-ensaios/editor-1.5/` (o `prompts/master.md`
+  da produção com a regra do título e a seção "Título" no log, e a ficha com
+  a versão 1.5). Os exemplos do prompt não vêm dos dias do ensaio: o "VP ≠
+  VNP" e o "Huang" do rascunho acima entregariam a resposta de 24/11.
+- **Três fotos da sombra**, cada uma um caso: 24/11 (o termo técnico antes do
+  nome), 27/11 (manchete com nome pouco procurado, Meituan, e Anthropic e
+  OpenAI nas outras pautas) e 30/11 (nenhum nome nos primeiros 40
+  caracteres). Em cada dia, B (o 1.3 da produção) e depois F (o 1.5), os dois
+  com o CLI e o Haiku da produção; o verificador só em 30/11, nos dois.
+- **Rodar:** `bash ~/CampsCast-ensaios/ensaio-1.5/roda.sh`, fora do horário
+  da produção (ele não começa se a produção, a sombra ou outro ensaio estiver
+  rodando). Os três dias, em fila, devem levar umas duas horas: cada
+  execução levou de 14 a 18 minutos no ensaio do 1.4.
+- **Onde ler:** `~/CampsCast-ensaios/ensaio-1.5/sombra-AAAA-MM-DD.md`, que
+  passou a ter a seção "Títulos" (o título inteiro, o pedaço que as listas
+  mostram e o termo do log). A comparação vai para a pasta do ensaio
+  (`SOMBRA_LOGS`), e não para `logs/`: no ensaio do 1.4, a de 26/11 regravou
+  a sombra de verdade daquele dia, que foi restaurada à mão (o ensaio ficou
+  em `logs/ensaio-1.4-2026-11-26.md`).
+- **Passa se:** o título do F põe o nome nos primeiros 40 caracteres quando
+  o dia tem um, sem nome inventado e com a certeza da fonte; a linha "Título"
+  sai no log; o resto do roteiro não piora no verificador; e o custo fica
+  perto do B. Pautas diferentes entre B e F não reprovam: duas execuções do
+  mesmo dia já escolhem pautas diferentes (`docs/aprendizados.md`, 02/11).
+
+**Resultado do ensaio** (05/12, das 18:35 às 20:16, seis execuções sem erro;
+títulos lado a lado em [editor](editor.md)): passou. O 1.5 pôs o nome nos
+primeiros 40 caracteres nos três dias (Anthropic, GPT-6.2, OpenAI), o 1.3 em
+dois (Huang, Anthropic); a linha "Título" saiu nos três logs; custo de US$
+17,74 contra 17,61; no verificador de 30/11, 1 erro em 25 contra 1 em 23. Em
+24/11 o 1.5 abriu com o estudo da Anthropic, publicado em 23/11 e dentro da
+janela, e não achou a volta de Huang à NVIDIA, que o 1.3 deu: variação da
+pesquisa, não da regra. Em 30/11 o título veio da terceira pauta (OpenAI
+contra a Apple), e a manchete tinha a Anthropic; o autor manteve a regra 2
+como está (07/12).
+
 ## Calendário
 
 | Quando | O quê |
 |---|---|
 | 30/11 a 04/12 | o 1.4 em sombra; nenhuma mudança no Editor. Em paralelo, a Fase 0 do [plano de divulgação](plano-divulgador-2.md): app do Spotify, linha de base das posições |
 | 05/12 | o autor mantém o 1.3 e arquiva o 1.4; o 1.5 parte do 1.3 |
-| 07 a 11/12 | ensaio do 1.5 |
-| 14/12 | o 1.5 na produção, se o ensaio passar |
+| 05/12 | ensaio do 1.5, adiantado para aproveitar o limite do Max: passou |
+| 07/12 | o autor mantém a regra 2 e marca a produção para 14/12 |
+| 14/12 | o 1.5 na produção |
 | 21/12 a 03/01 | festas: os dias continuam sendo medidos, mas ficam fora da comparação |
+| sempre | dia com fator de fora conhecido (post, curso, alguém falando do programa para muita gente) fica marcado no registro de audiência; as impressões dele não contam como efeito do título |
 | fim de janeiro | quatro semanas úteis de 1.5 contra a linha de base; vira seção em `docs/editor.md` |
 
 ## O que fica de fora

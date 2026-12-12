@@ -28,6 +28,7 @@ instrução; número grande (2.0) é ferramenta, modelo ou papel.
 | 1.2 | 23/11 | a certeza é a da fonte, com a frase da fonte ao lado da do roteiro | o verificador achou que metade dos erros era paráfrase |
 | 1.3 | 30/11 | fato de cobertura só de veículo com texto próprio, dito pelo nome; "porque" só quando a fonte liga | newsletter dando fato em 16/11 e o "porque" que sobrou no ensaio do 1.2 |
 | 1.4 | não foi ao ar (arquivado em 05/12) | a história da véspera só volta, e só abre, com fato novo | Riemann abrindo dois dias seguidos; na semana de sombra, sem ganho e com mais paráfrase |
+| 1.5 | 14/12 | o título abre com o nome que alguém digitaria na busca | a Busca é a maior porta do Spotify, e as listas cortam o título em uns 40 caracteres |
 
 ### Antes da ficha (24/08 a 02/11)
 
@@ -190,12 +191,45 @@ fonte antes da imprensa; em 31/10, o log com nota por página e as escolhas.
   ensaio na foto do dia. O prompt completo fica em
   `~/CampsCast-ensaios/editor-1.4/`, fora do repositório.
 
+### 1.5: o título que alguém procura (desde 14/12)
+
+- **Por que:** mais da metade das impressões do programa no Spotify vem da
+  Busca, e as listas do celular cortam o título por volta do 40º caractere.
+  O de 24/11, "Um Claude interno diz ter provado VP ≠ VNP, e Huang volta à
+  NVIDIA", mostrava "VP ≠ V" e escondia o nome que alguém digitaria
+  ([plano](plano-editor-1-5.md)).
+- **O que mudou:** só o `title`. Os primeiros 40 caracteres levam o nome que
+  alguém digitaria (modelo, empresa ou pessoa conhecida), tirado da pauta mais
+  procurada do dia, que não precisa ser a que abre; a ordem das pautas e o cold
+  open não mudam por causa dele. Termo técnico depois da vírgula, até 70
+  caracteres, com a certeza da fonte; sem nome conhecido no dia, a manchete
+  como antes. O log de pesquisa ganha a seção "Título", com o termo e o porquê.
+  Parte do 1.3, por decisão do autor em 05/12.
+- **Ensaio em três fotos da sombra, rodado em 05/12** (o 1.3 e depois o 1.5,
+  os dois no CLI e no Haiku da produção):
+
+  | | 1.3 | 1.5 |
+  |---|---|---|
+  | 24/11 | Jensen Huang volta à NVIDIA, e Trump diz que convenceu o conselho | Anthropic ouve 58 empresas: poucas demissões, menos contratações |
+  | 27/11 | O maior banco da Rússia abre os pesos de um modelo de 708 bilhões | GPT-6.2 gasta mais do plano; Banco da Inglaterra vê risco em agentes |
+  | 30/11 | A Anthropic nega sabotagem do Claude, e Londres pede o relatório inteiro | OpenAI acusa a Apple, e comissão britânica cobra a Anthropic |
+  | Nome procurado nos 40 primeiros caracteres | 2 de 3 | 3 de 3 |
+  | Custo do agente, três dias | US$ 17,61 | US$ 17,74 |
+  | Verificador (só 30/11) | 1 erro em 23 | 1 erro em 25 |
+
+  A linha "Título" saiu no log nos três dias, sem nome inventado nem certeza
+  acima da da fonte. O 1.3 às vezes já abria com o nome; a diferença é menor
+  do que o plano supunha.
+- **Decisão do autor (07/12):** em 30/11 o título do 1.5 abriu com a terceira
+  pauta (OpenAI contra a Apple), embora a manchete tivesse a Anthropic. A
+  regra permite, e fica como está: o título pode vir de outra pauta que não a
+  manchete.
+- **O que ainda não se sabe:** se o título muda quem acha o episódio. Isso só
+  se mede na produção, pelas impressões de cada episódio nos 7 primeiros dias,
+  até o fim de janeiro; aí este trecho ganha o resultado.
+
 ## O que vem
 
-- **1.5, o título que alguém procura** (proposto em 28/11): só o `title`
-  muda, com o nome que se digita na busca nos primeiros 40 caracteres, e a
-  medida são as impressões de cada episódio nos primeiros 7 dias
-  ([plano](plano-editor-1-5.md)). Parte do 1.3, por decisão do autor em 05/12.
 - **Fora do Editor:** o verificador diário em sombra mediria cada versão na
   produção de graça, e a redação com vários agentes
   ([ADR 0010](decisions/0010-redacao-com-varios-agentes.md)) tiraria trabalho

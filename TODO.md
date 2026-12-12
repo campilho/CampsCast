@@ -2,7 +2,7 @@
 
 Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 [PROJETO.md](PROJETO.md); o que já foi feito, no git, nos ADRs e em
-[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 05/12/2026.
+[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 12/12/2026.
 
 ## Fim de semana de 05–06/12 e semana de 07/12
 
@@ -19,6 +19,31 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
       para as impressões por episódio em 7 dias: a busca da API deixa o
       CampsCast fora dos 10 primeiros até em "Fable 5.2"
       ([plano](docs/plano-editor-1-5.md)).
+      - [x] 05/12 — preparado: o 1.5 em `~/CampsCast-ensaios/editor-1.5/`
+        (ficha confere), as fotos de 24/11, 27/11 e 30/11, o verificador só
+        em 30/11 e o do roteiro que foi ao ar reaproveitado da sombra. A
+        comparação da sombra ganhou a seção "Títulos", e o ensaio escreve a
+        dele na própria pasta (`SOMBRA_LOGS`), sem regravar a sombra daquele
+        dia em `logs/`: no ensaio do 1.4, a de 26/11 foi regravada e
+        restaurada à mão.
+        Teste a seco ok.
+      - [x] 05/12, 18:35–20:16 — rodado (o autor pediu para aproveitar o Max,
+        que zerava às 23h): seis execuções sem erro, comparações em
+        `~/CampsCast-ensaios/ensaio-1.5/sombra-AAAA-MM-DD.md`. O 1.5 pôs um
+        nome procurado no começo do título nos três dias (Anthropic, GPT-6.2,
+        OpenAI), com a linha "Título" no log; o 1.3, em dois (Huang,
+        Anthropic). Custo igual (US$ 17,74 contra 17,61 nos três dias);
+        verificador em 30/11, 1 erro em 25 contra 1 em 23. Ponto para o
+        autor: em 30/11 o título do 1.5 abriu com a terceira pauta (OpenAI
+        contra a Apple), embora a manchete tivesse "Anthropic".
+      - [x] 07/12 — o autor decidiu: a regra 2 fica como está (o título pode
+        vir de outra pauta que não a manchete), e o 1.5 vai ao ar em 14/12.
+      - [x] 12/12 — o 1.5 no repositório: o prompt em `prompts/master.md`
+        (e1c97dde81d3, idêntico ao do ensaio), a versão na ficha com o
+        "medido", a seção em `docs/editor.md` e o resultado no plano. O
+        primeiro episódio com ele é o de segunda, 14/12.
+      - [ ] 14 a 18/12: conferir a linha "Título" no log e, no relatório de
+        sexta, se o título abriu com outra pauta que não a manchete.
 - [ ] **Divulgação da semana 49, junto com a decisão do Editor:** a pauta de
       05/12 (post para terça, 08/12) conta que a versão que ganhou o ensaio
       de um dia errou mais na semana. Dezembro ainda não tem post.
@@ -46,6 +71,26 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
       Conferido pela cópia: versão, limite do Max e uma tarefa com Grep e
       WebFetch. O primeiro episódio com ela é o de segunda, 07/12; o log diz
       a versão. Continuam compartilhados o `~/.claude/`, o Max e o Python.
+      **07/12, conferido:** o log diz "Claude CLI: 2.1.326 em
+      ~/CampsCast-cli/claude", e o episódio saiu às 05:16, sem repescagem.
+- [ ] **O Python só do CampsCast**, no molde do CLI (o autor adiou em 05/12
+      para quarta, 09/12; não saiu, o autor viajou; nova data a combinar, e
+      não na segunda, 14/12, que é o primeiro dia do 1.5). Hoje a produção roda
+      o 3.13.0 do python.org (out/2024) pelo `/usr/local/bin/python3`, o
+      primeiro do PATH do plist, e o HTTPS dele depende do `certifi` no
+      site-packages da máquina, onde outro projeto pôs pillow, qrcode,
+      fonttools e pypdfium2 em 23/07. O plano: copiar o 3.13.9 que o `uv` já
+      tem (54 MB, funciona em qualquer pasta, sem download) para
+      `~/CampsCast-cli/`, só leitura e com link; pôr a pasta dele à frente no
+      PATH dos três agendamentos (os `install_launchd*.sh` leem do `.env`);
+      a versão e o caminho no log, como o CLI; suíte, `tts.py --check` e
+      publicação em `--dry-run` antes de valer. Já medido: a suíte passa
+      inteira nele (212 ok) e ele fecha TLS com os 9 serviços da produção
+      pelos certificados do macOS, sem `certifi`. Voltar é o link de volta.
+      **Até lá, o autor não mexe no Python da máquina:** nada de instalador
+      do python.org nem de `pip install` fora de venv. O `brew upgrade` e o
+      `uv` não chegam a ele (o `/opt/homebrew/bin` vem depois no PATH do
+      plist, e o CampsVerso usa o 3.14 do `uv` no `.venv` dele).
 
 ## Semana de 30/11
 
@@ -468,7 +513,16 @@ aposentar, juntar ou subir o teto.
             o passo de resumos da memória e o relatório de sexta
 - [ ] **Onde rodar sem o Mac do Fernando Campilho** — AWS (plano B no ADR
       0009: EventBridge, Fargate, Bedrock), Mac mini do irmão ou Mac mini
-      próprio, se o piloto na nuvem não resolver. Avaliação no `PROJETO.md`
+      próprio, se o piloto na nuvem não resolver. Avaliação no `PROJETO.md`.
+      **Docker:** avaliado em 05/12 para isolar o Mac, como o CampsVerso fez
+      com a máquina dos decks, e não vale aqui. No Mac, ele é a VM do colima,
+      a mesma do CampsVerso (Homebrew, 8 GiB), que teria de subir antes das
+      05:00. O `prazo.py`, o `pmset` do registro, o `caffeinate` e o aviso
+      são do macOS, e os 212 testes contam com a máquina. O que precisava de
+      isolamento cabe em duas pastas só leitura (CLI e Python). Passa a
+      valer junto com o Fargate, onde o contêiner é o próprio jeito de rodar
+      o programa: o Claude Code de Linux é outro binário, então ele passaria
+      uma semana na sombra.
 
 ## Fase 3 — formato do episódio
 
