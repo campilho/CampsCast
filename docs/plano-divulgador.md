@@ -29,7 +29,9 @@ shell, sem acesso ao LinkedIn. As regras do texto estão em
 **A conferência.** Roda sem modelo e barra a pauta quando:
 
 - um fato citado não está na linha da fonte, ou a fonte não existe;
-- um número da afirmação não aparece no trecho citado;
+- um número da afirmação não aparece no trecho citado (a data que o nome do
+  arquivo citado já diz não precisa estar no trecho: "o episódio de 24/11"
+  citando `episodes/2026-11-24.md` passa; desde 12/12);
 - um algarismo do rascunho não está em nenhuma linha da tabela de fatos;
 - o rascunho tem link ou endereço.
 

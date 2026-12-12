@@ -191,6 +191,23 @@ def numeros(texto: str) -> set[str]:
     return {canonico(m.group()) for m in NUMERO.finditer(sem_nomes(texto))}
 
 
+DATA_NO_NOME = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
+def sem_data_da_fonte(afirmacao: str, caminho: str) -> str:
+    """A afirmação sem a data que o nome do arquivo citado já diz. O episódio de
+    24/11 é episodes/2026-11-24.md, e a linha do título não repete a data: em
+    12/12 a pauta W50 foi barrada pelo 24 e pelo 11 de "o episódio de 24/11".
+    Só sai a data do nome, escrita como data (24/11, 24/11/2026, 2026-11-24);
+    outra data, outro ano e o mesmo número solto seguem conferidos."""
+    m = DATA_NO_NOME.search(pathlib.PurePath(caminho.strip()).name)
+    if not m:
+        return afirmacao
+    ano, mes, dia = m.groups()
+    formas = (rf"{ano}-{mes}-{dia}", rf"0?{int(dia)}/0?{int(mes)}(?:/{ano})?")
+    return re.sub(rf"(?<![\d/])(?:{'|'.join(formas)})(?![\d/])", "", afirmacao)
+
+
 def limpa(s: str) -> str:
     return re.sub(r"\s+", " ", s.strip().strip("\"“”`'").strip())
 
@@ -233,7 +250,7 @@ def confere_fato(f: dict) -> list[str]:
         return [f"fato {n}: trecho curto demais para conferir"]
     if trecho not in limpa(" ".join(linhas[max(0, i - 3):i + 2])):
         return [f"fato {n}: o trecho não está na linha {i} de {caminho} (nem nas duas vizinhas)"]
-    fora = sorted(numeros(f["afirmacao"]) - numeros(trecho))
+    fora = sorted(numeros(sem_data_da_fonte(f["afirmacao"], caminho)) - numeros(trecho))
     return [f"fato {n}: o número {x} da afirmação não aparece no trecho citado" for x in fora]
 
 

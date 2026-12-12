@@ -4412,6 +4412,7 @@ export DIVULGACAO_DIR="$DIV_DIR/pautas" DIVULGACAO_ARQ="$DIV_DIR/registro.jsonl"
 mkdir -p "$DIVULGACAO_DIR" logs
 printf '%s\n' '# Fonte de teste' 'Foram 949 afirmações nos episódios 1 a 40.' \
   'O erro ficou em 7,9% no total.' > logs/divulga-fonte.md
+printf '%s\n' 'title: Huang volta' > logs/divulga-fonte-2026-11-24.md
 
 DIV_UNI="$(python3 - <<'FIM' 2>&1
 import datetime as dt, pathlib, re, sys
@@ -4463,6 +4464,19 @@ barra(pauta([F1, F2, F3], R + " Veja em campscast.com.br."), "link ou endereço"
 barra(pauta([F1, F2, F3], R, extra=""), "falta a seção 'Outras histórias'")
 barra(pauta([F1, F2, F3], R), "a pauta é da 2026-W48", "2026-W48")
 assert "não termina em pergunta" in " ".join(conf_(pauta([F1, F2, F3], R.replace("E você, mede?", "Fim.")))["avisos"])
+# A data que o nome do arquivo já diz. Em 12/12 a pauta W50 foi barrada pelo
+# 24 e pelo 11 de "Título do episódio de 24/11", citando a linha do título de
+# episodes/2026-11-24.md: a linha não repete a data, o nome do arquivo é que
+# diz. Vale a data do nome escrita como data (24/11, 24/11/2026, 2026-11-24);
+# outra data, o mesmo número solto e outro ano seguem barrados.
+F4 = "| 4 | Título do episódio de %s: Huang volta | citado | logs/divulga-fonte-2026-11-24.md:1 | title: Huang volta |"
+for data in ("24/11", "24/11/2026", "2026-11-24"):
+    r = conf_(pauta([F1, F2, F3, F4 % data], R))
+    assert r["problemas"] == [], (data, r["problemas"])
+barra(pauta([F1, F2, F3, F4 % "25/11"], R), "o número 25 da afirmação")
+barra(pauta([F1, F2, F3, F4 % "24/11/2027"], R), "o número 2027 da afirmação")
+barra(pauta([F1, F2, F3, F4.replace("Título do episódio de %s", "24 leituras")], R), "o número 24 da afirmação")
+barra(pauta([F1, F2, F3, "| 4 | O episódio de 24/11 | citado | logs/divulga-fonte.md:1 | Fonte de teste |"], R), "o número 24 da afirmação")
 # A seção trocada não duplica, e o cabeçalho sobrevive a aspas na história.
 c = d.com_secao(d.com_secao("## A\n\nx\n", "Conferência", "um"), "Conferência", "dois")
 assert c.count("## Conferência") == 1 and "dois" in c and "um" not in c, c
@@ -4666,7 +4680,7 @@ if [[ "$DIV_TOK" == "ok" ]]; then
 else
   bad "Divulgador, token e Max:$DIV_TOK"
 fi
-rm -rf "$DIV_DIR" logs/divulga-fonte.md logs/divulga-*-agente.json
+rm -rf "$DIV_DIR" logs/divulga-fonte.md logs/divulga-fonte-2026-11-24.md logs/divulga-*-agente.json
 unset DIVULGACAO_DIR DIVULGACAO_ARQ DIVULGA_AVISO DIV_DIR
 
 # ------------------------------------------------------------ tráfego do GitHub
