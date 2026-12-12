@@ -104,6 +104,58 @@ custaria uns US$ 100 por API, o preço do Max. O ciclo da ElevenLabs vai do dia
 23 ao 22, então o total do mês não se compara direto com a cota; por episódio,
 a narração ficou em uns 3.300 créditos, com o Eleven v4 desde 26/10.
 
+## Revisão de novembro de 2026
+
+Feita em 05/12, pelo registro de execução; as faturas do mês não foram
+reconferidas.
+
+| | Outubro | Novembro |
+|---|---|---|
+| Episódios | 21 | 19 (feriados em 02 e 20/11) |
+| Claude, a preço de API | US$ 100,13, mediana US$ 4,75 | **US$ 114,96** em 20 execuções (os 19 episódios e a de 25/11 que falhou, US$ 3,94), mediana **US$ 5,35** (4,12 a 9,11) |
+| ElevenLabs, créditos | 70.326, mediana 3.339 | 66.246, mediana 3.577 |
+| AWS, conta inteira | US$ 4,33 | US$ 3,16 até 20/11; previsão de US$ 4,45 (`docs/custos.md`) |
+
+**A mediana subiu 13%, e não por uma causa só.** Três dias saem do padrão: 05
+e 06/11 (US$ 7,03 e 7,83), quando um experimento da Anthropic trocou a leitura
+de páginas por subagentes ([ADR 0013](0013-leitura-de-paginas.md)), e 25/11
+(US$ 9,11 mais os 3,94 da execução que falhou), quando o filtro de segurança
+interrompeu as sessões. Sem eles, a mediana fica em US$ 5,27, ainda 11% acima
+de outubro. O que entrou no mês e encarece, sem que as partes tenham sido
+separadas:
+- as regras do Editor 1.1 a 1.3 (`docs/editor.md`). O 1.2 custou 7% a mais
+  que o 1.1 no ensaio (US$ 4,86 contra 5,19), e o 1.3, 9% a mais que o 1.2 na
+  sombra (5,31 contra 5,78);
+- o prompt, relido a cada chamada: foi de 24 KB (03/11) a 27 KB (04/12);
+- os fios: foram de 15 KB a 37 KB.
+
+**O Max passou a ser medido** (`scripts/limites_max.py`, desde 16/11). Em 14
+episódios, de 16/11 a 04/12:
+- **Janela de 5 horas:** cada um gastou uns 6 pontos percentuais (de 4 a 8; 15
+  no dia do filtro).
+- **Semana:** os cinco episódios somam cerca de 1 ponto, uns 1% do limite.
+
+A precisão é de um ponto, então é ordem de grandeza. Pela primeira vez, a
+segunda linha da conta deixa de ser só o teto. Se o Max inteiro fosse do
+podcast, seriam R$ 29,95 por episódio com os 19 de novembro. Pela parte medida,
+uns R$ 0,30. A sombra, os ensaios e as sessões de desenvolvimento ocupam o
+resto da semana: em 05/12, sábado, ela estava em 33%.
+
+**O que o CampsCast acrescenta**, com as faturas de setembro e os 19 episódios:
+- ElevenLabs: R$ 6,42;
+- domínios: R$ 0,65;
+- AWS: uns R$ 0,80, a parte do podcast (a previsão menos os US$ 1,78 que a
+  conta já tinha, uns US$ 2,67, contra US$ 0,59 em setembro).
+
+São uns **R$ 7,90 por episódio**, contra R$ 6,25 em setembro. A diferença vem
+de dividir por 19 episódios em vez de 22 e da AWS. Por que a AWS subiu não se
+sabe, porque o detalhe por serviço não aparece para o papel de administrador.
+Câmbio e IOF a conferir nas faturas de novembro.
+
+**Créditos de API, fora do episódio:** o verificador da sombra e dos ensaios
+custou US$ 41,48 em 28 roteiros desde 24/11, da `chave-campscast`
+(`docs/custos.md`).
+
 ## Pontos para decidir
 
 - **O plano anual da ElevenLabs** tem desconto, mas fica para depois das
