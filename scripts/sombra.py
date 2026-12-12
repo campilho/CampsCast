@@ -63,7 +63,7 @@ CODIGO = ("scripts", "prompts", "config", "tests", ".claude", "CLAUDE.md")
 # Variáveis que mudam o agente: cada variante parte do ambiente limpo delas,
 # para a chave de uma não vazar para a seguinte.
 CHAVES_DE_VARIANTE = ("BUSCA", "PARALLEL_MODO", "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-                      "JORNALISTA", "JORNALISTA_MODELO", "CLAUDE_BIN")
+                      "JORNALISTA", "JORNALISTA_MODELO", "CLAUDE_BIN", "MEMORIA_DEV")
 
 
 def diz(msg: str) -> None:

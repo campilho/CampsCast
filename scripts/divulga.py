@@ -398,6 +398,11 @@ def ambiente_do_agente() -> dict:
     if not env.get("CLAUDE_BIN") and (binario := env_do_ponto_env("CLAUDE_BIN")):
         env["CLAUDE_BIN"] = binario
     env.setdefault("DISABLE_AUTOUPDATER", "1")
+    # A memória das sessões de desenvolvimento, como no run_episode.sh: em 12/12
+    # a pauta da W50 rodou com o MEMORY.md do autor no contexto. MEMORIA_DEV=0
+    # corta; ligada por padrão até a decisão do autor.
+    if env.get("MEMORIA_DEV", "1") == "0":
+        env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     return env
 
 

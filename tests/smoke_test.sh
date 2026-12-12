@@ -3422,7 +3422,7 @@ OUT_FEITO="$(ens --data 2026-10-29 --de "$(git -C "$ORI" rev-parse HEAD)" --past
 # Code antes de atualizar a produção. O caminho vence o CLAUDE_BIN do .env.
 { printf '#!/bin/sh\n[ "$1" = "--version" ] && { echo "9.9.9 (Claude Code)"; exit 0; }\ntouch "%s/cli2-rodou"\n' "$ENS"; tail -n +2 "$ENS/claude" | sed 's|/ambiente|/ambiente2|; s|/onde|/onde2|'; } > "$ENS/claude2"
 chmod +x "$ENS/claude2"
-OUT_CLI="$(ens --data 2026-10-29 --pasta "$ENS/outro-cli" --cli "$ENS/claude2")" && RC_CLI=0 || RC_CLI=$?
+OUT_CLI="$(MEMORIA_DEV=0 ens --data 2026-10-29 --pasta "$ENS/outro-cli" --cli "$ENS/claude2")" && RC_CLI=0 || RC_CLI=$?
 OUT_SEMCLI="$(ens --data 2026-10-29 --pasta "$ENS/sem-cli" --cli "$ENS/nao-existe" --dry-run)" && RC_SEMCLI=0 || RC_SEMCLI=$?
 ENS_OK="$(python3 - "$ENS" "$RC_ENS" "$(git -C "$ORI" status --porcelain)" "$METRICAS_ANTES" "$(shasum "$METRICAS_ARQ")" <<'PY' 2>&1
 import json, os, pathlib, subprocess, sys
@@ -3475,6 +3475,17 @@ assert reg2["claude_cli"] == "9.9.9", reg2.get("claude_cli")
 ficha = json.load(open("config/agentes.json"))["agentes"]["editor"]["historico"][-1]["modelo_pequeno"]
 amb2 = (ens / "ambiente2").read_text().splitlines()
 assert any(l.startswith(f"ANTHROPIC_DEFAULT_HAIKU_MODEL={ficha}") for l in amb2), [l for l in amb2 if "HAIKU" in l]
+# A memória das sessões de desenvolvimento (~/.claude/projects/<pasta>/memory)
+# entrava no contexto do agente da produção: o índice MEMORY.md, com linha sobre
+# audiência, e as instruções de memória automática (medido em 12/12, nos
+# episódios de 07 a 11/12). MEMORIA_DEV=0 corta as duas
+# (CLAUDE_CODE_DISABLE_AUTO_MEMORY=1) e passa ao ensaio; sem pedir, nada muda,
+# até o ensaio e a decisão do autor. O log diz qual dos dois rodou.
+assert not any(l.startswith("CLAUDE_CODE_DISABLE_AUTO_MEMORY=") for l in amb.splitlines()), "memória cortada sem pedir"
+assert "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1" in amb2, "MEMORIA_DEV=0 não chegou ao CLI do ensaio"
+assert "Memória das sessões de desenvolvimento: cortada (MEMORIA_DEV=0)" in log2, [l for l in log2.splitlines() if "emória" in l]
+log1 = (copia / "logs" / "2026-10-29.log").read_text()
+assert "Memória das sessões de desenvolvimento: no contexto" in log1, [l for l in log1.splitlines() if "emória" in l]
 print("ok")
 PY
 )"
@@ -4497,6 +4508,7 @@ cat > "$DIV_DIR/claude" <<'STUB'
 #!/bin/sh
 printf '%s\n' "${ANTHROPIC_API_KEY:-sem-chave}" > "$DIV_DIR/chave"
 printf '%s\n' "${DISABLE_AUTOUPDATER:-ligado}" > "$DIV_DIR/atualiza"
+printf '%s\n' "${CLAUDE_CODE_DISABLE_AUTO_MEMORY:-carrega}" > "$DIV_DIR/memoria"
 printf '%s\n' "$@" > "$DIV_DIR/args"
 SEM="$(printf '%s\n' "$@" | sed -n 's/^- SEMANA: //p')"
 [ "$SEM" = "2026-W49" ] && { printf '%s' '{"type":"result","is_error":true,"result":"Failed to authenticate"}'; exit 0; }
@@ -4543,6 +4555,7 @@ DIV_E2E="$(
   [[ $RC -eq 0 && "$(estado 2026-W47)" == "conferida" ]] || falha "pauta boa não saiu conferida (rc=$RC): $O1"
   [[ "$(cat "$DIV_DIR/chave")" == "sem-chave" ]] || falha "ANTHROPIC_API_KEY chegou ao agente"
   [[ "$(cat "$DIV_DIR/atualiza")" == "1" ]] || falha "o CLI do Divulgador pode se atualizar sozinho"
+  [[ "$(cat "$DIV_DIR/memoria")" == "carrega" ]] || falha "memória de desenvolvimento cortada sem pedir no Divulgador"
   grep -q -- '- POST_PARA: 2026-11-24' "$DIV_DIR/args" && grep -qx 'Read,Write,Glob,Grep' "$DIV_DIR/args" \
     || falha "parâmetros ou ferramentas fora do comando"
   grep -q 'open.spotify.com/show/5toSeNQlZxjbCAFPA1gAuJ' "$DIVULGACAO_DIR/2026-W47.md" \
@@ -4570,7 +4583,8 @@ DIV_E2E="$(
   [[ "$(estado 2026-W47)" == "agendado" && "$(python3 scripts/divulga.py --mostra)" == *"1 de 1 semanas com post agendado"* ]] \
     || falha "marca do autor"
   # Pauta com número sem fonte: barrada, entregue com ressalvas, e a rotina sai com 1.
-  O6="$(CLAUDE_BIN="$DIV_DIR/claude" python3 scripts/divulga.py --data 2026-11-28 --rotina 2>&1)"; RC=$?
+  O6="$(MEMORIA_DEV=0 CLAUDE_BIN="$DIV_DIR/claude" python3 scripts/divulga.py --data 2026-11-28 --rotina 2>&1)"; RC=$?
+  [[ "$(cat "$DIV_DIR/memoria")" == "1" ]] || falha "MEMORIA_DEV=0 não chegou ao agente do Divulgador"
   [[ $RC -eq 1 && "$O6" == *"(com ressalvas)"* && "$(estado 2026-W48)" == "entregue" ]] \
     && grep -q '^conferencia: barrada' "$DIVULGACAO_DIR/2026-W48.md" || falha "pauta barrada (rc=$RC): $O6"
   python3 scripts/divulga.py --semana 2026-W48 --marca sem-post >/dev/null 2>&1

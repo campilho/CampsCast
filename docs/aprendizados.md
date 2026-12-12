@@ -1509,3 +1509,31 @@ janeiro) mira os 11 do roteiro e não toca nos 6 do resumo, que continuam com o
 Haiku 5.5 lendo as páginas. E a diferença entre o 1.4 e a produção na semana
 está quase toda no resumo (4 contra 2), que não depende do prompt do Editor: é
 mais um sinal de que a diferença era acaso.
+
+### O agente da produção lia a memória das conversas de desenvolvimento, e o ensaio não
+
+Em 30/10 a transcrição de um episódio mostrou o `MEMORY.md` de
+`~/.claude/projects/` no contexto do agente, e o corte ficou na fila. Medido em
+12/12: nos episódios de 07 a 11/12 entravam o índice da memória das sessões de
+desenvolvimento (o que se anota conversando com o autor, inclusive uma linha
+sobre a audiência da semana, que mora em `privado/`) e as instruções de memória
+automática do CLI, que dizem ao agente que ele tem uma pasta de memória e pode
+escrever nela. O Divulgador de 12/12 também. Nenhuma das 37 sessões da produção
+ainda guardadas escreveu lá.
+
+**O ensaio não via isso.** A memória do CLI é por pasta, e o ensaio e a sombra
+rodam numa cópia em `~/CampsCast-ensaios/`, de memória vazia: só as instruções
+entram. Todo ensaio comparou versões sem o índice que a produção tinha, e o
+índice muda a cada conversa com o autor.
+
+**A chave existe e corta só a memória.** `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`,
+no CLI 2.1.326, medida numa chamada mínima com o Haiku na pasta do repositório:
+sem ela, o índice e as instruções; com ela, nenhum dos dois, e o `CLAUDE.md`
+fica. O contexto caiu de 47.238 para 45.675 tokens. No orquestrador e no
+Divulgador ela é `MEMORIA_DEV=0`, que passa ao ensaio e à sombra; a produção
+segue com a memória até o ensaio e a decisão do autor, e o log diz qual dos
+dois rodou.
+
+**A lição:** o que o CLI põe no contexto depende da pasta onde ele roda, e
+nisso a cópia do ensaio não é a produção. Conferir na transcrição o que entrou,
+não só no prompt.

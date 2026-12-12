@@ -84,6 +84,20 @@ export CLAUDE_CODE_WEB_FETCH_AGENT="${CLAUDE_CODE_WEB_FETCH_AGENT:-0}"
 # 2.1.323 e o Editor 1.2: 6 erros em 74 contra 4 em 76 do Haiku 4.5, e uns
 # US$ 1,50 a menos por dia.
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-claude-haiku-5-5}"
+# A memória das sessões de desenvolvimento. Quem roda o CLI na pasta do
+# repositório recebe o índice ~/.claude/projects/<pasta>/memory/MEMORY.md, o
+# que se anota conversando com o autor, e as instruções de memória automática.
+# Medido em 12/12 nos episódios de 07 a 11/12: entravam as duas, com linha
+# sobre audiência, que mora em privado/. Nenhuma sessão da produção escreveu
+# lá. No ensaio e na sombra a cópia roda noutra pasta, de memória vazia, e só
+# as instruções entram. MEMORIA_DEV=0 corta as duas
+# (CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; no CLI 2.1.326, 1.563 tokens a menos numa
+# chamada mínima, e o CLAUDE.md fica). Ligada (1) por padrão até o ensaio e a
+# decisão do autor.
+MEMORIA_DEV="${MEMORIA_DEV:-1}"
+if [[ "$MEMORIA_DEV" == "0" ]]; then
+  export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
+fi
 # Jornalista (docs/plano-leitura-por-subagente.md): com JORNALISTA=1 as páginas
 # são lidas por um subagente nosso, com prompt e modelo próprios, e o WebFetch
 # do agente principal fica barrado por um hook. Desligado por padrão: com 0 o
@@ -527,6 +541,11 @@ $PAUTAS"
     CLI_ONDE="$CLAUDE_BIN"
     [[ -n "${HOME:-}" && "$CLI_ONDE" == "$HOME"/* ]] && CLI_ONDE="~${CLI_ONDE#"$HOME"}"
     log "Claude CLI: ${CLI_VERSAO:-versão não lida} em $CLI_ONDE"
+    if [[ "$MEMORIA_DEV" == "0" ]]; then
+      log "Memória das sessões de desenvolvimento: cortada (MEMORIA_DEV=0)"
+    else
+      log "Memória das sessões de desenvolvimento: no contexto"
+    fi
     AVISOS_CLAUDE="$(python3 scripts/confere_claude.py antes --cli "$CLI_VERSAO" 2>"$CC_ERR" || true)"
     while IFS= read -r l; do log "$l"; done < "$CC_ERR"; rm -f "$CC_ERR"
 

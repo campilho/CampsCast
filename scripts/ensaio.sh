@@ -218,7 +218,9 @@ done
 # se ensaia o Jornalista (JORNALISTA=1 scripts/ensaio.sh --data …) e o modelo
 # pequeno do CLI, que resume as páginas e faz as buscas
 # (ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 scripts/ensaio.sh --data …).
-for v in JORNALISTA JORNALISTA_MODELO ANTHROPIC_DEFAULT_HAIKU_MODEL BUSCA PARALLEL_MODO; do
+# A memória das sessões de desenvolvimento também (MEMORIA_DEV=0 a corta; ver
+# o run_episode.sh).
+for v in JORNALISTA JORNALISTA_MODELO ANTHROPIC_DEFAULT_HAIKU_MODEL BUSCA PARALLEL_MODO MEMORIA_DEV; do
   [[ -n "${!v:-}" ]] && TESTE+=("$v=${!v}")
 done
 # A varredura dos feeds (scripts/varredura.py) lê os feeds de agora, não os do

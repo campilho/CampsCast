@@ -430,6 +430,19 @@ provas. Claude Code headless no Mac, em sombra, uma mudança por vez.
       instruções de memória automática, além do `CLAUDE.md`. Mesmo vazamento
       que o `a038297` fechou para MCP e skills. Na fila, uma mudança por vez: cortar e medir
       com o `ensaio.sh` se o episódio muda
+      **12/12, preparado e desligado:** ainda entra (episódios de 07 a 11/12 e
+      o Divulgador de 12/12), com linha sobre audiência no índice; nenhuma
+      sessão da produção escreveu na memória. O ensaio e a sombra rodam noutra
+      pasta e nunca tiveram o índice, só as instruções
+      ([aprendizados](docs/aprendizados.md)). `MEMORIA_DEV=0` corta os dois
+      (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, medido no CLI 2.1.326: o
+      `CLAUDE.md` fica) no `run_episode.sh` e no `divulga.py`, passa ao ensaio
+      e à sombra, e o log diz qual rodou; com teste. Para ligar: um ensaio de um
+      dia passado com `MEMORIA_DEV=0` contra o padrão (o episódio sai, custo e
+      turnos no mesmo patamar, e a transcrição sem o índice e sem as
+      instruções); depois o padrão passa a 0 nos dois scripts, com a nota na
+      ficha do Editor. Data: decisão do autor, depois da primeira semana do
+      1.5 e sem cair no mesmo dia do Python isolado.
 - [ ] **V1. Verificador diário** — `claude -p` separado depois do agente, com
       a rubrica v1; registra, não bloqueia. O ensaio de 14/11 decidiu o
       modelo: Opus, porque o Sonnet concorda com o roteiro (1 de 7 erros na
