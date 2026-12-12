@@ -30,6 +30,12 @@ padrão ~/CampsCast-ensaios/sombra), SOMBRA_CONFIG, SOMBRA_ORIGEM (o projeto
 fotografado), SOMBRA_ENSAIO (o script de ensaio), METRICAS_ARQ (o registro da
 produção), SOMBRA_INTERVALO (segundos entre olhadas na produção) e
 SOMBRA_ESPERA_ATE (troca o "espera_producao_ate" da configuração).
+
+Ensaio de um Editor novo numa foto antiga: SOMBRA_CONFIG e SOMBRA_DIR de uma
+pasta do ensaio, `--foto` da sombra daquele dia e SOMBRA_LOGS apontando para
+fora de `logs/`. Sem ele, a comparação do ensaio regrava a da sombra
+daquele dia, que é a que se lê depois (a pauta do Divulgador de 05/12
+cita a de 04/12).
 """
 from __future__ import annotations
 
@@ -52,6 +58,7 @@ CONFIG = pathlib.Path(os.environ.get("SOMBRA_CONFIG") or ROOT / "config" / "somb
 BASE = pathlib.Path(os.environ.get("SOMBRA_DIR") or pathlib.Path.home() / "CampsCast-ensaios" / "sombra")
 ENSAIO = pathlib.Path(os.environ.get("SOMBRA_ENSAIO") or ROOT / "scripts" / "ensaio.sh")
 METRICAS = pathlib.Path(os.environ.get("METRICAS_ARQ") or ORIGEM / "metricas" / "execucoes.jsonl")
+LOGS = pathlib.Path(os.environ.get("SOMBRA_LOGS") or ORIGEM / "logs")
 CODIGO = ("scripts", "prompts", "config", "tests", ".claude", "CLAUDE.md")
 # Variáveis que mudam o agente: cada variante parte do ambiente limpo delas,
 # para a chave de uma não vazar para a seguinte.
@@ -269,13 +276,21 @@ def resumo_execucao(raiz: pathlib.Path, dia: str, metricas: pathlib.Path | None 
         m = re.search(r"^words:\s*(\d+)", cab, re.M)
         r["palavras"] = int(m.group(1)) if m else None
         r["pautas"] = [t.strip().strip('"') for t in re.findall(r"^\s*-\s*title:\s*(.+)$", cab, re.M)]
+        m = re.search(r"^title:\s*(.+)$", cab, re.M)
+        r["titulo"] = m.group(1).strip().strip('"') if m else None
     pesq = raiz / "research" / f"{dia}.md"
     if pesq.exists():
-        sec = re.search(r"^## Conferência da certeza\n(.*?)(?=^## |\Z)", pesq.read_text(encoding="utf-8"), re.M | re.S)
+        log = pesq.read_text(encoding="utf-8")
+        sec = re.search(r"^## Conferência da certeza\n(.*?)(?=^## |\Z)", log, re.M | re.S)
         if sec:
             linhas = [l for l in sec.group(1).splitlines() if l.startswith("- ")]
             r["conferencia"] = len(linhas)
             r["corrigidas"] = sum("corrigida" in l for l in linhas)
+        # O termo de busca que o Editor 1.5 escolheu para o título, e por quê.
+        sec = re.search(r"^## Título\n(.*?)(?=^## |\Z)", log, re.M | re.S)
+        termo = [re.sub(r"^termo:\s*", "", l[2:].strip()) for l in sec.group(1).splitlines()
+                 if l.startswith("- ")] if sec else []
+        r["termo_titulo"] = termo[0] if termo else None
     return r
 
 
@@ -306,6 +321,16 @@ def compara(dia: str, cfg: dict) -> str:
                    f"| {fmt(p.get('erros'))}{taxa} | {fmt(p.get('regra8'))} | {fmt(p.get('errados'))} "
                    f"| {fmt(p.get('custo_usd'))} |")
         dados[vid] = {"nome": nome, **r, "parallel_usd": par, "verificador": p}
+    # O título inteiro, o pedaço que as listas do celular mostram (uns 40
+    # caracteres, comentário no publish.py) e o termo anotado no log.
+    out += ["", "## Títulos", ""]
+    for vid, nome, r, _ in linhas_exec:
+        t = r.get("titulo")
+        if not t:
+            out.append(f"- **{vid} · {nome}:** (sem roteiro)")
+            continue
+        out += [f"- **{vid} · {nome}:** {t} ({len(t)})", f'  - nas listas: "{t[:40]}"',
+                f"  - termo: {r['termo_titulo']}" if r.get("termo_titulo") else "  - termo: (sem a linha no log)"]
     out += ["", "## Pautas", ""]
     for vid, nome, r, _ in linhas_exec:
         out.append(f"**{vid} · {nome}**")
@@ -314,8 +339,8 @@ def compara(dia: str, cfg: dict) -> str:
     texto = "\n".join(out) + "\n"
     (dia_dir / "comparacao.md").write_text(texto, encoding="utf-8")
     (dia_dir / "resumo.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
-    logs = ORIGEM / "logs"
-    logs.mkdir(exist_ok=True)
+    logs = LOGS
+    logs.mkdir(parents=True, exist_ok=True)
     (logs / f"sombra-{dia}.md").write_text(texto, encoding="utf-8")
     return texto
 
@@ -414,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
                 cop = dia_dir / v["id"]
                 verifica(v["id"], cop / "episodes" / f"{dia}.md", cop / "research" / f"{dia}.md", dia_dir, cv)
         compara(dia, cfg)
-        diz(f"comparação em logs/sombra-{dia}.md")
+        diz(f"comparação em {LOGS / f'sombra-{dia}.md'}")
         return 0
     finally:
         trava.unlink(missing_ok=True)

@@ -3938,7 +3938,9 @@ echo "inicio $(python3 -c 'import time;print(time.time())') ${BUSCA:-} ${ANTHROP
 sleep 1
 mkdir -p "$pasta/metricas" "$pasta/episodes"
 printf '{"data": "%%s", "estado": "ok", "origem": "registrado", "claude": {"custo_estimado_usd": 1.5}}\\n' "$data" > "$pasta/metricas/execucoes.jsonl"
-printf -- '---\\nwords: 1200\\ntopics:\\n  - title: Pauta da variante\\n---\\nx\\n' > "$pasta/episodes/$data.md"
+printf -- '---\\ntitle: Huang volta a NVIDIA, e um Claude interno diz ter provado algo\\nwords: 1200\\ntopics:\\n  - title: Pauta da variante\\n---\\nx\\n' > "$pasta/episodes/$data.md"
+mkdir -p "$pasta/research"
+printf -- '## Escolhas\\n- nenhuma disputa\\n\\n## Título\\n- termo: Huang — o nome mais procurado do dia\\n\\n## Entraram no episódio\\n' > "$pasta/research/$data.md"
 echo "fim $(python3 -c 'import time;print(time.time())')" >> "%s/chamadas"
 """ % (T, T)); falso.chmod(0o755)
 met = T / "metricas.jsonl"; met.write_text(json.dumps({"data": "2026-11-24", "estado": "ok", "origem": "registrado"}) + "\n")
@@ -3966,6 +3968,19 @@ assert (dia / "codigo-Y" / "prompts" / "master.md").read_text() == "PROMPT 1.3\n
 assert (dia / "codigo-Y" / "scripts" / "sombra.py").exists(), "o código da variante não veio da produção"
 comp = (o / "logs" / "sombra-2026-11-24.md").read_text()
 assert "| A | Produção |" in comp and "| X |" in comp and "| Y |" in comp and "Pauta da variante" in comp, comp
+# O título de cada uma, lado a lado (Editor 1.5): inteiro, o pedaço que as
+# listas do celular mostram e o termo que o agente anotou no log.
+tit = comp.split("## Títulos", 1)[-1].split("## Pautas", 1)[0] if "## Títulos" in comp else ""
+assert "Huang volta a NVIDIA, e um Claude interno diz ter provado algo (62)" in tit, comp
+assert 'nas listas: "Huang volta a NVIDIA, e um Claude intern"' in tit, tit
+assert "termo: Huang — o nome mais procurado do dia" in tit and "(sem roteiro)" in tit, tit
+# Ensaio numa foto antiga (SOMBRA_DIR e SOMBRA_CONFIG de outra pasta): a
+# comparação vai para SOMBRA_LOGS, e a da sombra daquele dia, em logs/, fica.
+(o / "logs" / "sombra-2026-11-24.md").write_text("a sombra de verdade\n")
+r = roda("--compara", "--data", "2026-11-24", SOMBRA_LOGS=str(T / "logs-ensaio"))
+assert r.returncode == 0, r.stdout + r.stderr
+assert (o / "logs" / "sombra-2026-11-24.md").read_text() == "a sombra de verdade\n", "o ensaio regravou a sombra do dia"
+assert "## Títulos" in (T / "logs-ensaio" / "sombra-2026-11-24.md").read_text()
 # Produção que não terminou bem: a sombra não roda.
 n = len(ch)
 r = roda("--data", "2026-11-02", "--sem-verificador", SOMBRA_ESPERA_ATE="00:00")
