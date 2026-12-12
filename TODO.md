@@ -158,8 +158,21 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         `http://campscast.com.br/`, de propósito. O mapa foi relido em 05/12,
         com 73 páginas. Desempenho só tem até 03/12; anotado em
         `privado/audiencia.md` (relatório de novembro).
-      - [ ] Sexta, 11/12: Páginas de novo, a primeira leitura depois da lista
-        e do `canonical` de 03/12.
+      - [x] 12/12 (era para sexta): Páginas com dados de 06/12, a primeira
+        leitura depois da lista e do `canonical` (no ar em 03/12, 23:31): 8
+        indexadas (eram 4) e 115 não, 113 delas "rastreada, mas não indexada"
+        (63 roteiros, 49 logs de pesquisa e o `feed.xml`), quase todas
+        rastreadas em 04/12, já com a lista e o `canonical`. O lado técnico
+        está resolvido: o Google rastreia, relê o mapa (12/12, 78 páginas) e
+        acha os roteiros; indexar é escolha dele, e site novo com poucos links
+        de fora costuma esperar semanas. Uma cópia entrou: o
+        `/estudio/?replay=1` (o botão "Ver a gravação" da capa), rastreado às
+        19:04 de 03/12, antes do `canonical`; a Inspeção de URL diz "canônico
+        declarado: nenhum". Deve se juntar ao `/estudio/` no próximo
+        rastreamento. Desempenho anotado em `privado/audiencia.md`.
+      - [ ] Relatório de dezembro (início de janeiro): Páginas de novo, e se o
+        `?replay=1` saiu do índice. Se não saiu, o botão da capa pode levar a
+        `/estudio/#replay`, que o Google não conta como outro endereço.
       - [ ] Depois, se o `www` aparecer no Search Console como cópia: a função
         do CloudFront redireciona o `www` para o domínio sem `www`.
       - [ ] 14/12: primeira leitura de duas semanas do termômetro.
