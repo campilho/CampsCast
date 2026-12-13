@@ -469,8 +469,14 @@ provas. Claude Code headless no Mac, em sombra, uma mudança por vez.
       se o 1.5 piora os fatos, e o efeito no título é a linha "Título" do log.
       Base do 1.3: 30/11 a 04/12 pela sombra (chave de API, outro CLI), 131
       verificáveis e 8 erros (6,1%), 0 errados; 11/12 pelo caminho novo.
-      Rodar à mão 07 a 10/12 e repetir 04/12, para ver se o caminho novo conta
-      o mesmo que a sombra. Falta: a contagem no relatório de sexta (antes de
+      **Rodado à mão em 12/12, 04 e 07 a 10/12:** pelo caminho novo, seis
+      episódios do 1.3 (com o de 11/12) somam 158 verificáveis e 9 erros (5,7%),
+      0 errados, 1 grave (07/12: o palpite de "online sleuths" virou o de
+      Aaronson). As cinco rodadas levaram de 3 a 6 minutos cada e +10 pontos
+      da janela de 5 horas (2%→12%); a semana foi de 28% a 29%. O 04/12 de
+      novo deu 1 erro contra 3 da sombra, sem nenhum em comum: o Verificador
+      vale como taxa da semana, não como nota do dia (`docs/aprendizados.md`).
+      Falta: a contagem no relatório de sexta (antes de
       18/12; o Verificador de sexta roda depois do relatório e entra na semana
       seguinte) e, quando o autor quiser, o Verificador na ficha
       (`config/agentes.json`, o que o põe no `elenco.json` do site).

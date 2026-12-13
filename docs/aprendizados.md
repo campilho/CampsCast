@@ -1537,3 +1537,33 @@ dois rodou.
 **A lição:** o que o CLI põe no contexto depende da pasta onde ele roda, e
 nisso a cópia do ensaio não é a produção. Conferir na transcrição o que entrou,
 não só no prompt.
+
+### O Verificador não repete os próprios erros: só a soma da semana diz alguma coisa
+
+Em 12/12, antes de ligar o Verificador diário, o roteiro de 04/12 foi conferido
+de novo, com a mesma régua (rubrica v1, Opus 5.5) que a sombra tinha usado nele
+em 05/12. Mudaram só o caminho (Max e o CLI da produção, contra a chave de API e
+o CLI do PATH) e o dia. As duas rodadas deram **29 afirmações verificáveis**,
+mas os erros foram **3 numa e 1 na outra, sem nenhum em comum**:
+
+- a sombra marcou a atribuição ao BigGo (a página dele, relida, não dizia
+  aquilo), a abertura que tira o "quase" das três horas e meia e o "It is my
+  belief" que o roteiro tirou de Huang;
+- a rodada nova não abriu o BigGo (o endereço do log estava truncado), tirou a
+  afirmação das três horas e meia do corpo, que tem o "quase", e não separou a
+  frase de Huang; em troca, marcou "cerca de duas semanas" contra os 11 dias
+  de Warner, que a sombra tinha anotado e deixado passar.
+
+Os quatro são erros leves de verdade, e cada rodada achou uma parte. A
+diferença vem de três lugares: que frases do roteiro viram afirmação, que
+páginas abrem naquele dia e onde cai a tolerância de cada regra.
+
+**A soma bate.** Pelo caminho novo, seis episódios do Editor 1.3 (04 e 07 a
+11/12) deram 158 verificáveis e 9 erros (5,7%), nenhum errado. Pela sombra,
+de 30/11 a 04/12, foram 131 e 8 (6,1%).
+
+**A lição:** um episódio com 3 erros e outro com 0 não dizem que um é pior.
+Com uns 27 verificáveis e 1,5 erro esperado por roteiro, o Verificador serve
+como taxa da semana, ou de mais semanas, e não como nota do dia. É assim que o
+relatório de sexta deve contar e que o Editor 1.5 deve ser comparado com o 1.3.
+E a contagem é um piso: o erro que nenhuma das rodadas extrai não aparece.
