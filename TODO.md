@@ -448,7 +448,32 @@ provas. Claude Code headless no Mac, em sombra, uma mudança por vez.
       modelo: Opus, porque o Sonnet concorda com o roteiro (1 de 7 erros na
       calibração). No Opus, uns US$ 2 a 3 por episódio a preço de API.
       Decidir se roda no Max ou na API depois de medir quanto do Max o
-      episódio já gasta (semana de 16/11)
+      episódio já gasta (semana de 16/11).
+      **12/12, preparado e desligado:** `scripts/verificador.py`, a régua da
+      sombra (mesmo prompt, rubrica v1, Opus 5.5) no Max, pelo token da
+      assinatura: o episódio gasta 4 a 8 pontos da janela de 5 horas e 0 a 1
+      da semana (registro, 23/11 a 11/12), e a chave de API do verificador
+      vence em 31/12. Roda numa pasta fora do repositório, o agente não recebe
+      nenhum segredo do `.env` além do token, e o resultado vai para
+      `metricas/verificador.jsonl` (`--mostra`). No orquestrador, no fim de um
+      dia que terminou bem, só com `VERIFICADOR=1`; com teste. A conta das
+      afirmações é uma só para ele e a sombra. **Rodado à mão no episódio de
+      11/12:** 4 minutos, 32 turnos, US$ 1,41 a preço de API, +2 pontos na
+      janela de 5 horas e 0 na semana; 27 verificáveis, 1 impreciso (regra 8:
+      o roteiro tirou o "plausible" e o "conclusively" da avaliação de risco
+      da Anthropic), 0 errados. **Ligado a partir de 14/12** (`VERIFICADOR=1`
+      no `.env`, decisão do autor em 12/12): roda depois do estado, do aviso e
+      do site, e a produção terminou entre 05:12 e 05:25 nas últimas três
+      semanas, então nem com o prazo inteiro (30 min) chega à repescagem das
+      06:00. No mesmo dia do 1.5 porque não toca no que vai ao ar; ele vigia
+      se o 1.5 piora os fatos, e o efeito no título é a linha "Título" do log.
+      Base do 1.3: 30/11 a 04/12 pela sombra (chave de API, outro CLI), 131
+      verificáveis e 8 erros (6,1%), 0 errados; 11/12 pelo caminho novo.
+      Rodar à mão 07 a 10/12 e repetir 04/12, para ver se o caminho novo conta
+      o mesmo que a sombra. Falta: a contagem no relatório de sexta (antes de
+      18/12; o Verificador de sexta roda depois do relatório e entra na semana
+      seguinte) e, quando o autor quiser, o Verificador na ficha
+      (`config/agentes.json`, o que o põe no `elenco.json` do site).
 - [ ] **Precisão no roteiro** — os erros da linha de base se repetem em quatro
       formas: datas, contagem, paráfrase que acrescenta, modal mudado. Propor
       uma lista curta de conferência no `master.md`, ou esperar o revisor (V2).

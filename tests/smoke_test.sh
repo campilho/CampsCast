@@ -85,6 +85,9 @@ export ACESSOS_SITE=0
 # O termômetro da semana lê as paradas de podcast e o Hacker News de verdade, na
 # sexta do relatório. Desligado aqui; a seção dele usa arquivos locais.
 export TERMOMETRO=0
+# O Verificador diário roda o agente depois do episódio; desligado aqui, e a
+# seção dele liga com um agente falso.
+export VERIFICADOR=0
 
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; PASS=$((PASS+1)); }
 bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=$((FAIL+1)); }
@@ -4696,6 +4699,110 @@ else
 fi
 rm -rf "$DIV_DIR" logs/divulga-fonte.md logs/divulga-fonte-2026-11-24.md logs/divulga-*-agente.json
 unset DIVULGACAO_DIR DIVULGACAO_ARQ DIVULGA_AVISO DIV_DIR
+
+# ------------------------------------------------------------ verificador diário
+# O Verificador da sombra na produção (scripts/verificador.py): a mesma régua
+# (prompt, rubrica v1, Opus 5.5), no Max e não pela chave de API, num ambiente
+# sem os segredos do .env (o agente lê páginas da web), fora do repositório, e
+# só registra. No orquestrador, só com VERIFICADOR=1 e depois de tudo.
+VER_DIR="$(mktemp -d)"
+cat > "$VER_DIR/claude" <<STUB
+#!/bin/sh
+if [ ! -f ROTEIRO.md ]; then
+  # o agente do episódio, no orquestrador
+  printf -- '---\ndate: 2026-08-25\nwindow_start: 2026-08-24\nwindow_end: 2026-08-24\ntitle: teste\nwords: 10\nestimated_duration: 0:04\ntopics: []\nfrom_backlog: []\n---\n\nCorpo.\n' > episodes/2026-08-25.md
+  printf '%s' '{"type":"result","is_error":false,"result":"OK","usage":{}}'
+  exit 0
+fi
+n=\$(cat "$VER_DIR/n" 2>/dev/null || echo 0); echo \$((n+1)) > "$VER_DIR/n"
+env > "$VER_DIR/ambiente"
+pwd > "$VER_DIR/onde"
+printf '%s\n' "\$@" > "$VER_DIR/args"
+ls > "$VER_DIR/arquivos"
+[ -f "$VER_DIR/mudo" ] && { printf '%s' '{"type":"result","is_error":false,"result":"nada"}'; exit 0; }
+printf '%s\n' '{"situacao":"confirmado"}' '{"situacao":"impreciso","regra":8}' '{"situacao":"errado","regra":3}' '{"situacao":"nao_verificavel"}' > afirmacoes.jsonl
+printf '# Verificação\n' > VERIFICACAO.md
+printf '%s' '{"type":"result","is_error":false,"result":"OK 3 2 1","num_turns":17,"total_cost_usd":1.234}'
+STUB
+chmod +x "$VER_DIR/claude"
+printf 'AWS_SECRET_ACCESS_KEY=nao-pode-ir\nCLAUDE_CODE_OAUTH_TOKEN=token-de-teste\n' > "$VER_DIR/env"
+printf '%s\n' '{"data": "2026-12-11", "estado": "ok", "agentes": {"editor": "1.3"}}' > "$VER_DIR/execucoes.jsonl"
+mkdir -p "$VER_DIR/origem/episodes" "$VER_DIR/origem/research"
+for dia in 2026-12-10 2026-12-11; do
+  printf -- '---\ndate: %s\ntitle: t\n---\nx\n' "$dia" > "$VER_DIR/origem/episodes/$dia.md"
+  printf '# log de %s\n' "$dia" > "$VER_DIR/origem/research/$dia.md"
+done
+VER_UNI="$(VER_DIR="$VER_DIR" python3 - <<'PYVER' 2>&1
+import json, os, pathlib, subprocess, sys
+d = pathlib.Path(os.environ["VER_DIR"])
+env = {**os.environ, "CLAUDE_BIN": str(d / "claude"), "VERIFICADOR_DIR": str(d / "trab"),
+       "VERIFICADOR_ARQ": str(d / "reg.jsonl"), "VERIFICADOR_LOGS": str(d / "logs"),
+       "VERIFICADOR_ENV_ARQ": str(d / "env"), "METRICAS_ARQ": str(d / "execucoes.jsonl"),
+       "VERIFICADOR_ORIGEM": str(d / "origem"),
+       "ANTHROPIC_API_KEY": "sk-teste", "ELEVENLABS_API_KEY": "nao-pode-ir", "CLAUDE_CODE_OAUTH_TOKEN": ""}
+roda = lambda *a, **extra: subprocess.run([sys.executable, "scripts/verificador.py", *a],
+                                          capture_output=True, text=True, env={**env, **extra})
+r = roda("--data", "2026-12-11")
+assert r.returncode == 0 and "3 verificáveis, 2 erros (66.7%), 1 errados, 1 da regra 8" in r.stdout, r.stdout + r.stderr
+amb = dict(l.split("=", 1) for l in (d / "ambiente").read_text().splitlines() if "=" in l)
+assert "ANTHROPIC_API_KEY" not in amb, "chave de API chegou ao Verificador: ele roda no Max"
+assert "nao-pode-ir" not in amb.values(), "segredo do .env ou do ambiente chegou ao agente"
+assert amb.get("CLAUDE_CODE_OAUTH_TOKEN") == "token-de-teste", "sem o token da assinatura"
+assert (amb.get("DISABLE_AUTOUPDATER"), amb.get("CLAUDE_CODE_WEB_FETCH_AGENT"), amb.get("ANTHROPIC_DEFAULT_HAIKU_MODEL")) \
+    == ("1", "0", "claude-haiku-5-5"), "leitura, modelo pequeno ou versão do CLI soltos"
+args = (d / "args").read_text()
+assert pathlib.Path("prompts/verificador-sombra.md").read_text().strip() in args, "o prompt não é o da sombra"
+assert "--model\nclaude-opus-5-5\n" in args and "\nRead,Write,WebFetch,WebSearch\n" in args and "--max-budget-usd" in args, args[-300:]
+onde = pathlib.Path((d / "onde").read_text().strip()).resolve()
+assert not onde.is_relative_to(pathlib.Path.cwd().resolve()), "o agente rodou dentro do repositório"
+assert set((d / "arquivos").read_text().split()) == {"ROTEIRO.md", "LOG.md", "verificador-rubrica.md", "resultado.json", "erro.txt"}, \
+    (d / "arquivos").read_text()
+reg = [json.loads(l) for l in (d / "reg.jsonl").read_text().splitlines()]
+assert len(reg) == 1 and reg[0]["estado"] == "ok" and reg[0]["editor"] == "1.3" and reg[0]["custo_usd"] == 1.23 \
+    and (reg[0]["verificaveis"], reg[0]["erros"], reg[0]["errados"], reg[0]["regra8"], reg[0]["turnos"]) == (3, 2, 1, 1, 17), reg
+assert (d / "logs" / "verificador-2026-12-11.md").exists(), "sem a cópia legível"
+# O mesmo dia de novo: já conferido, o agente não roda (a repescagem não paga duas vezes).
+r = roda("--data", "2026-12-11")
+assert r.returncode == 0 and "já conferido" in r.stdout and (d / "n").read_text().strip() == "1", r.stdout
+# Dia sem roteiro: sai com 1 e não registra nada.
+r = roda("--data", "2026-12-13")
+assert r.returncode == 1 and len((d / "reg.jsonl").read_text().splitlines()) == 1, r.stdout
+# Agente que não grava as afirmações: a falha fica no registro, e sai com 2.
+# (O sinal é um arquivo: variável do teste não chega ao agente, cujo ambiente é mínimo.)
+(d / "mudo").touch()
+r = roda("--data", "2026-12-10")
+(d / "mudo").unlink()
+assert r.returncode == 2 and json.loads((d / "reg.jsonl").read_text().splitlines()[-1])["estado"] == "falhou", r.stdout
+r = roda("--mostra")
+assert "2026-12-11  1.3     ok" in r.stdout and "2 (66.7%)" in r.stdout, r.stdout
+print("ok")
+PYVER
+)"
+if [[ "$VER_UNI" == "ok" ]]; then
+  ok "Verificador diário: régua da sombra, no Max, sem segredos, fora do repositório; registra, não repete o dia, e a falha fica no registro"
+else
+  bad "Verificador diário: $VER_UNI"
+fi
+# No orquestrador: desligado por padrão; com VERIFICADOR=1, roda depois de tudo
+# num dia que terminou bem, e o que ele faz não muda o estado do dia.
+rm -f "$VER_DIR/n"; rm -rf "$VER_DIR/trab"
+ver_ep() { VERIFICADOR_DIR="$VER_DIR/trab" VERIFICADOR_ARQ="$VER_DIR/reg2.jsonl" VERIFICADOR_LOGS="$VER_DIR/logs" \
+  VERIFICADOR_ENV_ARQ="$VER_DIR/env" CLAUDE_BIN="$VER_DIR/claude" "$@" \
+  bash scripts/run_episode.sh --date 2026-08-25 --only research,verifica 2>&1 || true; }
+OUT_VER_DESL="$(ver_ep env)"
+N_DESL="$(cat "$VER_DIR/n" 2>/dev/null || echo 0)"
+rm -f episodes/2026-08-25.md logs/2026-08-25.log logs/2026-08-25-*.json
+OUT_VER="$(ver_ep env VERIFICADOR=1)"
+LOG_VER="$(cat logs/2026-08-25.log 2>/dev/null)"
+N_LIG="$(cat "$VER_DIR/n" 2>/dev/null || echo 0)"
+rm -f episodes/2026-08-25.md logs/2026-08-25.log logs/2026-08-25-*.json
+rm -rf "$VER_DIR"
+if [[ "$N_DESL" == "0" && "$N_LIG" == "1" && "$OUT_VER" == *"Concluído"* \
+      && "$LOG_VER" == *"Verificador: 2026-08-25, 3 verificáveis, 2 erros"* ]]; then
+  ok "Verificador no orquestrador: desligado por padrão; com VERIFICADOR=1, roda no fim de um dia que terminou bem"
+else
+  bad "Verificador no orquestrador: desligado chamou $N_DESL vez(es), ligado $N_LIG; $(printf '%s' "$LOG_VER" | grep -m2 'erificador\|ERRO')"
+fi
 
 # ------------------------------------------------------------ tráfego do GitHub
 # O GitHub só mostra 14 dias; o histórico junta por dia, sem perder os velhos,

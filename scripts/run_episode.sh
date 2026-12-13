@@ -13,7 +13,8 @@
 #   scripts/run_episode.sh --force               # roda em dia sem episódio
 #
 # Etapas: research, tts, publish, relatorio (só no último episódio da semana),
-# notify, site (no fim, só se o episódio foi publicado).
+# notify, site (no fim, só se o episódio foi publicado) e verifica (depois de
+# tudo, só com VERIFICADOR=1).
 #
 # Janela de notícias: calculada por scripts/window.py a partir do último dia já
 # coberto por algum episódio. Rodar no sábado ou no domingo é permitido e não
@@ -256,6 +257,15 @@ finaliza() {
         log "AVISO: site não atualizado; o episódio não é afetado." \
             "À mão: python3 scripts/estudio.py && python3 scripts/publica_site.py"
       fi
+    fi
+    # Verificador diário (scripts/verificador.py): confere o roteiro publicado
+    # contra as fontes, no Max, e grava as contagens em
+    # metricas/verificador.jsonl. Por último, porque o episódio, o estado e o
+    # site já saíram: falhar aqui não muda nada do dia. Desligado por padrão
+    # até a decisão do autor; VERIFICADOR=1 liga.
+    if [[ "$estado" == "ok" && "${VERIFICADOR:-0}" == "1" ]] && stage_enabled verifica; then
+      python3 scripts/verificador.py --data "$EPISODE_DATE" >>"$LOG" 2>&1 \
+        || log "AVISO: verificador não terminou; o episódio não é afetado."
     fi
   fi
   exit $rc

@@ -228,28 +228,8 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
     return placar(w)
 
 
-def placar(w: pathlib.Path) -> dict:
-    p = {"verificaveis": 0, "erros": 0, "errados": 0, "regra8": 0}
-    try:
-        for l in (w / "afirmacoes.jsonl").read_text(encoding="utf-8").splitlines():
-            try:
-                a = json.loads(l)
-            except ValueError:
-                continue
-            s = a.get("situacao")
-            if s in ("confirmado", "impreciso", "errado"):
-                p["verificaveis"] += 1
-            if s in ("impreciso", "errado"):
-                p["erros"] += 1
-                p["errados"] += s == "errado"
-                p["regra8"] += str(a.get("regra")) == "8"
-    except OSError:
-        p["erro"] = "sem afirmações"
-    try:
-        p["custo_usd"] = round(json.loads((w / "resultado.json").read_text()).get("total_cost_usd", 0), 2)
-    except (OSError, ValueError):
-        pass
-    return p
+# A conta das afirmações é a do Verificador diário (scripts/verificador.py).
+from verificador import placar  # noqa: E402
 
 
 # ------------------------------------------------------------- comparação
