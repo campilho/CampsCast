@@ -93,7 +93,7 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `varredura.py` | o que as fontes publicaram na janela, pelos feeds e sitemaps, sem modelo; em sombra, depois do agente e fora do prompt, em `logs/varredura-AAAA-MM-DD.md`; `VARREDURA=0` desliga ([plano](docs/plano-varredura-por-feeds.md)) |
 | `limites_max.py` | quanto do limite do Max (5 horas e semana) está usado; o orquestrador lê antes e depois do agente, e a diferença vai ao log e ao registro ([custos](docs/custos.md)); `LIMITES_MAX=0` desliga |
 | `confere_repeticao.py` | avisa pauta do dia com link já usado antes (ignora páginas de listagem) e fio que volta do episódio anterior, dizendo se a pauta abriu os dois; registra |
-| `relatorio.py` | relatório semanal do autor: decisões pendentes, temas, fios, fontes que falharam, avisos; `--semana`, `--fecha-semana` |
+| `relatorio.py` | relatório semanal do autor: decisões pendentes, temas, fios, fontes que falharam, avisos, a taxa do Verificador (da semana, das 4 anteriores e por versão do Editor); na sexta, refeito depois do Verificador; `--semana`, `--fecha-semana` |
 | `confere_roteiro.py` | confere o que a abertura e a ficha não podem deixar de dizer; registra, não bloqueia |
 | `estudio.py` | dados do site: a execução evento a evento, por personagem, e as instruções de cada um; `--orfaos`, `--refaz-paginas` |
 | `paginas.py` | cópia do roteiro e do log de pesquisa do dia em HTML, para o site, cada roteiro ligado ao anterior e ao próximo, a lista de todos os episódios (`/estudio/roteiros/`) e o mapa do site para os buscadores (`sitemap.xml` com todos os roteiros, `robots.txt`); toda página diz o endereço oficial (`canonical`); chamado pelo `estudio.py` |

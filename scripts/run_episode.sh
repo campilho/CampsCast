@@ -62,7 +62,14 @@ CLAUDE_MODEL="${CLAUDE_MODEL:-claude-opus-5-5}"
 # em "high" em todas as chamadas; o padrão do Opus 5.5 na API é "medium", um
 # degrau abaixo. Trocar de modelo sem fixar isto trocaria duas coisas de uma
 # vez, e qualquer diferença no episódio ficaria sem dono.
-CLAUDE_EFFORT="${CLAUDE_EFFORT:-high}"
+# Variável própria, e não CLAUDE_EFFORT: o app do Claude Code exporta
+# CLAUDE_EFFORT=xhigh nas sessões dele (desde 18/10), e o orquestrador rodado à
+# mão de dentro de uma sessão iria a xhigh sem aviso (o ensaio a seco de 14/12,
+# feito em 13/12, saiu assim). O herdado é guardado para o log e tirado do
+# ambiente, para nem chegar ao CLI. A produção não sente: o launchd só passa o PATH.
+ESFORCO_HERDADO="${CLAUDE_EFFORT:-}"
+unset CLAUDE_EFFORT
+EDITOR_ESFORCO="${EDITOR_ESFORCO:-high}"
 # Prazo do agente, em tempo de Mac acordado (scripts/prazo.py). Agente travado
 # prende o job, e com o job preso o launchd não dispara as repescagens. As
 # execuções longas medidas até 25/11 eram sono, não trava; a pesquisa mais longa
@@ -261,11 +268,22 @@ finaliza() {
     # Verificador diário (scripts/verificador.py): confere o roteiro publicado
     # contra as fontes, no Max, e grava as contagens em
     # metricas/verificador.jsonl. Por último, porque o episódio, o estado e o
-    # site já saíram: falhar aqui não muda nada do dia. Desligado por padrão
-    # até a decisão do autor; VERIFICADOR=1 liga.
+    # site já saíram: falhar aqui não muda nada do dia. Desligado por padrão;
+    # na produção, VERIFICADOR=1 no .env desde 14/12 (decisão do autor).
     if [[ "$estado" == "ok" && "${VERIFICADOR:-0}" == "1" ]] && stage_enabled verifica; then
       python3 scripts/verificador.py --data "$EPISODE_DATE" >>"$LOG" 2>&1 \
         || log "AVISO: verificador não terminou; o episódio não é afetado."
+      # Na sexta o relatório já saiu, sem a conferência do dia, que roda por
+      # último: refeito com ela (ou com a falha dela), a semana inclui a sexta.
+      # O resumo do estado.json fica como saiu; só leva contagens do resto.
+      if [[ $GERAR_RELATORIO -eq 1 && -n "${semana:-}" ]]; then
+        if python3 scripts/relatorio.py --data "$EPISODE_DATE" --saida "memoria/autor/${semana}.md" \
+            >/dev/null 2>>"$LOG"; then
+          log "Relatório do autor refeito com a conferência do dia."
+        else
+          log "AVISO: relatório do autor não refeito; fica o de antes do Verificador."
+        fi
+      fi
     fi
   fi
   exit $rc
@@ -534,9 +552,13 @@ título e domínio da fonte. Derivado do covered-index.json nesta execução.
 
 $PAUTAS"
 
+  log "Esforço do Editor: $EDITOR_ESFORCO"
+  if [[ -n "$ESFORCO_HERDADO" && "$ESFORCO_HERDADO" != "$EDITOR_ESFORCO" ]]; then
+    log "  (CLAUDE_EFFORT=$ESFORCO_HERDADO veio do ambiente, de uma sessão do Claude Code, e foi ignorado; o do Editor é EDITOR_ESFORCO)"
+  fi
   if [[ $DRY_RUN -eq 1 ]]; then
     log "Parâmetros no prompt: $(printf '%s' "$PARAMETROS" | grep -c '^- ') valores"
-    log "DRY-RUN: $CLAUDE_BIN -p \"\$(cat prompts/master.md) + parâmetros\" --model $CLAUDE_MODEL --effort $CLAUDE_EFFORT --output-format json --permission-mode acceptEdits"
+    log "DRY-RUN: $CLAUDE_BIN -p \"\$(cat prompts/master.md) + parâmetros\" --model $CLAUDE_MODEL --effort $EDITOR_ESFORCO --output-format json --permission-mode acceptEdits"
     [[ "$JORNALISTA" == "1" ]] && log "DRY-RUN: Jornalista ligado ($JORNALISTA_MODELO): --agents, hook do WebFetch e prompts/leitura-pelo-jornalista.md"
   else
     # Experimentos do Claude Code: o estado no cache do CLI vai para o log, e
@@ -617,7 +639,7 @@ PY
     AGENT_RAW="$(
       python3 scripts/prazo.py "$PRAZO_AGENTE_S" "$CLAUDE_BIN" -p "$PROMPT_AGENTE" \
         --model "$CLAUDE_MODEL" \
-        --effort "$CLAUDE_EFFORT" \
+        --effort "$EDITOR_ESFORCO" \
         --output-format json \
         --permission-mode acceptEdits \
         --allowedTools "$FERRAMENTAS" \

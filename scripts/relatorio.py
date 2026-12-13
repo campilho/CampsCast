@@ -15,6 +15,9 @@ no registro ou nas transcrições:
 - fontes que falharam na leitura, na semana e nas quatro anteriores — lidas
   das transcrições do agente, não do relato dele;
 - avisos das conferências (roteiro, backlog, fios, repetição);
+- o Verificador: a taxa de erros da semana, a das quatro anteriores e a de
+  cada versão do Editor, e os dias sem conferência — a taxa, e não o dia,
+  porque o mesmo roteiro conferido duas vezes dá erros diferentes;
 - tamanho da memória que o agente lê.
 
 Dois gatilhos, o mesmo script: o comando /relatorio, a pedido, e o passo do
@@ -24,7 +27,7 @@ memoria/autor/AAAA-Wnn.md e um resumo só com contagens para o estado.json —
 repositório público: nada de audiência aqui; isso fica em privado/.
 
 Variáveis que trocam os arquivos (o smoke test usa): METRICAS_ARQ, FIOS_ARQ,
-TEMAS_ARQ, SUGESTOES_ARQ, EPISODIOS_DIR.
+TEMAS_ARQ, SUGESTOES_ARQ, EPISODIOS_DIR, VERIFICADOR_ARQ.
 
 Uso:
     python3 scripts/relatorio.py                       # semana de hoje
@@ -108,6 +111,88 @@ def registros(ini: str, fim: str) -> list[dict]:
         if ini <= r.get("data", "") <= fim:
             saida[r["data"]] = r          # a última execução do dia vale
     return [saida[d] for d in sorted(saida)]
+
+
+def conferencias(ini: str, fim: str) -> dict[str, dict]:
+    """Uma linha do Verificador (metricas/verificador.jsonl) por dia: a última
+    conferência que terminou, ou, sem nenhuma, a última tentativa."""
+    por_dia: dict[str, dict] = {}
+    for linha in ler(arq("VERIFICADOR_ARQ", "metricas/verificador.jsonl")).splitlines():
+        try:
+            r = json.loads(linha)
+        except ValueError:
+            continue
+        dia = r.get("data", "")
+        if ini <= dia <= fim and (r.get("estado") == "ok" or por_dia.get(dia, {}).get("estado") != "ok"):
+            por_dia[dia] = r
+    return dict(sorted(por_dia.items()))
+
+
+def soma_conferencias(linhas) -> dict:
+    s = {"roteiros": 0, "verificaveis": 0, "erros": 0, "errados": 0, "graves": 0, "regra8": 0}
+    for r in linhas:
+        s["roteiros"] += 1
+        for k in ("verificaveis", "erros", "errados", "graves", "regra8"):
+            s[k] += r.get(k) or 0
+    return s
+
+
+def taxa_de_erro(s: dict) -> str:
+    return f"{100 * s['erros'] / s['verificaveis']:.1f}%".replace(".", ",") if s["verificaveis"] else "—"
+
+
+def plural(n: int, um: str, varios: str) -> str:
+    return f"{n} {um if n == 1 else varios}"
+
+
+def secao_verificador(ini: str, fim: str, hoje: str, regs: list[dict]) -> list[str]:
+    """A contagem do Verificador diário. Vale a taxa da semana, não a nota do
+    dia: o roteiro de 04/12, conferido duas vezes, deu 3 e 1 erros, sem nenhum
+    em comum (docs/aprendizados.md)."""
+    todas = conferencias("", fim)
+    if not todas:
+        return ["Nenhuma conferência registrada."]
+    ok = lambda r: r.get("estado") == "ok"
+    semana = {d: r for d, r in todas.items() if ini <= d}
+    s = soma_conferencias(r for r in semana.values() if ok(r))
+    L = [f"Na semana: {plural(s['roteiros'], 'roteiro conferido', 'roteiros conferidos')}, "
+         f"{s['verificaveis']} afirmações verificáveis, {plural(s['erros'], 'erro', 'erros')} "
+         f"({taxa_de_erro(s)}): {plural(s['errados'], 'errado', 'errados')}, "
+         f"{plural(s['graves'], 'grave', 'graves')}, {s['regra8']} da regra 8."
+         if s["roteiros"] else "Na semana: nenhum roteiro conferido."]
+    # Dia com episódio e sem conferência: a que falhou, a que não rodou, e a de
+    # hoje, que no passo de sexta roda depois do relatório (e o refaz).
+    primeiro = next(iter(todas))
+    faltas = {d: f"{d[8:]}/{d[5:7]} ({r.get('estado')})" for d, r in semana.items() if not ok(r)}
+    faltas.update({r["data"]: f"{r['data'][8:]}/{r['data'][5:7]} (não rodou)" for r in regs
+                   if r.get("estado") == "ok" and r["data"] not in semana
+                   and primeiro <= r["data"] < hoje})
+    frase = ["Sem conferência: " + ", ".join(faltas[d] for d in sorted(faltas)) + "."] if faltas else []
+    if any(r["data"] == hoje and r.get("estado") == "ok" for r in regs) and hoje not in semana:
+        frase.append(f"A de {hoje[8:]}/{hoje[5:7]} ainda não tinha rodado quando este relatório saiu.")
+    if frase:
+        L.append(" ".join(frase))
+    quatro = (dt.date.fromisoformat(ini) - dt.timedelta(days=28)).isoformat()
+    a = soma_conferencias(r for d, r in todas.items() if quatro <= d < ini and ok(r))
+    if a["roteiros"]:
+        L.append(f"Nas 4 semanas anteriores: {plural(a['roteiros'], 'roteiro', 'roteiros')}, "
+                 f"{a['verificaveis']} verificáveis, {plural(a['erros'], 'erro', 'erros')} ({taxa_de_erro(a)}).")
+    por_versao = collections.defaultdict(list)
+    for r in todas.values():
+        if ok(r):
+            por_versao[r.get("editor") or "?"].append(r)
+    chave = lambda v: tuple(int(x) if x.isdigit() else 0 for x in v.split("."))
+    partes = []
+    for v in sorted(por_versao, key=chave):
+        sv = soma_conferencias(por_versao[v])
+        partes.append(f"{v} em {plural(sv['roteiros'], 'roteiro', 'roteiros')}, "
+                      f"{plural(sv['erros'], 'erro', 'erros')} em {sv['verificaveis']} ({taxa_de_erro(sv)})")
+    if partes:
+        L.append("Por versão do Editor, desde o começo: " + " · ".join(partes) + ".")
+    L += ["", "Vale a taxa, não o dia: o mesmo roteiro conferido duas vezes deu 3 e 1 erros, "
+              "sem nenhum em comum (`docs/aprendizados.md`). E é um piso: o erro que o "
+              "Verificador não extrai não aparece."]
+    return L
 
 
 def titulo_episodio(data: str) -> str:
@@ -302,6 +387,8 @@ def monta(d: dt.date) -> tuple[str, dict]:
 
     L += ["", "## Avisos das conferências", ""]
     L += [f"- {d[8:]}/{d[5:7]}: {a}" for d, a in avisos] or ["Nenhum aviso."]
+
+    L += ["", "## Verificador", ""] + secao_verificador(ini, fim, hoje, regs)
 
     ind = (regs[-1].get("indicadores") or {}) if regs else {}
     if ind:

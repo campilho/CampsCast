@@ -476,10 +476,12 @@ provas. Claude Code headless no Mac, em sombra, uma mudança por vez.
       da janela de 5 horas (2%→12%); a semana foi de 28% a 29%. O 04/12 de
       novo deu 1 erro contra 3 da sombra, sem nenhum em comum: o Verificador
       vale como taxa da semana, não como nota do dia (`docs/aprendizados.md`).
-      Falta: a contagem no relatório de sexta (antes de
-      18/12; o Verificador de sexta roda depois do relatório e entra na semana
-      seguinte) e, quando o autor quiser, o Verificador na ficha
-      (`config/agentes.json`, o que o põe no `elenco.json` do site).
+      **13/12:** a contagem entrou no relatório (taxa da semana, das 4
+      anteriores e por versão do Editor, com graves, errados e dias sem
+      conferência), e na sexta o orquestrador refaz o relatório depois do
+      Verificador, para a sexta entrar na semana dela. Falta, quando o autor
+      quiser: o Verificador na ficha (`config/agentes.json`, o que o põe no
+      `elenco.json` do site).
 - [ ] **Precisão no roteiro** — os erros da linha de base se repetem em quatro
       formas: datas, contagem, paráfrase que acrescenta, modal mudado. Propor
       uma lista curta de conferência no `master.md`, ou esperar o revisor (V2).

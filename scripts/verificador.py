@@ -125,8 +125,10 @@ def comando(claude: str, prazo_s: int) -> list[str]:
 
 def placar(w: pathlib.Path) -> dict:
     """Contagens de afirmacoes.jsonl: verificáveis são as confirmadas, imprecisas
-    e erradas; erro é impreciso ou errado. A mesma conta da sombra."""
-    p = {"verificaveis": 0, "erros": 0, "errados": 0, "regra8": 0}
+    e erradas; erro é impreciso ou errado. A mesma conta da sombra. Grave é o
+    erro que a rubrica marca assim (em 07/12, o palpite de "online sleuths"
+    que o roteiro deu como de Aaronson): o que o autor pode querer corrigir."""
+    p = {"verificaveis": 0, "erros": 0, "errados": 0, "regra8": 0, "graves": 0}
     try:
         for l in (w / "afirmacoes.jsonl").read_text(encoding="utf-8").splitlines():
             try:
@@ -140,6 +142,7 @@ def placar(w: pathlib.Path) -> dict:
                 p["erros"] += 1
                 p["errados"] += s == "errado"
                 p["regra8"] += str(a.get("regra")) == "8"
+                p["graves"] += a.get("gravidade") == "grave"
     except OSError:
         p["erro"] = "sem afirmações"
     try:
@@ -224,7 +227,7 @@ def confere(data: str, refaz: bool, dry_run: bool) -> int:
     estado = "prazo" if rc == 124 else ("falhou" if "erro" in p else "ok")
     linha = {"data": data, "quando": inicio.isoformat(timespec="seconds"), "estado": estado,
              "editor": versao_do_editor(data), "modelo": MODELO, "rubrica": RUBRICA_VERSAO,
-             **{k: p.get(k) for k in ("verificaveis", "erros", "errados", "regra8")},
+             **{k: p.get(k) for k in ("verificaveis", "erros", "errados", "regra8", "graves")},
              "custo_usd": p.get("custo_usd"), "turnos": res.get("num_turns"),
              "duracao_s": round((dt.datetime.now().astimezone() - inicio).total_seconds())}
     if antes is not None:
@@ -239,7 +242,8 @@ def confere(data: str, refaz: bool, dry_run: bool) -> int:
         return 124 if rc == 124 else 2
     taxa = f" ({100 * p['erros'] / p['verificaveis']:.1f}%)" if p["verificaveis"] else ""
     print(f"Verificador: {data}, {p['verificaveis']} verificáveis, {p['erros']} erros{taxa}, "
-          f"{p['errados']} errados, {p['regra8']} da regra 8; US$ {p.get('custo_usd')} a preço de API")
+          f"{p['errados']} errados, {p['regra8']} da regra 8, {p['graves']} graves; "
+          f"US$ {p.get('custo_usd')} a preço de API")
     return 0
 
 
@@ -249,12 +253,12 @@ def mostra() -> int:
     except OSError:
         print("Verificador: registro vazio")
         return 0
-    print("data        editor  estado  verificáveis  erros  errados  regra 8  US$")
+    print("data        editor  estado  verificáveis  erros  errados  regra 8  graves  US$")
     for d in linhas:
         taxa = f"{100 * d['erros'] / d['verificaveis']:.1f}%" if d.get("verificaveis") else "—"
         print(f"{d['data']}  {d.get('editor') or '—':6}  {d['estado']:6}  {d.get('verificaveis') or 0:12}  "
               f"{d.get('erros') or 0:5} ({taxa})  {d.get('errados') or 0:7}  {d.get('regra8') or 0:7}  "
-              f"{d.get('custo_usd') or '—'}")
+              f"{d.get('graves', '—'):>6}  {d.get('custo_usd') or '—'}")
     return 0
 
 

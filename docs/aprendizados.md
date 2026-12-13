@@ -214,6 +214,15 @@ orquestrador escolhe o esforço do agente. Rodado de dentro de uma sessão, o
 sente (o launchd só passa o `PATH`); a suíte agora limpa `CLAUDE_EFFORT` e
 `CLAUDE_MODEL` antes de começar.
 
+A suíte ficou protegida, o orquestrador não: em 13/12 o ensaio a seco do
+episódio de segunda, rodado de uma sessão, saiu de novo com `--effort xhigh`.
+Nenhuma execução real foi afetada (o registro dá `high` em todas, inclusive a
+repescagem manual de 25/11), mas qualquer repescagem à mão de dentro de uma
+sessão iria. Desde então o esforço do Editor é `EDITOR_ESFORCO` (como o
+`DIVULGADOR_ESFORCO`), vai ao log, e o `CLAUDE_EFFORT` herdado é anotado e
+tirado do ambiente antes do CLI. **Nome de variável do projeto não pode ser
+nome que a ferramenta também usa.**
+
 ### Instalar uma ferramenta para você é instalar para o agente de produção
 
 O agente do podcast é um `claude -p` que roda no Mac do autor, e herda a

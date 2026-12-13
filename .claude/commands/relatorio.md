@@ -8,7 +8,8 @@ Monte o relatório semanal do autor do CampsCast.
 1. Rode `python3 scripts/relatorio.py --semana $ARGUMENTS` se houver argumento;
    sem argumento, `python3 scripts/relatorio.py`. O script junta episódios,
    custo, sugestões de tema pendentes, fios (marcos, vencidos, fechados), temas
-   que mudaram, fontes que falharam na leitura e avisos das conferências. Os
+   que mudaram, fontes que falharam na leitura, avisos das conferências e a
+   taxa do Verificador. Os
    números saem dele — não recalcule nem complete de memória.
 
 2. Apresente em português, curto, nesta ordem:
@@ -16,7 +17,11 @@ Monte o relatório semanal do autor do CampsCast.
      sua recomendação (aprovar, recusar, estender, arquivar) e o porquê.
    - **O que chamou atenção:** avisos das conferências, fonte que falha de forma
      repetida (compare a semana com as quatro anteriores), custo ou duração fora
-     do padrão. Se nada chamou atenção, diga isso em uma linha.
+     do padrão, erro grave ou errado do Verificador (diga qual, pelo
+     `logs/verificador-AAAA-MM-DD.md`) e a taxa dele contra a das quatro
+     semanas anteriores e a da versão anterior do Editor. Compare taxas, nunca
+     um dia com outro: o mesmo roteiro conferido duas vezes dá erros
+     diferentes. Se nada chamou atenção, diga isso em uma linha.
    - **Temas e fios:** o que mudou, em poucas linhas.
    - A tabela de episódios, se o autor quiser os detalhes.
 

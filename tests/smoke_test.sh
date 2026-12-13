@@ -500,6 +500,36 @@ else
   bad "episódio não deveria ter sido criado"
 fi
 
+# Esforço herdado (13/12): o app do Claude Code exporta CLAUDE_EFFORT=xhigh nas
+# sessões dele, e o orquestrador escolhia o esforço por essa mesma variável.
+# Rodado à mão de dentro de uma sessão, o Editor iria a xhigh sem aviso; o
+# ensaio a seco de 14/12 saiu assim. O esforço do Editor tem variável própria,
+# vai ao log, e o CLAUDE_EFFORT herdado nem chega ao CLI.
+OUT_EF="$(CLAUDE_EFFORT=xhigh bash scripts/run_episode.sh --date 2026-08-25 --dry-run 2>&1 || true)"
+OUT_EF2="$(CLAUDE_EFFORT=xhigh EDITOR_ESFORCO=max bash scripts/run_episode.sh --date 2026-08-25 --dry-run 2>&1 || true)"
+FAKE_EF="$(mktemp -d)"
+cat > "$FAKE_EF/claude" <<STUB
+#!/bin/sh
+if [ "\$1" = "--version" ]; then echo "2.1.326 (Claude Code)"; exit 0; fi
+env > "$FAKE_EF/env"
+printf '%s\n' "\$@" > "$FAKE_EF/args"
+echo "Not logged in · Please run /login"
+exit 1
+STUB
+chmod +x "$FAKE_EF/claude"
+OUT_EF3="$(CLAUDE_EFFORT=xhigh CLAUDE_BIN="$FAKE_EF/claude" bash scripts/run_episode.sh \
+             --date 2026-08-25 --only research 2>&1 || true)"
+ARGS_EF="$(cat "$FAKE_EF/args" 2>/dev/null)"; ENV_EF="$(cat "$FAKE_EF/env" 2>/dev/null)"
+rm -rf "$FAKE_EF"
+if [[ "$OUT_EF" == *"--effort high "* && "$OUT_EF" != *"--effort xhigh"* && "$OUT_EF" == *"Esforço do Editor: high"* \
+      && "$OUT_EF" == *"CLAUDE_EFFORT=xhigh"*"ignorado"* && "$OUT_EF2" == *"--effort max "* \
+      && "$ARGS_EF" == *$'--effort\nhigh\n'* && -n "$ENV_EF" && "$ENV_EF" != *"CLAUDE_EFFORT="* \
+      && "$OUT_EF3" == *"Esforço do Editor: high"* ]]; then
+  ok "esforço do Editor por variável própria: o CLAUDE_EFFORT de uma sessão do app não muda o agente"
+else
+  bad "esforço herdado: $(printf '%s' "$OUT_EF" | grep -m2 -- '--effort\|Esforço') / args: $(printf '%s' "$ARGS_EF" | grep -A1 -- '--effort' | tr '\n' ' ') / CLAUDE_EFFORT no agente: $(printf '%s' "$ENV_EF" | grep -c '^CLAUDE_EFFORT=')"
+fi
+
 rm -f logs/2026-08-23.log logs/2026-08-24.log logs/2026-08-25.log
 
 # ------------------------------------------------------ 9 acompanhamento vivo
@@ -3813,7 +3843,7 @@ f = agentes.ficha()["agentes"]
 orq = pathlib.Path("scripts/run_episode.sh").read_text()
 padrao = lambda var: re.search(rf'^{var}="\$\{{{var}:-([^}}]+)\}}"', orq, re.M).group(1)
 ed, jn = f["editor"]["historico"][-1], f["jornalista"]["historico"][-1]
-assert ed["modelo"] == padrao("CLAUDE_MODEL") and ed["esforco"] == padrao("CLAUDE_EFFORT"), "modelo do Editor fora da ficha"
+assert ed["modelo"] == padrao("CLAUDE_MODEL") and ed["esforco"] == padrao("EDITOR_ESFORCO"), "modelo do Editor fora da ficha"
 assert ",".join(ed["ferramentas"]) == re.search(r'^\s*FERRAMENTAS="([^"$]+)"', orq, re.M).group(1), "ferramentas do Editor"
 assert jn["modelo"] == padrao("JORNALISTA_MODELO"), "modelo do Jornalista fora da ficha"
 # O resumidor das páginas: fixado no orquestrador desde 21/11 (o CLI 2.1.323 trocava sozinho).
@@ -4710,7 +4740,8 @@ cat > "$VER_DIR/claude" <<STUB
 #!/bin/sh
 if [ ! -f ROTEIRO.md ]; then
   # o agente do episódio, no orquestrador
-  printf -- '---\ndate: 2026-08-25\nwindow_start: 2026-08-24\nwindow_end: 2026-08-24\ntitle: teste\nwords: 10\nestimated_duration: 0:04\ntopics: []\nfrom_backlog: []\n---\n\nCorpo.\n' > episodes/2026-08-25.md
+  dia=\${VER_DATA:-2026-08-25}
+  printf -- '---\ndate: %s\nwindow_start: 2026-08-24\nwindow_end: 2026-08-24\ntitle: teste\nwords: 10\nestimated_duration: 0:04\ntopics: []\nfrom_backlog: []\n---\n\nCorpo.\n' "\$dia" > episodes/\$dia.md
   printf '%s' '{"type":"result","is_error":false,"result":"OK","usage":{}}'
   exit 0
 fi
@@ -4720,7 +4751,7 @@ pwd > "$VER_DIR/onde"
 printf '%s\n' "\$@" > "$VER_DIR/args"
 ls > "$VER_DIR/arquivos"
 [ -f "$VER_DIR/mudo" ] && { printf '%s' '{"type":"result","is_error":false,"result":"nada"}'; exit 0; }
-printf '%s\n' '{"situacao":"confirmado"}' '{"situacao":"impreciso","regra":8}' '{"situacao":"errado","regra":3}' '{"situacao":"nao_verificavel"}' > afirmacoes.jsonl
+printf '%s\n' '{"situacao":"confirmado"}' '{"situacao":"impreciso","regra":8}' '{"situacao":"errado","regra":3,"gravidade":"grave"}' '{"situacao":"nao_verificavel"}' > afirmacoes.jsonl
 printf '# Verificação\n' > VERIFICACAO.md
 printf '%s' '{"type":"result","is_error":false,"result":"OK 3 2 1","num_turns":17,"total_cost_usd":1.234}'
 STUB
@@ -4759,7 +4790,8 @@ assert set((d / "arquivos").read_text().split()) == {"ROTEIRO.md", "LOG.md", "ve
     (d / "arquivos").read_text()
 reg = [json.loads(l) for l in (d / "reg.jsonl").read_text().splitlines()]
 assert len(reg) == 1 and reg[0]["estado"] == "ok" and reg[0]["editor"] == "1.3" and reg[0]["custo_usd"] == 1.23 \
-    and (reg[0]["verificaveis"], reg[0]["erros"], reg[0]["errados"], reg[0]["regra8"], reg[0]["turnos"]) == (3, 2, 1, 1, 17), reg
+    and (reg[0]["verificaveis"], reg[0]["erros"], reg[0]["errados"], reg[0]["regra8"], reg[0]["graves"], reg[0]["turnos"]) \
+    == (3, 2, 1, 1, 1, 17), reg
 assert (d / "logs" / "verificador-2026-12-11.md").exists(), "sem a cópia legível"
 # O mesmo dia de novo: já conferido, o agente não roda (a repescagem não paga duas vezes).
 r = roda("--data", "2026-12-11")
@@ -4796,12 +4828,69 @@ OUT_VER="$(ver_ep env VERIFICADOR=1)"
 LOG_VER="$(cat logs/2026-08-25.log 2>/dev/null)"
 N_LIG="$(cat "$VER_DIR/n" 2>/dev/null || echo 0)"
 rm -f episodes/2026-08-25.md logs/2026-08-25.log logs/2026-08-25-*.json
+# Na sexta, o relatório sai antes da conferência do dia, que roda por último: o
+# orquestrador o refaz depois dela, e a semana do relatório inclui a sexta.
+VERIFICADOR_DIR="$VER_DIR/trab" VERIFICADOR_ARQ="$VER_DIR/reg3.jsonl" VERIFICADOR_LOGS="$VER_DIR/logs" \
+  VERIFICADOR_ENV_ARQ="$VER_DIR/env" CLAUDE_BIN="$VER_DIR/claude" VER_DATA=2026-08-28 VERIFICADOR=1 \
+  bash scripts/run_episode.sh --date 2026-08-28 --only research,relatorio,verifica >/dev/null 2>&1 || true
+REL_VER="$(cat memoria/autor/2026-W35.md 2>/dev/null)"; LOG_VER_SEX="$(cat logs/2026-08-28.log 2>/dev/null)"
+rm -f memoria/autor/2026-W35.md episodes/2026-08-28.md logs/2026-08-28.log logs/2026-08-28-*.json
 rm -rf "$VER_DIR"
 if [[ "$N_DESL" == "0" && "$N_LIG" == "1" && "$OUT_VER" == *"Concluído"* \
       && "$LOG_VER" == *"Verificador: 2026-08-25, 3 verificáveis, 2 erros"* ]]; then
   ok "Verificador no orquestrador: desligado por padrão; com VERIFICADOR=1, roda no fim de um dia que terminou bem"
 else
   bad "Verificador no orquestrador: desligado chamou $N_DESL vez(es), ligado $N_LIG; $(printf '%s' "$LOG_VER" | grep -m2 'erificador\|ERRO')"
+fi
+if [[ "$REL_VER" == *"Na semana: 1 roteiro conferido, 3 afirmações verificáveis, 2 erros (66,7%): 1 errado, 1 grave, 1 da regra 8."* \
+      && "$LOG_VER_SEX" == *"Relatório do autor refeito com a conferência do dia"* ]]; then
+  ok "na sexta, o relatório é refeito depois do Verificador e conta a conferência do próprio dia"
+else
+  bad "relatório de sexta sem a conferência do dia: $(printf '%s' "$REL_VER" | grep -A2 '## Verificador' | tr '\n' ' ') / $(printf '%s' "$LOG_VER_SEX" | grep -m2 'elatório\|erificador')"
+fi
+
+# A contagem no relatório: a taxa da semana, a das quatro anteriores e a de cada
+# versão do Editor, porque o mesmo roteiro conferido duas vezes deu 3 e 1 erros
+# sem nenhum em comum (docs/aprendizados.md). Do dia refeito, vale a última
+# conferência que terminou; a que falhou e a que ainda não rodou aparecem.
+REL_VER_UNI="$(python3 - <<'PYREL' 2>&1
+import json, os, pathlib, subprocess, sys, tempfile
+d = pathlib.Path(tempfile.mkdtemp())
+linhas = [
+    {"data": "2026-12-04", "estado": "ok", "editor": "1.3", "verificaveis": 29, "erros": 1, "errados": 0, "regra8": 0, "graves": 0},
+    {"data": "2026-12-07", "estado": "ok", "editor": "1.3", "verificaveis": 28, "erros": 3, "errados": 0, "regra8": 2, "graves": 1},
+    {"data": "2026-12-11", "estado": "ok", "editor": "1.3", "verificaveis": 27, "erros": 1, "errados": 0, "regra8": 1},
+    {"data": "2026-12-14", "estado": "ok", "editor": "1.5", "verificaveis": 25, "erros": 2, "errados": 0, "regra8": 1, "graves": 0},
+    {"data": "2026-12-15", "estado": "ok", "editor": "1.5", "verificaveis": 30, "erros": 5, "errados": 2, "regra8": 0, "graves": 1},
+    {"data": "2026-12-15", "estado": "ok", "editor": "1.5", "verificaveis": 30, "erros": 0, "errados": 0, "regra8": 0, "graves": 0},
+    {"data": "2026-12-15", "estado": "prazo", "editor": "1.5", "verificaveis": 0, "erros": 0, "errados": 0, "regra8": 0, "graves": 0},
+    {"data": "2026-12-16", "estado": "falhou", "editor": "1.5", "verificaveis": 0, "erros": 0, "errados": 0, "regra8": 0, "graves": 0},
+    {"data": "2026-12-17", "estado": "ok", "editor": "1.5", "verificaveis": 20, "erros": 1, "errados": 1, "regra8": 0, "graves": 1},
+]
+(d / "ver.jsonl").write_text("".join(json.dumps(l) + "\n" for l in linhas))
+(d / "exec.jsonl").write_text("".join(json.dumps({"data": f"2026-12-{x}", "estado": "ok", "agentes": {"editor": "1.5"}}) + "\n"
+                                      for x in ("14", "15", "16", "17", "18")))
+base = {**os.environ, "METRICAS_ARQ": str(d / "exec.jsonl"), "EPISODIOS_DIR": str(d), "FIOS_ARQ": str(d / "fios.md"),
+        "TEMAS_ARQ": str(d / "temas.md"), "SUGESTOES_ARQ": str(d / "sug.md"), "LEMBRETES_ARQ": str(d / "lem.json"),
+        "TRANSCRICOES_DIR": str(d)}
+rel = lambda arq: subprocess.run([sys.executable, "scripts/relatorio.py", "--data", "2026-12-18"], capture_output=True,
+                                 text=True, env={**base, "VERIFICADOR_ARQ": arq}).stdout
+r = rel(str(d / "ver.jsonl"))
+sec = r.split("## Verificador", 1)[1].split("\n## ", 1)[0] if "## Verificador" in r else r
+for esperado in ("Na semana: 3 roteiros conferidos, 75 afirmações verificáveis, 3 erros (4,0%): 1 errado, 1 grave, 1 da regra 8.",
+                 "Sem conferência: 16/12 (falhou). A de 18/12 ainda não tinha rodado quando este relatório saiu.",
+                 "Nas 4 semanas anteriores: 3 roteiros, 84 verificáveis, 5 erros (6,0%).",
+                 "Por versão do Editor, desde o começo: 1.3 em 3 roteiros, 5 erros em 84 (6,0%) · 1.5 em 3 roteiros, 3 erros em 75 (4,0%).",
+                 "Vale a taxa, não o dia"):
+    assert esperado in sec, f"falta: {esperado}\n---\n{sec}"
+assert "Nenhuma conferência registrada." in rel(str(d / "nao-existe.jsonl")), "registro ausente"
+print("ok")
+PYREL
+)"
+if [[ "$REL_VER_UNI" == "ok" ]]; then
+  ok "relatório conta o Verificador: taxa da semana, das 4 anteriores e por versão do Editor, com falhas e o dia que falta"
+else
+  bad "contagem do Verificador no relatório: $REL_VER_UNI"
 fi
 
 # ------------------------------------------------------------ tráfego do GitHub
