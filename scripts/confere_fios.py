@@ -25,7 +25,7 @@ registro junto com os avisos do roteiro. Confere:
 Com --temas, confere também memoria/temas.md: as questões de fundo que nunca
 fecham (desacelerar a fronteira, a busca pela AGI...). Tema é linha editorial,
 criado pelo autor; o agente só reescreve o estado e os episódios recentes.
-Teto de 10 temas e 3 recentes. Tema criado pelo autor antes de ter episódio
+Teto de 15 temas (10 até 19/12) e 3 recentes. Tema criado pelo autor antes de ter episódio
 diz "(criado pelo autor)" no lugar do número. O fio aponta para os temas
 ("- temas: T-01, T-02"); a lista de fios de um tema é calculada a partir daí,
 não armazenada — e fio que aponta para tema inexistente vira aviso.
@@ -48,7 +48,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITUACOES = {"aberto", "cumprido", "desmentido", "resolvido", "arquivado"}
 MAX_FIOS, MAX_MARCOS, TETO_BYTES = 40, 3, 50 * 1024
-MAX_TEMAS, MAX_RECENTES = 10, 3
+MAX_TEMAS, MAX_RECENTES = 15, 3
 MAX_PENDENTES = 10
 SITUACOES_SUGESTAO = {"pendente", "aprovado", "recusado"}
 

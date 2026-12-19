@@ -49,4 +49,5 @@ Regras:
 - sugerido: 2026-12-14 (ep. 74), pelo agente
 - pergunta de fundo: quando a IA acelera quem ataca sistemas reais — governo, infraestrutura, software aberto —, os defensores e os governos conseguem acompanhar, e quem paga a conta quando não conseguem?
 - por quê: o agente da OpenAI no portal do Medicare australiano (2026-09-25), a falha achada pelo Claude Mythos explorada um dia depois de publicada (2026-10-05), as falhas do PHP atacadas antes da correção (2026-10-22), o NCSC britânico prevendo ransomware com IA contra a infraestrutura crítica até 2028 (2026-11-04), as 948 falhas do kernel do Linux (2026-11-05), o alerta do governo americano sobre a criptografia (2026-12-03) e Maryland em emergência por ataques "movidos a IA", com o NSPM-19 no mesmo dia (2026-12-14); hoje essas pautas ficam sem tema, ou espalhadas entre T-02 e T-05
-- situação: pendente
+- situação: aprovado
+- motivo: aprovado pelo autor em 19/12; virou o T-11

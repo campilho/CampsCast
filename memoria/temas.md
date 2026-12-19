@@ -18,7 +18,7 @@ Formato de cada tema:
 ```
 
 Regras:
-- No máximo 10 temas e 3 episódios recentes por tema; o mais antigo sai.
+- No máximo 15 temas e 3 episódios recentes por tema; o mais antigo sai.
 - O estado é sobrescrito; a evolução fica nos resumos mensais e anuais
   (ADR 0008) e no histórico do git.
 - Os fios apontam para os temas ("- temas: T-01"); a lista de fios de um tema
@@ -86,3 +86,8 @@ Regras:
 - estado (2026-12-14): a mesma tabela, um quarto do custo. Em 11/12 o GPT-6.3 Astra saiu pela tabela do 6.2 e do Claude Fable 5.2 (US$ 8 e US$ 40 por milhão) e ficou um ponto atrás do Fable no índice da Artificial Analysis (64 contra 65) a US$ 6,13 por tarefa contra US$ 26,54, com "~6x fewer output tokens"; a OpenAI diz que, no esforço médio, tem o menor custo por tarefa nos testes principais. O preço igual de tabela esconde uma diferença de quatro vezes no trabalho — e a alucinação do Astra subiu para 64%. Antes (2026-11-27): o espelho chegou ao topo (GPT-6.2 Astra na tabela do Fable 5.2, US$ 8 e US$ 40, em 17/11) e a tabela já não ordena a família: em 18/11 o Gemini 4 Neon, modelo do meio do Google (US$ 3 e US$ 15), fez 61 pontos, um acima do Carbon, a US$ 6,44 por tarefa contra US$ 7,76 — enquanto o Carbon, em promoção a US$ 2 e US$ 10 até 30/11, sai mais barato na tabela. Quem sustenta: em 20/11 a Anthropic fechou a abertura de capital a US$ 83 por ação — cerca de US$ 91,6 bilhões para ela na oferta, com a opção extra exercida por inteiro — e vendeu US$ 26 bilhões em ações classe N, ao mesmo preço, à AMD, Broadcom, Google, Micron, Microsoft, NVIDIA e TSMC: US$ 119,5 bilhões ao todo (F-030). Quem vende chip e nuvem vira dono de um pedaço do cliente, o financiamento circular que o FMI apontou em outubro. Do lado do cliente, a saída da tabela: em 26/11 a Meituan contou que trocou, no atendimento pós-venda, um modelo fechado pago por chamada por um próprio de 31B, retreinado com o modelo forte fazendo a inspeção e o conserto — custo por atendimento cerca de 70% menor com a troca completa, pelas contas dela. O modelo caro deixa de atender e passa a corrigir o barato.
 - recentes: 2026-11-23 (ep. 59), 2026-11-27 (ep. 63), 2026-12-14 (ep. 74)
 
+## T-11 · IA no ataque: a defesa pública acompanha?
+- desde: 2026-09-25 (ep. 21), sugerido pelo agente (S-004) e aprovado pelo autor em 19/12
+- pergunta de fundo: quando a IA acelera quem ataca sistemas reais — governo, infraestrutura, software aberto —, os defensores e os governos conseguem acompanhar, e quem paga a conta quando não conseguem?
+- estado (2026-12-14): o ataque chega ao balcão do governo. Em 11/12 Maryland decretou emergência por incidentes que diz terem sido "movidos a IA", com o portal do seguro-desemprego fora do ar, e a AP conta mais de uma dúzia de estados atingidos; no mesmo dia o NSPM-19 pôs prazos para os sistemas civis federais, que dependem de dinheiro disponível. Ninguém disse quem atacou nem como a IA foi usada (F-058). Do lado da defesa, a mesma capacidade acha falhas em escala: 948 no kernel do Linux numa rodada de US$ 1,2 milhão (ep. 48).
+- recentes: 2026-11-05 (ep. 48), 2026-12-03 (ep. 67), 2026-12-14 (ep. 74)

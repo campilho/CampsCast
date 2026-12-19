@@ -41,7 +41,7 @@ Desde 01/11 a página é o estúdio do site, atrás da capa (`site/index.html`).
 - Em sala apertada (a portaria), o rodapé "montado com os números do dia" sai antes de o texto encolher: o cabeçalho já diz a origem. Com a cena em 640 px (janela entre ~1150 e ~1270 px em tela retina), os balões ainda ficam com uma linha.
 
 **Ficha**
-- Editor: os 10 temas, cada um com o estado e a data, em blocos que abrem. Fios com a contagem do arquivo de hoje (o 19 do café segue marcado como "números do dia"). Backlog vazio aparece como vazio.
+- Editor: os temas, cada um com o estado e a data, em blocos que abrem. Fios com a contagem do arquivo de hoje (o 19 do café segue marcado como "números do dia"). Backlog vazio aparece como vazio.
 - Jornalista: a nota de cada página aparece quando `leituras[].nota` vier preenchida; enquanto não vier, as notas do log ficam num bloco à parte. Escolhas aceitam texto ("X em vez de Y — por quê") ou objeto.
 - Produtor: custo de modelo e créditos de voz.
 

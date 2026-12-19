@@ -2679,6 +2679,25 @@ else
   bad "conferência dos temas errada — bom: '${TBOM}' / ruim: '${TRUIM}'"
 fi
 
+# O teto subiu de 10 para 15 em 19/12, para o T-11 entrar sem tirar um tema do
+# autor: 15 passam calados, 16 viram aviso.
+python3 - "$FIO_DIR" <<'PYF'
+import sys, pathlib
+d = pathlib.Path(sys.argv[1])
+for n in (15, 16):
+    (d / f"temas_{n}.md").write_text("# Temas\n\n---\n" + "".join(
+        f"\n## T-{i:02d} · Tema {i}\n- desde: 2026-10-03 (criado pelo autor)\n"
+        f"- pergunta de fundo: a {i}ª\n- estado (2026-10-03): nada ainda.\n- recentes:\n"
+        for i in range(1, n + 1)))
+PYF
+T15="$(python3 scripts/confere_fios.py "$FIO_DIR/bom.md" --temas "$FIO_DIR/temas_15.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+T16="$(python3 scripts/confere_fios.py "$FIO_DIR/bom.md" --temas "$FIO_DIR/temas_16.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+if [[ -z "$T15" && "$T16" == *"16 temas, acima do teto de 15"* ]]; then
+  ok "teto de temas: 15 passam, 16 viram aviso"
+else
+  bad "teto de temas errado — 15: '${T15}' / 16: '${T16}'"
+fi
+
 # Sugestões de tema: o agente sugere, o autor decide. No futuro, ouvintes também.
 cat > "$FIO_DIR/sugestoes.md" <<'FIM'
 # Temas sugeridos

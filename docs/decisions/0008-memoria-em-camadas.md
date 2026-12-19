@@ -218,3 +218,17 @@ cresceu: 28 fios mediam 39 KB, uns 1,4 KB cada, quase o dobro dos 730 bytes de
 26/11. O autor subiu o teto do arquivo para 50 KB e arquivou os dois fios que
 venciam em 15/12 (F-004, a auditoria da METR; F-032, a carta dos democratas da
 Câmara). O teto de 40 fios e de 3 marcos fica como está.
+
+## Adendo de 19/12/2026 — temas: teto de 15
+
+Os 10 temas estavam ocupados quando o agente sugeriu o S-004 (IA no ataque: a
+defesa pública acompanha?). Trocar por um parado tiraria a busca pela AGI,
+tema do autor. O autor subiu o teto para 15, e o S-004 virou o T-11.
+
+**O que pesa não é o número de temas, é o tamanho do estado.** Com os mesmos 10
+temas, o `temas.md` foi de 12 KB (27/11) para 38 KB (18/12). Desde a semana
+de 30/11 o agente, em vez de reescrever o estado em duas ou três linhas, põe o novo na
+frente e guarda o anterior atrás de "Antes (data)": o T-01 e o T-08 têm sete
+camadas e mais de 6 KB cada, e o T-06, que não mexe desde outubro, tem 0,9 KB. A
+evolução já está nos roteiros citados e no histórico do git. Ainda sem teto de
+tamanho; a proposta está no `TODO.md`.

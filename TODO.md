@@ -552,6 +552,13 @@ aposentar, juntar ou subir o teto.
       `prompts/memoria.md`, `confere_resumo.py` e carga das semanas desde
       24/08. Medir junto se 4 resumos permitem ler 3 roteiros na íntegra em vez
       de 5. Ler os primeiros resumos antes de o agente passar a usá-los
+- [ ] **O estado dos temas incha** — 12 KB em 27/11, 38 KB em 18/12, com os
+      mesmos 10 temas ([ADR 0008](docs/decisions/0008-memoria-em-camadas.md),
+      adendo de 19/12): o agente acumula "Antes (data)" em vez de reescrever.
+      Proposta, à espera do autor: enxugar os dez estados uma vez, pondo o
+      acumulado em `memoria/temas-historico/` (nada se apaga), e o
+      `confere_fios.py` avisar estado acima de ~1 KB. Se voltar a inchar, a
+      regra do prompt fica mais dura, com versão nova do Editor e ensaio.
 - [ ] **C3. Resumo mensal** — setembro como piloto, com uma seção por tema;
       depende do C2
 - [ ] **Velocidade dos fios** — acompanhar no relatório de sexta por algumas

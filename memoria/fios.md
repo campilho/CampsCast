@@ -43,7 +43,7 @@ Regras:
   - 2026-12-17 (ep. 77) — o Google cria um nível dentro do clube: o Gemini Titanium (16/12), modelo de fronteira só para cibersegurança, sai pelo Fairwind Beacon, "a new, more tightly governed tier" com "additional vetting" para operadores aprovados de infraestrutura crítica, governos aliados e provedores autorizados de red team e pesquisa; o nível Fairwind comum segue para empresas verificadas; a US$ 6 e US$ 30 por milhão; "no plans right now" de virar o Gemini principal (Popa, CNBC). O anúncio não publica critério de admissão ao Beacon nem verificação de fora de quem entra; dito no ar ("quem decide quem entra é cada empresa")
 - temas: T-05
 - situação: aberto
-- rever até: 2026-12-31
+- rever até: 2027-03-31
 
 ## F-006 · Destilação por laboratórios chineses: alguma acusada responde?
 - aberto: 2026-09-09 (ep. 9)
@@ -234,7 +234,7 @@ Regras:
 - aberto: 2026-12-14 (ep. 74)
 - pergunta: Maryland decretou emergência em 11/12 por "coordinated AI-driven cybersecurity incidents" (portal do seguro-desemprego BEACON fora do ar), e a AP fala em mais de uma dúzia de estados atingidos (pelo menos 17, segundo um funcionário estadual). No mesmo dia, o NSPM-19 ("Strengthening American Cybersecurity in the Era of Super Intelligence") deu 30 dias para o inventário dos sistemas civis federais expostos à internet e para propostas de aviso de incidente, 90 para a avaliação de risco e o plano dos sistemas que não podem ser protegidos, e 12 meses para tirar os obsoletos. Alguma autoridade diz quem atacou e como a IA foi usada, com detalhe técnico? Algum laboratório diz que o modelo dele foi usado? As propostas de aviso de incidente (até ~10/01) viram regra, e as verbas federais passam a exigir práticas mínimas dos estados?
 - marcos:
-- temas:
+- temas: T-11
 - situação: aberto
 - rever até: 2027-03-31
 
