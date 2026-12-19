@@ -1576,3 +1576,26 @@ Com uns 27 verificáveis e 1,5 erro esperado por roteiro, o Verificador serve
 como taxa da semana, ou de mais semanas, e não como nota do dia. É assim que o
 relatório de sexta deve contar e que o Editor 1.5 deve ser comparado com o 1.3.
 E a contagem é um piso: o erro que nenhuma das rodadas extrai não aparece.
+
+### O Verificador conferia a memória do programa só quando adivinhava onde ela estava
+
+A rubrica manda conferir a afirmação de memória ("em novembro, eu contei…") "no
+roteiro daquela data, no próprio repositório". Mas a pasta de trabalho do
+Verificador, fora do repositório de propósito, só tinha o roteiro do dia, o log
+e a rubrica, e o agente não pode listar pastas (não tem Bash). Conferir
+dependia de ele adivinhar o caminho do repositório e ler por ele:
+
+- acertou em 04 e 11/12 (4 afirmações de memória conferidas em cada);
+- errou em 08, 09, 10 e 14/12 (3 a 5 por dia, todas "inacessíveis");
+- na sombra, a mesma loteria entre variantes do mesmo dia (26/11: de 0 a 6
+  inacessíveis).
+
+Visto na primeira conferência da produção, em 14/12. Não muda o episódio, mas
+muda a conta: "inacessível" não entra nas verificáveis, e memória mal lembrada
+é um dos erros que a régua existe para pegar. Desde 14/12 a pasta recebe os
+roteiros que já foram ao ar até a véspera, em `episodes/`, e o prompt diz onde
+estão.
+
+**Instrução que manda conferir "lá" precisa dizer onde é "lá", e o agente
+precisa conseguir chegar.** O agente que não acha a fonte marca
+"inacessível" e segue, e nada falha.

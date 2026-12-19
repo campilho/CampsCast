@@ -4750,6 +4750,8 @@ env > "$VER_DIR/ambiente"
 pwd > "$VER_DIR/onde"
 printf '%s\n' "\$@" > "$VER_DIR/args"
 ls > "$VER_DIR/arquivos"
+ls episodes > "$VER_DIR/roteiros" 2>/dev/null
+cat episodes/2026-12-10.md > "$VER_DIR/roteiro-copiado" 2>/dev/null
 [ -f "$VER_DIR/mudo" ] && { printf '%s' '{"type":"result","is_error":false,"result":"nada"}'; exit 0; }
 printf '%s\n' '{"situacao":"confirmado"}' '{"situacao":"impreciso","regra":8}' '{"situacao":"errado","regra":3,"gravidade":"grave"}' '{"situacao":"nao_verificavel"}' > afirmacoes.jsonl
 printf '# Verificação\n' > VERIFICACAO.md
@@ -4763,6 +4765,10 @@ for dia in 2026-12-10 2026-12-11; do
   printf -- '---\ndate: %s\ntitle: t\n---\nx\n' "$dia" > "$VER_DIR/origem/episodes/$dia.md"
   printf '# log de %s\n' "$dia" > "$VER_DIR/origem/research/$dia.md"
 done
+# Um roteiro depois do dia conferido e um arquivo que não é roteiro: nenhum dos
+# dois vai para a pasta do agente.
+printf -- '---\ndate: 2026-12-14\n---\ndepois\n' > "$VER_DIR/origem/episodes/2026-12-14.md"
+printf 'notas\n' > "$VER_DIR/origem/episodes/rascunho.md"
 VER_UNI="$(VER_DIR="$VER_DIR" python3 - <<'PYVER' 2>&1
 import json, os, pathlib, subprocess, sys
 d = pathlib.Path(os.environ["VER_DIR"])
@@ -4786,8 +4792,16 @@ assert pathlib.Path("prompts/verificador-sombra.md").read_text().strip() in args
 assert "--model\nclaude-opus-5-5\n" in args and "\nRead,Write,WebFetch,WebSearch\n" in args and "--max-budget-usd" in args, args[-300:]
 onde = pathlib.Path((d / "onde").read_text().strip()).resolve()
 assert not onde.is_relative_to(pathlib.Path.cwd().resolve()), "o agente rodou dentro do repositório"
-assert set((d / "arquivos").read_text().split()) == {"ROTEIRO.md", "LOG.md", "verificador-rubrica.md", "resultado.json", "erro.txt"}, \
+assert set((d / "arquivos").read_text().split()) == {"ROTEIRO.md", "LOG.md", "verificador-rubrica.md", "resultado.json", "erro.txt", "episodes"}, \
     (d / "arquivos").read_text()
+# A memória do programa se confere nos roteiros que já foram ao ar: até a
+# véspera, nem o do dia (que é o ROTEIRO.md) nem os depois dele. Sem eles na
+# pasta, o agente adivinhava o caminho do repositório e só às vezes acertava
+# (04 e 11/12 sim; 08, 09, 10 e 14/12 não, com as afirmações de memória
+# "inacessíveis").
+assert (d / "roteiros").read_text().split() == ["2026-12-10.md"], (d / "roteiros").read_text()
+assert (d / "roteiro-copiado").read_text() == (d / "origem" / "episodes" / "2026-12-10.md").read_text(), "cópia diferente do roteiro"
+assert "`episodes/AAAA-MM-DD.md`" in pathlib.Path("prompts/verificador-sombra.md").read_text(), "o prompt não diz onde estão os roteiros"
 reg = [json.loads(l) for l in (d / "reg.jsonl").read_text().splitlines()]
 assert len(reg) == 1 and reg[0]["estado"] == "ok" and reg[0]["editor"] == "1.3" and reg[0]["custo_usd"] == 1.23 \
     and (reg[0]["verificaveis"], reg[0]["erros"], reg[0]["errados"], reg[0]["regra8"], reg[0]["graves"], reg[0]["turnos"]) \

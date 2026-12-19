@@ -99,7 +99,7 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `paginas.py` | cópia do roteiro e do log de pesquisa do dia em HTML, para o site, cada roteiro ligado ao anterior e ao próximo, a lista de todos os episódios (`/estudio/roteiros/`) e o mapa do site para os buscadores (`sitemap.xml` com todos os roteiros, `robots.txt`); toda página diz o endereço oficial (`canonical`); chamado pelo `estudio.py` |
 | `prints_site.py` | fotografa a abertura do site em 8 aparelhos (os do autor primeiro) pelo Chrome sem janela e mede se a ilustração e os botões cabem sem rolar; `logs/prints-site/`; `--url`, `--so`, `--listar` |
 | `publica_site.py` | sobe o site (capa, estúdio, sugestão, privacidade) para o bucket, sem tocar no podcast; das páginas de roteiro, sobem a do dia e a do anterior (que ganhou o "próximo"); o orquestrador chama no fim de cada episódio publicado; `--dry-run`, `--todas-as-paginas` |
-| `verificador.py` | o Verificador diário: confere o roteiro publicado contra as fontes com a régua da sombra (rubrica v1, Opus 5.5), no Max, numa pasta fora do repositório e sem os segredos do `.env`; registra em `metricas/verificador.jsonl`, não bloqueia; no orquestrador só com `VERIFICADOR=1`, ligado na produção desde 14/12; `--data`, `--refaz`, `--mostra` |
+| `verificador.py` | o Verificador diário: confere o roteiro publicado contra as fontes com a régua da sombra (rubrica v1, Opus 5.5), no Max, numa pasta fora do repositório, com os roteiros já publicados (para conferir a memória do programa) e sem os segredos do `.env`; registra em `metricas/verificador.jsonl`, não bloqueia; no orquestrador só com `VERIFICADOR=1`, ligado na produção desde 14/12; `--data`, `--refaz`, `--mostra` |
 
 ### Diagnóstico e manutenção
 | Script | O que faz |

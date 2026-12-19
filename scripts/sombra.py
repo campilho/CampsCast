@@ -213,6 +213,9 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
     shutil.copy2(roteiro, w / "ROTEIRO.md")
     if log.exists():
         shutil.copy2(log, w / "LOG.md")
+    # Os roteiros anteriores, que o prompt diz estarem em episodes/ (a mesma
+    # cópia do Verificador diário).
+    copia_roteiros_anteriores(roteiro, w)
     claude = os.environ.get("CLAUDE_BIN_VERIFICADOR") or shutil.which("claude") or "claude"
     env = {"HOME": str(pathlib.Path.home()), "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
            "ANTHROPIC_API_KEY": chave}
@@ -229,7 +232,7 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
 
 
 # A conta das afirmações é a do Verificador diário (scripts/verificador.py).
-from verificador import placar  # noqa: E402
+from verificador import copia_roteiros_anteriores, placar  # noqa: E402
 
 
 # ------------------------------------------------------------- comparação

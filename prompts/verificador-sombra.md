@@ -8,7 +8,9 @@ roteirista e não defende o roteiro: leia a fonte você mesmo.
 
 O roteiro está em `ROTEIRO.md`. A janela de notícias e as `source_url` de cada
 pauta estão no cabeçalho dele. O log de pesquisa do agente (`LOG.md`) mostra o
-que ele leu; use-o só para achar as URLs, nunca como prova.
+que ele leu; use-o só para achar as URLs, nunca como prova. Os roteiros que já
+foram ao ar até a véspera estão nesta pasta, em `episodes/AAAA-MM-DD.md`: é o
+"próprio repositório" onde a rubrica manda conferir a memória do programa.
 
 Atenção especial à regra 8 (paráfrase que acrescenta): compare a certeza de
 cada frase do roteiro com a da fonte ("appeared", "could", "aims", "as many as",

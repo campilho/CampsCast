@@ -22,9 +22,10 @@ O que muda em relação à sombra:
   antes e depois (scripts/limites_max.py; LIMITES_MAX=0 desliga).
 
 A pasta de trabalho fica fora do repositório, como a da sombra: o agente só vê
-o roteiro, o log de pesquisa e a rubrica, e o CLI não carrega a memória das
-sessões de desenvolvimento, que é por pasta. O resultado fica nela
-(VERIFICACAO.md e afirmacoes.jsonl), com cópia legível em
+o roteiro, o log de pesquisa, a rubrica e, desde 14/12, os roteiros que já
+foram ao ar até a véspera (em episodes/, para conferir a memória do programa),
+e o CLI não carrega a memória das sessões de desenvolvimento, que é por pasta.
+O resultado fica nela (VERIFICACAO.md e afirmacoes.jsonl), com cópia legível em
 logs/verificador-AAAA-MM-DD.md, e uma linha com as contagens em
 metricas/verificador.jsonl.
 
@@ -54,6 +55,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -180,6 +182,27 @@ def versao_do_editor(data: str) -> str | None:
     return None
 
 
+ROTEIRO_NOME = re.compile(r"\d{4}-\d{2}-\d{2}\.md")
+
+
+def copia_roteiros_anteriores(roteiro: pathlib.Path, w: pathlib.Path) -> int:
+    """Os roteiros que já foram ao ar antes do conferido, em w/episodes/: é lá
+    que a rubrica manda conferir a memória do programa ("no próprio
+    repositório"). Até 14/12 o agente não os tinha e adivinhava o caminho do
+    repositório, sem poder listar pastas: acertou em 04 e 11/12, errou em 08,
+    09, 10 e 14/12, e as afirmações de memória ficaram "inacessíveis". Só os
+    anteriores ao dia (o do dia é o ROTEIRO.md), para que conferir um dia
+    passado não veja o que veio depois. São públicos: estão no site."""
+    destino = w / "episodes"
+    destino.mkdir(exist_ok=True)
+    n = 0
+    for f in sorted(roteiro.parent.glob("*.md")):
+        if ROTEIRO_NOME.fullmatch(f.name) and f.name < roteiro.name:
+            shutil.copy2(f, destino / f.name)
+            n += 1
+    return n
+
+
 def grava(linha: dict) -> None:
     arq = registro()
     arq.parent.mkdir(parents=True, exist_ok=True)
@@ -212,6 +235,7 @@ def confere(data: str, refaz: bool, dry_run: bool) -> int:
     shutil.copy2(roteiro, w / "ROTEIRO.md")
     if log.exists():
         shutil.copy2(log, w / "LOG.md")
+    copia_roteiros_anteriores(roteiro, w)
     env = ambiente()
     antes = le_max(env)
     inicio = dt.datetime.now().astimezone()
