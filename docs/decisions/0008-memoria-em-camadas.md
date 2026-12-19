@@ -230,5 +230,19 @@ temas, o `temas.md` foi de 12 KB (27/11) para 38 KB (18/12). Desde a semana
 de 30/11 o agente, em vez de reescrever o estado em duas ou três linhas, põe o novo na
 frente e guarda o anterior atrás de "Antes (data)": o T-01 e o T-08 têm sete
 camadas e mais de 6 KB cada, e o T-06, que não mexe desde outubro, tem 0,9 KB. A
-evolução já está nos roteiros citados e no histórico do git. Ainda sem teto de
-tamanho; a proposta está no `TODO.md`.
+evolução já está nos roteiros citados e no histórico do git.
+
+No mesmo dia, com o aval do autor:
+
+- **Estados enxutos.** Oito dos dez voltaram a duas ou três linhas (de 1,7 a
+  6,2 KB para uns 0,7 KB cada), só com fatos que já estavam neles; o T-06 e o
+  T-07 não tinham acúmulo. O `temas.md` foi de 41 KB, já com o T-11, para 12 KB.
+- **Nada se apagou.** O texto antigo está, palavra por palavra e por data, em
+  `memoria/temas-historico/2026.md`, fora da leitura diária.
+- **Aviso de tamanho.** O `confere_fios.py` avisa estado acima de 1.200 bytes.
+  O número vem da medida: de outubro a 27/11, com o estado reescrito a cada vez,
+  o maior teve 1,5 KB e a mediana ficou abaixo de 1 KB.
+
+O prompt não mudou: ele já manda reescrever em duas ou três linhas. O aviso vai
+ao log e ao relatório do autor, não ao agente. Se o acúmulo voltar, a regra do
+prompt fica mais dura, com versão nova do Editor e ensaio.

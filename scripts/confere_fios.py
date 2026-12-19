@@ -25,7 +25,7 @@ registro junto com os avisos do roteiro. Confere:
 Com --temas, confere também memoria/temas.md: as questões de fundo que nunca
 fecham (desacelerar a fronteira, a busca pela AGI...). Tema é linha editorial,
 criado pelo autor; o agente só reescreve o estado e os episódios recentes.
-Teto de 15 temas (10 até 19/12) e 3 recentes. Tema criado pelo autor antes de ter episódio
+Teto de 15 temas (10 até 19/12), 3 recentes e 1.200 bytes de estado. Tema criado pelo autor antes de ter episódio
 diz "(criado pelo autor)" no lugar do número. O fio aponta para os temas
 ("- temas: T-01, T-02"); a lista de fios de um tema é calculada a partir daí,
 não armazenada — e fio que aponta para tema inexistente vira aviso.
@@ -49,6 +49,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITUACOES = {"aberto", "cumprido", "desmentido", "resolvido", "arquivado"}
 MAX_FIOS, MAX_MARCOS, TETO_BYTES = 40, 3, 50 * 1024
 MAX_TEMAS, MAX_RECENTES = 15, 3
+# De outubro a 27/11, com o estado reescrito a cada vez, o maior teve 1,5 KB e a
+# mediana ficou abaixo de 1 KB. Acima disto o agente está acumulando.
+MAX_ESTADO_BYTES = 1200
 MAX_PENDENTES = 10
 SITUACOES_SUGESTAO = {"pendente", "aprovado", "recusado"}
 
@@ -150,6 +153,10 @@ def confere_temas(texto: str, fios_texto: str, episodios: pathlib.Path) -> list[
         faltando = [k for k in ("desde", "pergunta de fundo", "estado") if k not in c]
         if faltando:
             avisos.append(f"temas: {i} sem {', '.join(faltando)}")
+        tamanho = len(c.get("estado", "").encode("utf-8"))
+        if tamanho > MAX_ESTADO_BYTES:
+            avisos.append(f"temas: {i} com estado de {tamanho} bytes, acima do teto de "
+                          f"{MAX_ESTADO_BYTES} (reescrever, não acumular)")
         recentes = DATA.findall(c.get("recentes", ""))
         if len(recentes) > MAX_RECENTES:
             avisos.append(f"temas: {i} com mais de {MAX_RECENTES} recentes ({len(recentes)})")

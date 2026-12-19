@@ -2698,6 +2698,25 @@ else
   bad "teto de temas errado — 15: '${T15}' / 16: '${T16}'"
 fi
 
+# O estado do tema é reescrito, não acumulado. Na semana de 30/11 o agente passou
+# a guardar o anterior atrás de "Antes (data)", e o temas.md triplicou em três
+# semanas sem aviso nenhum. O teto é em bytes, e o acento conta dois.
+python3 - "$FIO_DIR" <<'PYF'
+import sys, pathlib
+d = pathlib.Path(sys.argv[1])
+for nome, estado in (("cabe", "é" * 600), ("passa", "é" * 600 + "x")):
+    (d / f"temas_{nome}.md").write_text(
+        "# Temas\n\n---\n\n## T-01 · Tema\n- desde: 2026-10-03 (criado pelo autor)\n"
+        f"- pergunta de fundo: qual?\n- estado (2026-10-03): {estado}\n- recentes:\n")
+PYF
+TCABE="$(python3 scripts/confere_fios.py "$FIO_DIR/bom.md" --temas "$FIO_DIR/temas_cabe.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+TPASSA="$(python3 scripts/confere_fios.py "$FIO_DIR/bom.md" --temas "$FIO_DIR/temas_passa.md" --data 2026-10-05 --episodios "$FIO_DIR/episodes")"
+if [[ -z "$TCABE" && "$TPASSA" == *"temas: T-01 com estado de 1201 bytes, acima do teto de 1200"* ]]; then
+  ok "tamanho do estado do tema: 1.200 bytes passam, 1.201 viram aviso"
+else
+  bad "tamanho do estado do tema errado — cabe: '${TCABE}' / passa: '${TPASSA}'"
+fi
+
 # Sugestões de tema: o agente sugere, o autor decide. No futuro, ouvintes também.
 cat > "$FIO_DIR/sugestoes.md" <<'FIM'
 # Temas sugeridos
