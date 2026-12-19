@@ -42,8 +42,13 @@ Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
         (e1c97dde81d3, idêntico ao do ensaio), a versão na ficha com o
         "medido", a seção em `docs/editor.md` e o resultado no plano. O
         primeiro episódio com ele é o de segunda, 14/12.
-      - [ ] 14 a 18/12: conferir a linha "Título" no log e, no relatório de
+      - [x] 14 a 18/12: conferir a linha "Título" no log e, no relatório de
         sexta, se o título abriu com outra pauta que não a manchete.
+        **18/12:** a linha saiu nos cinco logs, e os cinco títulos abrem com
+        um nome procurado (GPT-6.3 Astra, OpenAI, Anthropic, OpenAI, Claude).
+        Quatro abriram com a manchete; o de 18/12 abriu com a segunda pauta
+        (Claude Conjectures), e a manchete, o Mistral 5, ficou depois do ponto
+        e vírgula.
 - [ ] **Divulgação da semana 49, junto com a decisão do Editor:** a pauta de
       05/12 (post para terça, 08/12) conta que a versão que ganhou o ensaio
       de um dia errou mais na semana. Dezembro ainda não tem post.
@@ -482,6 +487,21 @@ provas. Claude Code headless no Mac, em sombra, uma mudança por vez.
       Verificador, para a sexta entrar na semana dela. Falta, quando o autor
       quiser: o Verificador na ficha (`config/agentes.json`, o que o põe no
       `elenco.json` do site).
+      **14/12:** a primeira conferência na produção (05:39, 294 s, +1 ponto
+      da janela de 5 horas) deu 24 verificáveis e 4 erros, todos leves, mas
+      deixou 5 afirmações de memória "inacessíveis": a pasta não tinha os
+      roteiros antigos, e o agente adivinhava o caminho do repositório (acertou
+      em 04 e 11/12; errou em 08, 09, 10 e 14/12, e a sombra teve a mesma
+      loteria). Desde então a pasta recebe os roteiros até a véspera, em
+      `episodes/`, e o prompt diz onde estão. Os dias sem memória conferida
+      ficam com a taxa um pouco mais baixa: na comparação entre versões, contar
+      também quantas afirmações ficaram "inacessíveis".
+      **18/12, primeira semana na produção:** 5 de 5 dias conferidos, 151
+      verificáveis e 13 erros (8,6%), todos leves, 0 errados, 0 graves; a base
+      do 1.3 era 5,7% com 1 grave. A diferença cabe no acaso (Fisher, p =
+      0,38) e veio de dois dias: 10 erros em 56 em 14 e 15/12, 3 em 95 de 16 a
+      18/12. A memória conferida não explica: 2 erros em 25 afirmações, a
+      mesma taxa do resto. Olhar de novo na sexta seguinte, sem mexer em nada.
 - [ ] **Precisão no roteiro** — os erros da linha de base se repetem em quatro
       formas: datas, contagem, paráfrase que acrescenta, modal mudado. Propor
       uma lista curta de conferência no `master.md`, ou esperar o revisor (V2).

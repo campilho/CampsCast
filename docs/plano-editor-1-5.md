@@ -63,6 +63,10 @@ boca a boca. Por isso a ordem das medidas passa a ser:
 1. **Impressões por episódio nos primeiros 7 dias** (a antiga medida 2, abaixo):
    a principal. Se o título com o nome não mudar as impressões, fica a
    hipótese do autor; se mudar, o nome conta.
+   **18/12:** lê-se na página de cada episódio (Episódios → o episódio →
+   Analytics → Descobertas), que traz a origem e o gráfico por dia; a lista
+   geral só mostra os 10 primeiros. Comparar sempre na mesma idade (primeiros
+   4 dias, primeiros 7), porque episódio velho junta mais.
 2. **Conversão de impressão em play e a parte da Busca** (a antiga 3).
 3. **A busca da API** (a antiga 1), só como sinal: o termo da linha "Título",
    sozinho e com o segundo nome do título.

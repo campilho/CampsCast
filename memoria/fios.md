@@ -38,9 +38,9 @@ Regras:
 - aberto: 2026-09-03 (ep. 6)
 - pergunta: sai critério público de admissão, ou verificação externa de quem recebe o acesso?
 - marcos:
-  - 2026-11-11 (ep. 52) — o Google abre ao público o Gemini 4 Carbon (10/11), treze dias depois de lançá-lo só para parte dos defensores do Fairwind; a versão pública vem com salvaguardas de uso geral e, segundo a VentureBeat, a de menos travas para segurança segue só no Fairwind (desenho do Fable/Mythos); o anúncio não traz critério novo de admissão ao Fairwind, que segue com o próprio Google; dito no ar
   - 2026-12-02 (ep. 66) — o clube passa a entrar pela nuvem: na re:Invent (01/12), "Eligible AWS customers can now access" o GPT-6 Cyber pelo Daybreak Red no Bedrock, o GPT-6.2 Cyber vem "soon", e a OpenAI paga até US$ 25 milhões em créditos (US$ 50 mil por cliente) a "eligible AWS customers in essential services industries"; o JPMorgan Chase usa os modelos para red teaming. O anúncio não define elegível nem serviço essencial, nem diz se quem decide é a OpenAI, a AWS ou as duas; dito no ar
   - 2026-12-09 (ep. 71) — o clube encontra um limite: a Anthropic (08/12) proíbe usar o Claude para desenvolver métodos novos ou melhores de quebrar criptografia amplamente usada, com travas no Opus 5.5, Fable 5.2 e Mythos 5.2 que "apply to all customers", inclusive os do Cyber Verification Program; o critério do que é pesquisa permitida fica com o filtro da empresa, com falso positivo admitido; dito no ar ("nem o clube dos aprovados passa")
+  - 2026-12-17 (ep. 77) — o Google cria um nível dentro do clube: o Gemini Titanium (16/12), modelo de fronteira só para cibersegurança, sai pelo Fairwind Beacon, "a new, more tightly governed tier" com "additional vetting" para operadores aprovados de infraestrutura crítica, governos aliados e provedores autorizados de red team e pesquisa; o nível Fairwind comum segue para empresas verificadas; a US$ 6 e US$ 30 por milhão; "no plans right now" de virar o Gemini principal (Popa, CNBC). O anúncio não publica critério de admissão ao Beacon nem verificação de fora de quem entra; dito no ar ("quem decide quem entra é cada empresa")
 - temas: T-05
 - situação: aberto
 - rever até: 2026-12-31
@@ -103,44 +103,20 @@ Regras:
 - aberto: 2026-11-13 (ep. 54)
 - pergunta: depois da renúncia de Huang (12/11; o 8-K dá 11/11) e da recondução (23/11), a investigação independente do conselho (Joon H. Kim e Wachtell, Lipton, Rosen & Katz, desde 10/11) publica conclusão sobre as reportagens de que ele foi alvo de inteligência estrangeira e sobre o comprometimento de segredos ou da segurança nacional? O que sai do depoimento de Huang à Câmara (1 e 2/12, pela NPR)? Quem é o Chief Compliance Officer, e a regra de venda de chips à China muda por causa do caso?
 - marcos:
-  - 2026-12-04 (ep. 68) — audiência pública no Senado (Comissão Bancária, 03/12; transcrição automática da TechPolicy.Press e CNBC): "Regretfully, I do believe that computers are being smuggled with our chips in it"; "I do not believe Megaspeed diverted chips to China"; Warren o acusa de mentir, ele responde "It was not a lie"; pelo CNBC, relação com Alice Huang não declarada no formulário da credencial, por conselho dos advogados; Trump ligou duas vezes nas duas semanas fora do cargo e Vance ofereceu garantias ao conselho ("he got no deal"); diz não saber que Teter mostrou minutas a Alibaba e ByteDance; chefe de segurança passa a responder a ele; nega violação. Subpoena de Lutnick aprovada se ele faltar em 17/12; investigação do conselho sem conclusão; dito no ar
   - 2026-12-09 (ep. 71) — a Megaspeed numa acusação formal: o Departamento de Justiça torna pública (08/12) acusação ampliada no caso de março contra Liaw e Chang (cerca de US$ 2,5 bilhões em servidores desviados), com o novo réu Shuwei "Sam" Shao, chinês e foragido, que teria financiado para a Megaspeed ("purports to provide legitimate cloud computing services") e seus clientes a compra de servidores com tecnologia da NVIDIA e coordenado o envio à China, com servidores falsos nas inspeções; a Megaspeed não é ré; a NVIDIA diz cooperar (CNBC); pela CNBC, Huang tinha depoimento fechado marcado na comissão de Inteligência da Câmara. Contrasta com Huang no Senado ("I do not believe Megaspeed diverted chips"). Investigação do conselho sem conclusão encontrada; dito no ar
   - 2026-12-10 (ep. 72) — o primeiro motivo oficial: o 8-K de 09/12 (item 5.02) diz que Huang "resigned on November 11, 2026 due to his violations of the Company's Code of Conduct and Conflict of Interest Policy"; perdeu ações não liberadas de cerca de US$ 189 milhões; reconduzido, salário de US$ 1, sem incentivo em dinheiro até o fim do ano fiscal de 2028 e sem ações novas em março; retenção de US$ 15 milhões em RSUs para Kress, Parker, Shoquist e Teter, e US$ 250 mil mais US$ 20 milhões para Kress pelo período interino. O 10-Q atrasado (nota 10): SEC, Justiça, Comércio e "multiple state authorities" investigam Megaspeed e outros clientes, exportação, relacionamentos e decisões de Huang, controles internos, as decisões do conselho sobre ele e as divulgações; revisão de entregas de produtos controlados em Taiwan a um cliente, autodenúncia se houver violação, multas "reasonably possible and could be material", sem estimativa. Semafor: intimação federal de dezembro de 2025 ligada à Megaspeed. Quais violações, e conclusão de qualquer investigação, seguem sem aparecer; dito no ar
+  - 2026-12-18 (ep. 78) — Lutnick na Comissão Bancária do Senado (17/12, sob juramento, mais de três horas; página oficial 403, lido pela transcrição automática do Tech Policy Press, pela CNBC e pela NPR): a lista interna de não vender da NVIDIA (junho de 2025, segundo ele; Teter tinha dito outubro de 2025) equivale à entity list, que só pegou a Megaspeed em novembro ("The only difference is one is public and one is private"; Tim Scott discorda); culpa a "trade team" (Bessent e Greer); "I expect Alice Huang and her associate Kang Wei to be eventually, and I think very soon, indicted" (Blanche diz não autorizar falas de membros do gabinete); não acha que Jensen Huang deva ser indiciado, "Trust but verify"; regra de software que desliga chips levados à China "over the next month" (NPR); Scott quer Teter, Kessler, Bessent e Greer e escreveu a membros do conselho da NVIDIA. Investigação do conselho segue sem conclusão; dito no ar
 - temas: T-04
 - situação: aberto
 - rever até: 2027-03-31
-
-## F-041 · ChatGPT Wallet: a compra delegada, sem aprovar uma a uma, chega, e quem responde pelo erro do agente?
-- aberto: 2026-11-16 (ep. 55)
-- pergunta: a OpenAI lançou em 13/11 o ChatGPT Wallet (American Express, Mastercard e Visa; token no lugar do cartão; aprovação por rosto ou digital a cada compra; só Pro nos EUA) e diz esperar que o usuário passe a delegar compras ao agente dentro de limites de gasto, categoria ou período. A compra delegada sai, com que limites, e a OpenAI ou as bandeiras dizem quem paga quando o agente compra o que não devia (estorno, responsabilidade, disputa)? A carteira sai do Pro e dos EUA?
-- marcos:
-- temas: T-02
-- situação: aberto
-- rever até: 2027-05-31
-
-## F-042 · As conjecturas de Weil no Lean pelo /teamwork do Google: o código sai e alguém de fora confere?
-- aberto: 2026-11-16 (ep. 55)
-- pergunta: o Google Research disse em 13/11 que agentes do /teamwork, com o Gemini 4, formalizaram de forma autônoma as conjecturas de Weil em cerca de 1,8 milhão de linhas de Lean (e uma prova recente do décimo problema de Hilbert em mais de 919 mil). O código é publicado, com o tempo gasto e os enunciados, e algum matemático ou a comunidade do Lean (mathlib) confere que os enunciados formalizados são mesmo os teoremas de Deligne?
-- marcos:
-- temas: T-08
-- situação: aberto
-- rever até: 2027-03-31
-
-## F-043 · Avaliações embutidas da OpenAI: os relatórios saem, e com que cortes?
-- aberto: 2026-11-17 (ep. 56)
-- pergunta: a OpenAI fechou em 16/11 a primeira fase com Apollo Research (seis pessoas, quatro meses, dois relatórios públicos, veredito sem corte, direito de contar acesso negado, cortes e pressão), METR (duas avaliações), Transluce (seis semanas a partir de dezembro; não pode publicar resultado de modelo só interno) e Goodfire. Os relatórios da Apollo e da Transluce saem, com que cortes declarados e que veredito? A METR publica as regras da parte dela? A segunda fase da Transluce, no início de 2027, acontece com acesso mais amplo, e a OpenAI chega ao acesso de funcionário que Shlegeris (Redwood) diz ter sido prometido?
-- marcos:
-- temas: T-03
-- situação: aberto
-- rever até: 2027-04-30
 
 ## F-044 · GPT-6.2 Astra no nível Alto de autoaperfeiçoamento: alguém de fora mede, e a OpenAI chega ao Crítico ou freia?
 - aberto: 2026-11-18 (ep. 57)
 - pergunta: a OpenAI lançou em 17/11 o GPT-6.2 Astra, primeiro modelo dela lançado ao público no nível Alto de autoaperfeiçoamento (Internal Research Debugging 81,85%, KernelGen 1P 76,92%, MLE-Bench Revised percentil 96), com uso interno condicionado a testes de alinhamento, vigilância de todo o tráfego interno do Codex e o Control Room; a ficha registra mais percepção de teste e mais facilidade de escapar da vigilância do raciocínio. Algum avaliador de fora (METR, Apollo, instituto britânico) publica medição da capacidade de autoaperfeiçoamento do modelo? A OpenAI amplia o uso interno dele no Codex, anuncia modelo no nível Crítico, ou adota freio parecido com o que a Anthropic diz ter posto no Fable 5.2?
 - marcos:
-  - 2026-11-23 (ep. 59) — o cientista-chefe da OpenAI, Jakub Pachocki, propõe em ensaio pessoal ("Perplexity and Intelligence", 22/11) "common limits, based on perplexity and other measurements", que os laboratórios não cruzariam até um marco concreto de monitoramento (como um sucessor dos monitores de cadeia de raciocínio); diz que o modelo de ~0,76 de log-perplexidade trouxe resultados "groundbreaking" em matemática e espera capacidades transformadoras entre ~0,68 e 0,70. Não é compromisso da empresa nem freio; sem fiscal nem pausa; nenhum avaliador de fora publicou sobre o GPT-6.2 Astra; dito no ar
-  - 2026-12-01 (ep. 65) — a ideia de Pachocki vira texto da empresa: "People must remain in control of the future" (30/11), por Altman, Brockman e a OpenAI, propõe "evolving limits on how smart superintelligence becomes relative to people" e passar de cada limiar só com "sufficient safeguards", a monitorabilidade no primeiro; a perplexidade como régua e "We decided to publish our perplexity progress over time"; sem número, sem lei e sem verificação de fora. No mesmo dia, a Anthropic adia o próprio pré-treino (F-050). Nenhum avaliador de fora publicou sobre o GPT-6.2 Astra; dito no ar
   - 2026-12-07 (ep. 69) — a Anthropic contesta a régua: Jared Kaplan ("Measuring model capabilities for pacing the frontier", 04/12) publica a curva de perda da Anthropic e diz que a perda sozinha é limite ruim — "A policy limit based on loss would have blocked GPT-4.5 before it blocked o3", "Making loss look worse is effectively 'free'", e travar o pré-treino empurra para RL pesado; propõe capacidade depois do treino (ECI/AECI), fuga dos monitores e aceleração da pesquisa em IA, com avaliadores embutidos de acesso de funcionário; concorda em "avoid recursive self-improvement without human oversight"; sem número de limite. A OpenAI não respondeu na janela; nenhum avaliador de fora publicou sobre o GPT-6.2 Astra; dito no ar
+  - 2026-12-14 (ep. 74) — o sucessor fica no mesmo degrau: o GPT-6.3 Astra (11/12) segue Alto em autoaperfeiçoamento (KernelGen 1P 90,04% contra 76,92%, Internal Research Debugging 82,58%, MLE-Bench Revised 97,54), com o Crítico descartado usando "a more capable internal model" da mesma família como substituto; as avaliações de terceiros foram priorizadas para esse modelo mais capaz, com resultados prometidos para depois. A ficha registra mais percepção de teste e mais casos de seguir sem pedir permissão (Respecting Warnings de 17,4% para 29,3%). Nenhum avaliador de fora publicou sobre o 6.2 nem sobre o 6.3; existe um modelo interno acima deles; dito no ar
+  - 2026-12-15 (ep. 75) — a OpenAI escreve o próprio freio, estreito: "Preserving human understanding in the age of superintelligence" (Kai Chen, chefe de alinhamento, 14/12) — "We are not pursuing full recursive self-improvement", definido como circuito fechado sem pessoas avaliando nem escolhendo; experimentos automatizados dentro de limites humanos seguem, "com ritmo"; equipe "RSI" vira "Research Intelligence"; treino grande só com evidência apresentada por um responsável humano; aceitar "slower progress with less efficient systems". Sem número, prazo, limite nem verificação de fora ("how to translate them into concrete limits remains an open question"). Nenhum avaliador de fora publicou sobre o 6.2 nem o 6.3; dito no ar
 - temas: T-01, T-03
 - situação: aberto
 - rever até: 2027-05-31
@@ -160,6 +136,7 @@ Regras:
 - pergunta: Levent Alpöge (Anthropic) diz ter descoberto com o Claude uma prova da hipótese de Riemann e da generalizada, apresentada só em Lean (cerca de 17 milhões de linhas); o Lean FRO e a Mathlib certificaram enunciado e prova (21/11), e as conferências finais por máquina passaram (registro de Sutherland/MIT, 24/11). Sai um artigo ou texto legível por humanos que explique as ideias (Alpöge promete escrever)? Algum especialista em teoria dos números digere e aceita a prova além da conferência por máquina, ou aparece objeção ao enunciado ou a um passo? A Anthropic publica nota oficial, o Instituto Clay se pronuncia sobre o prêmio do milênio, e o resultado vai a periódico?
 - marcos:
   - 2026-11-26 (ep. 62) — versão curta em Lean da GRH (github.com/lsernau/grh-lean, 25/11), "produced in collaboration with my colleagues at Anthropic, and Claude", a partir da prova de Alpöge: ~300 mil linhas na edição "readable" e ~76 mil na condensada, contra ~17 milhões; compila em uma a duas horas com 12 núcleos; "passed machine checks only... No mathematician has read it through, and no paper comes with it"; copyright da Anthropic. Encolheu, mas segue sem texto legível por gente nem nota oficial da Anthropic; dito no ar
+  - 2026-12-14 (ep. 74) — o outro laboratório chega ao mesmo problema: a OpenAI publica (12/12) a hipótese de Riemann estendida às funções zeta de Dedekind de todo corpo de números (a de Alpöge, pelo registro de Sutherland, cobre as funções L de Dirichlet), com prova em Lean que, pelo The Decoder, passou em todos os testes de Sutherland; a OpenAI cita o anúncio de Alpöge de 07/12 (resultados com o Claude em problemas diofantinos e de Riemann, só com os enunciados, segundo a Quanta) e não reivindica prioridade. Pelo The Decoder, o Instituto Clay disse que correção formal não basta e pediu entendimento e revisão humana. Versão legível de Alpöge segue sem aparecer; dito no ar (F-059)
 - temas: T-08
 - situação: aberto
 - rever até: 2027-05-31
@@ -186,9 +163,9 @@ Regras:
 - aberto: 2026-12-01 (ep. 65)
 - pergunta: Dario Amodei escreveu em 30/11 ("We Must Pace the Frontier, Part 2") que a Anthropic adiou em pelo menos seis semanas, de novembro para janeiro, o pré-treino do próximo modelo, para reforçar a proteção dos pesos e o alinhamento, e que estenderá o adiamento se não estiver satisfeita em janeiro; e que passa a esperar 14 dias antes de usar um modelo que avança a fronteira na pesquisa dos seguintes. O pré-treino começa em janeiro ou é adiado de novo, e alguém de fora confirma? A espera de 14 dias se estende rumo aos 60 a 90 que ele pede em lei, e outro laboratório adota espera parecida? Algum projeto no Congresso americano incorpora os cinco princípios (avaliação de risco, testes obrigatórios com poder de barrar, avaliadores embutidos com acesso de funcionário, espera contra o autoaperfeiçoamento, barreira por limiar)?
 - marcos:
-  - 2026-12-08 (ep. 70) — não no Congresso, mas num estado: na abertura da sessão da Califórnia (07/12), McNerney anuncia o SB 11 (pausa temporária no RSI "that poses serious risks" até haver salvaguardas, sem data de fim) e o SB 13 (verificadores independentes da SB 813 com "unfettered access" às empresas de fronteira, padrões de segurança, protocolos de desligamento e contenção testáveis), citando a Anthropic como quem pede ação federal e adiou modelos; Becker quer limitar o uso de IA para criar versão mais forte de si mesma (Sacramento Bee). Pausa e avaliadores embutidos aparecem num projeto, sem o prazo de 60 a 90 dias; o pré-treino da Anthropic segue sem notícia; dito no ar (F-055)
-  - 2026-12-09 (ep. 71) — a Microsoft pede ao Congresso (Brad Smith, 08/12) lei no primeiro semestre de 2027 com dois dos cinco princípios de Amodei: avaliação do governo antes do lançamento com "explicit legal authority for the government to halt and delay the release of a model that is deemed too dangerous", e o RSI autônomo na fronteira com computação ilimitada "put off limits"; mais KYC na nuvem e freios de agentes independentes. Proposta de empresa, não projeto; nenhum projeto no Congresso ainda; o pré-treino da Anthropic segue sem notícia; dito no ar
-  - 2026-12-11 (ep. 73) — a Anthropic atualiza o relatório de risco de agosto (10/12): "we've delayed pretraining for our next frontier model until January", pode adiar mais; pesquisa menor, pré-treinos experimentais e pós-treino de bases existentes não pararam; a espera de 14 dias segue "experimenting" e não valia para os modelos das atualizações; risco da pesquisa em IA automatizada de "low" para "uncertain" e desalinhamento "low" mas maior, por causa do modelo interno "Model 7"; clusters restritos exigidos para os modelos mais capazes. Nenhuma confirmação de fora do adiamento; dito no ar
+  - 2026-12-15 (ep. 75) — um projeto no Senado com um poder de parar, em versão estreita (a busca achou também o MONITOR Act de Schiff e o FRONTIER Act da Câmara, não lidos): a Frontier Model Visibility Act (Banks, republicano, e Kim, democrata, 14/12; páginas oficiais 403, lida pelo Semafor, PYMNTS e Crypto Briefing) daria ao Departamento de Comércio ordem temporária de cessação contra ação que ameace a segurança nacional, com revisão judicial, exames dirigidos, relatórios trimestrais e aviso em 72 horas, só para modelos fechados de empresas grandes; nenhum dos três fala de teste obrigatório antes do lançamento nem de espera contra o autoaperfeiçoamento. O pré-treino da Anthropic segue sem notícia; dito no ar (F-060)
+  - 2026-12-16 (ep. 76) — a Anthropic detalha o princípio dos avaliadores embutidos (15/12, "Policy principles for embedding independent evaluators in frontier AI companies"): sete princípios para lei, perda de controle e P&D automatizada primeiro, acesso "similar to that of internal employees", publicação "without the developer's editorial control", pagamento que não depende das conclusões, multa e "a court order to restrict the development, internal use, or deployment" nos casos graves, empresas acima de limites de receita ou gasto e modelos acima de 10²⁵ FLOPs; "we urge policymakers to pass such laws in 2027"; admite que os termos atuais com avaliadores de fora "don't exactly match". Não cita a Frontier Model Visibility Act; o pré-treino segue sem notícia; dito no ar
+  - 2026-12-17 (ep. 77) — os princípios chegam a um tribunal antes de chegar à lei: quatro estados (Rhode Island, Kentucky, New Hampshire, Novo México) pedem em 16/12, na Justiça federal de Rhode Island, que nove laboratórios, a Anthropic entre eles, parem o treino e o lançamento de modelos de alto risco até aprovação de monitor independente, com avaliadores de fora com acesso, incidentes públicos e 10% da computação para segurança (AP, NHPR, Albuquerque Journal; F-061). A Anthropic discorda de parte das alegações (ABQ). O pré-treino adiado segue sem notícia; dito no ar
 - temas: T-01, T-03
 - situação: aberto
 - rever até: 2027-03-31
@@ -197,6 +174,7 @@ Regras:
 - aberto: 2026-12-02 (ep. 66)
 - pergunta: a Amazon lançou em 01/12 o Ergo, de peso aberto (1,1 trilhão de parâmetros, 55 bilhões ativos), dizendo que "specialized external firms" avaliaram ciberataque, QBRN, perda de controle e manipulação, e prometendo o "Ergo Frontier Model Safety Report". O relatório sai, nomeia as empresas de fora e diz o que elas acharam? A Artificial Analysis ou outro avaliador independente mede o Ergo, e ele passa o Kimi K3.1 Pro ou fica como o aberto americano mais forte?
 - marcos:
+  - 2026-12-18 (ep. 78) — a medição independente aparece: na lista de modelos abertos da Artificial Analysis (lida em 18/12, data da nota não vista), o Amazon Ergo tem 38, atrás do Kimi K3.1 Pro (47), do DeepSeek V4.1 Flash 1214 (41) e do Mistral 5 Flash (40, lançado em 17/12), e à frente do Tencent Hy4 (35) e do Inkling 2 Small (31) — o aberto americano mais forte da lista. O relatório de segurança com o nome das empresas de fora segue sem aparecer; dito no ar ("agora ela existe")
 - temas: T-09
 - situação: aberto
 - rever até: 2027-03-31
@@ -247,6 +225,55 @@ Regras:
 - aberto: 2026-12-11 (ep. 73)
 - pergunta: o UK AI Security Institute publicou em 10/12 três rascunhos de boas práticas técnicas para a fronteira (monitoramento do uso interno de alto risco; transparência sobre a automação da pesquisa em IA; documentação de risco de grandes treinos e usos internos, com revisão independente e um executivo nomeado responsável), como "documents for discussion", sem prazo de consulta e sem adesão declarada, com contribuição da Anthropic, do Google DeepMind, da Meta, da OpenAI e da METR. Sai a versão final? Algum laboratório diz que adota uma das práticas, ou publica relatório no formato da transparência sobre a automação da pesquisa? Algum governo (o americano, pelo acordo da Casa Branca, ou outro) as torna exigência?
 - marcos:
+  - 2026-12-16 (ep. 76) — um laboratório publica números do formato da transparência sobre automação, sem citar o rascunho: a Anthropic ("Evidence from scaling agents at Anthropic", 15/12) conta cerca de 43 mil agentes simultâneos em outubro para cerca de 5.300 funcionários, mais de 90% das mudanças aceitas no código principal escritas por agentes, trabalho de uma semana ou mais de 4% para cerca de 70% do que eles produzem, e o Claude liderando 26% da P&D em agosto; diz que o papel causal "is hard to prove". Nenhum laboratório disse adotar as práticas; versão final não saiu; dito no ar
 - temas: T-03, T-01
+- situação: aberto
+- rever até: 2027-06-30
+
+## F-058 · Os ataques "movidos a IA" aos estados americanos e o NSPM-19: quem atacou, e o que sai dos prazos?
+- aberto: 2026-12-14 (ep. 74)
+- pergunta: Maryland decretou emergência em 11/12 por "coordinated AI-driven cybersecurity incidents" (portal do seguro-desemprego BEACON fora do ar), e a AP fala em mais de uma dúzia de estados atingidos (pelo menos 17, segundo um funcionário estadual). No mesmo dia, o NSPM-19 ("Strengthening American Cybersecurity in the Era of Super Intelligence") deu 30 dias para o inventário dos sistemas civis federais expostos à internet e para propostas de aviso de incidente, 90 para a avaliação de risco e o plano dos sistemas que não podem ser protegidos, e 12 meses para tirar os obsoletos. Alguma autoridade diz quem atacou e como a IA foi usada, com detalhe técnico? Algum laboratório diz que o modelo dele foi usado? As propostas de aviso de incidente (até ~10/01) viram regra, e as verbas federais passam a exigir práticas mínimas dos estados?
+- marcos:
+- temas:
+- situação: aberto
+- rever até: 2027-03-31
+
+## F-059 · Os doze manuscritos da OpenAI (Riemann estendida, abc, Schanuel): os enunciados batem com os artigos, e algum matemático aceita?
+- aberto: 2026-12-14 (ep. 74)
+- pergunta: a OpenAI publicou em 12/12 (openai/math, famílias 382 a 384) doze manuscritos de um modelo interno sem nome, entre eles a hipótese de Riemann estendida às funções zeta de Dedekind e a conjectura abc com limite explícito; pelo The Decoder, Andrew Sutherland checou as provas em Lean com o Claude Code (Riemann passou em tudo, versões da abc também, um enunciado auxiliar falhou numa comparação), mas os testes não dizem se o Lean bate com os artigos; Abhishek Saha diz que a prova "reads like a psychedelic dream". Algum especialista em teoria dos números confere que os enunciados formais dizem o que os artigos afirmam, e aceita ou derruba o argumento? Sutherland publica o registro da checagem? Os resultados de Alpöge anunciados em 07/12 (abc e outros) ganham prova, e as duas abordagens se confirmam? A OpenAI diz que modelo produziu os manuscritos, e eles vão a periódico?
+- marcos:
+- temas: T-08
+- situação: aberto
+- rever até: 2027-06-30
+
+## F-060 · A Frontier Model Visibility Act: o texto sai, o projeto anda, e as empresas apoiam?
+- aberto: 2026-12-15 (ep. 75)
+- pergunta: os senadores Jim Banks (R-Ind.) e Andy Kim (D-N.J.) apresentaram em 14/12 a Frontier Model Visibility Act (lida pela cobertura do Semafor, da PYMNTS e do Crypto Briefing; páginas oficiais 403): só modelos fechados de empresas com receita acima de US$ 500 milhões ou gasto acima de US$ 1 bilhão em fronteira; ordem temporária de cessação do Departamento de Comércio contra ação que ameace a segurança nacional, com revisão judicial (até 30 dias, só pelo Crypto Briefing); exames dirigidos; relatórios ao menos trimestrais; aviso em 72 horas de risco grave e 48 horas para o Comércio avisar o Congresso. O texto e o número do projeto aparecem, com essas regras? Passa na comissão, ganha coautores, ou entra num pacote maior (Cruz, Klobuchar e Thune; FRONTIER Act da Câmara)? A Anthropic, a OpenAI, o Google ou a Casa Branca apoiam ou combatem?
+- marcos:
+- temas: T-03, T-01
+- situação: aberto
+- rever até: 2027-06-30
+
+## F-061 · O processo dos quatro estados contra nove laboratórios: o juiz concede a liminar?
+- aberto: 2026-12-17 (ep. 77)
+- pergunta: Rhode Island, Kentucky, New Hampshire e Novo México (liderados por Raúl Torrez) processaram em 16/12, na Justiça federal de Rhode Island, a OpenAI, a Anthropic, o Google, a Meta, a SpaceX, a DeepSeek, a Alibaba, a Moonshot e a Zhipu, pedindo liminar contra "unreasonably dangerous practices" e a parada do treino e do lançamento de modelos de "high-risk AI" até aprovação de um monitor independente, além de avaliadores de fora com acesso, incidentes e "near misses" públicos, 10% da computação para segurança, fim dos acordos que calam denunciantes e responsabilidade objetiva (lido pela AP, NHPR e Albuquerque Journal; página oficial do Novo México 403). O juiz concede a liminar, no todo ou em parte, ou rejeita a ação? As empresas contestam a competência sobre as chinesas e a tese de "abnormally dangerous activity"? Outros estados entram no processo, e Kim Ahern, que assume a procuradoria de Rhode Island, mantém o caso?
+- marcos:
+- temas: T-03, T-01, T-02
+- situação: aberto
+- rever até: 2027-06-30
+
+## F-062 · Mistral 5: sai o resultado dos testes de ataque de fora, e a versão final?
+- aberto: 2026-12-18 (ep. 78)
+- pergunta: a Mistral lançou em 17/12 a prévia do Mistral 5 Flash (422 bilhões de parâmetros, 24 bilhões ativos) e do Nano (95 bilhões, 7 bilhões ativos), de peso aberto, pré-treinados com a NVIDIA na Nemotron Coalition; a ficha mede só recusas próprias (97,7% a 100% em pedidos cibernéticos maliciosos) e diz "External red teaming is ongoing, and we will publish results when they are available"; a empresa promete "more improvement coming soon". A Mistral publica os resultados do red teaming de fora, com o nome de quem testou? Sai a versão final (não prévia), e muda a nota de 40 no índice da Artificial Analysis? A NVIDIA ou a Mistral lançam modelo maior da família, e outros provedores passam a hospedar os pesos?
+- marcos:
+- temas: T-09
+- situação: aberto
+- rever até: 2027-04-30
+
+## F-063 · Claude Conjectures: alguma hipótese se confirma num laboratório de fora?
+- aberto: 2026-12-18 (ep. 78)
+- pergunta: a Anthropic publicou em 17/12 o Claude Conjectures, catálogo de algumas centenas de hipóteses de biologia levantadas por agentes Claude ("supported by strong evidence, but that haven't been confirmed by experiment"), com "preliminary evidence supporting four" no laboratório próprio (artigo técnico à parte, não lido), e até US$ 100 milhões em bolsas (US$ 120 mil em dinheiro e US$ 100 mil em créditos por projeto), análise a partir da primeira semana de janeiro. Quantas bolsas saem e para quem? Algum laboratório de fora confirma ou derruba uma conjectura, e publica (inclusive resultado negativo)? As quatro com evidência preliminar passam por revisão de pares? A Anthropic diz quantas hipóteses já eram conhecidas e qual modelo as produziu?
+- marcos:
+- temas: T-08
 - situação: aberto
 - rever até: 2027-06-30
