@@ -51,7 +51,9 @@ avisa se voltar.
 (`CLAUDE_BIN` no `.env`): um link para uma cópia só leitura da versão em uso,
 e não o `/usr/local/bin/claude`, que um `npm i -g` de outro projeto da máquina
 troca sem aviso. Versão nova é pasta nova, sombra, e o link apontando para
-ela ([como](docs/setup-macos.md#um-claude-code-só-do-campscast)).
+ela ([como](docs/setup-macos.md#um-claude-code-só-do-campscast)). O Python dos
+agendamentos também é uma cópia, `~/CampsCast-cli/python` (`PYTHON_BIN` no
+`.env`, lido pelos instaladores; [como](docs/setup-macos.md#um-python-só-do-campscast)).
 
 **Sem dependências.** Nada de `pip install`. Duração de MP3 lendo frames MPEG,
 upload ao S3 assinando SigV4, tudo em biblioteca padrão. Quem clona precisa de
@@ -111,7 +113,8 @@ dito no ar pelo nome; newsletter e agregador nunca dão fato (Editor 1.3).
 | `install_launchd_sombra.sh` | o agendamento da sombra, à parte da produção; `--print`, `--uninstall` |
 | `calibrate_pace.py` | mede o ritmo real de fala e corrige a faixa de palavras |
 | `set_base_url.py` | troca o endereço do feed, verificando antes; `--resolve` |
-| `install_launchd.sh` | instala o agendamento com os caminhos reais da máquina |
+| `install_launchd.sh` | instala o agendamento com os caminhos reais da máquina; `--print`, `--uninstall` |
+| `python_bin.sh` | qual Python os três agendamentos usam: `PYTHON_BIN`, do ambiente ou do `.env`, ou o do PATH |
 | `registro.py` | registro diário de execução e custo em `metricas/execucoes.jsonl`; `mostra`, `reconstroi` |
 | `precos.py` | preço dos modelos; o registro refaz por ele o custo de modelo que o CLI não conhece e cobraria como Opus |
 | `memoria_custo.py` | reparte o cache lido de cada execução entre prompt, índice, backlog, roteiros e web; o dos subagentes, à parte |

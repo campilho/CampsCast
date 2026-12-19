@@ -171,9 +171,56 @@ A primeira execução de um binário novo levou 2,6 s em vez de 0,02 s (o macOS
 e o antivírus examinam o arquivo uma vez); da segunda em diante, igual.
 
 **O que continua compartilhado** com os outros Claude Code da máquina (o do
-app, o embutido no CampsVerso): a conta e as janelas do Max, o `~/.claude/`
-(login, `settings.json`, interruptores remotos da Anthropic, transcrições) e
-o Python do sistema.
+app, o embutido no CampsVerso): a conta e as janelas do Max e o `~/.claude/`
+(login, `settings.json`, interruptores remotos da Anthropic, transcrições).
+
+### Um Python só do CampsCast
+
+O `/usr/local/bin/python3` é de quem mexer na máquina: um instalador do
+python.org troca a versão, e um `pip install` de outro projeto põe pacote no
+mesmo lugar. Até 19/12/2026 a produção dependia dele, e até do `certifi` que
+outro projeto podia tirar: sem ele, aquele Python não fecha HTTPS. Desde então
+ela roda uma cópia própria, ao lado do Claude Code:
+
+```
+~/CampsCast-cli/
+  python  -> python-3.13.9
+  python-3.13.9/        (só leitura, 66 MB)
+```
+
+A cópia veio do `uv`, que já estava na máquina, e usa os certificados do macOS,
+sem pacote nenhum. O `.env` diz onde ela está:
+
+```
+PYTHON_BIN=/Users/<você>/CampsCast-cli/python/bin/python3
+```
+
+Quem lê essa linha são os três instaladores (`scripts/python_bin.sh`): a pasta
+dela vai à frente no `PATH` do plist, com `PYTHONNOUSERSITE=1`, para nenhum
+`pip install --user` entrar. **Mudar o `.env` só vale depois de rodar os três de
+novo**:
+
+```bash
+for s in install_launchd install_launchd_divulgador install_launchd_sombra; do bash scripts/$s.sh; done
+```
+
+O log de cada episódio diz a versão e o caminho, na linha "Python:". Rodar o
+`run_episode.sh` à mão usa o Python do seu terminal, e a linha mostra isso.
+
+**Trocar de versão**, depois de a suíte passar nela:
+
+```bash
+V=3.13.9
+cp -Rp ~/.local/share/uv/python/cpython-$V-macos-aarch64-none ~/CampsCast-cli/python-$V
+~/CampsCast-cli/python-$V/bin/python3 -m compileall -q ~/CampsCast-cli/python-$V/lib/python3.13
+chmod -R a-w ~/CampsCast-cli/python-$V
+ln -sfn python-$V ~/CampsCast-cli/python
+```
+
+O `compileall` vem antes do `chmod` porque numa pasta só leitura o Python não
+guarda o que compila. **Voltar** é o `ln -sfn` para a pasta anterior; para
+voltar ao Python da máquina, apague `PYTHON_BIN` do `.env` e rode os três
+instaladores.
 
 ## 5. Credenciais da AWS (só se for publicar)
 

@@ -37,12 +37,11 @@ case "$ROOT" in
 esac
 
 CLAUDE_BIN="$(command -v claude || true)"
-PY_BIN="$(command -v python3 || true)"
-[[ -n "$PY_BIN" ]] || { echo "ERRO: 'python3' não está no PATH." >&2; exit 1; }
+. "$ROOT/scripts/python_bin.sh"
 if [[ -z "$CLAUDE_BIN" && "${1:-}" != "--print" ]]; then
   echo "ERRO: 'claude' não está no PATH." >&2; exit 1
 fi
-PATH_ENTRIES="$(dirname "${CLAUDE_BIN:-/usr/local/bin/claude}"):$(dirname "$PY_BIN"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+PATH_ENTRIES="$(dirname "$PY_BIN"):$(dirname "${CLAUDE_BIN:-/usr/local/bin/claude}"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # "dia hora minuto" do post. No launchd, 2 é terça, como no ISO; domingo é 0.
 POST="$("$PY_BIN" -c "
@@ -67,6 +66,8 @@ gera() {
   echo "  <key>WorkingDirectory</key><string>$ROOT</string>"
   echo '  <key>EnvironmentVariables</key><dict>'
   echo "    <key>PATH</key><string>$PATH_ENTRIES</string>"
+  # Só a biblioteca padrão: nada do `pip install --user` de outro projeto.
+  echo '    <key>PYTHONNOUSERSITE</key><string>1</string>'
   echo '  </dict>'
   echo '  <key>StartCalendarInterval</key><array>'
   for dhm in "6 8 0" "6 10 0" "0 8 0" "$POST"; do

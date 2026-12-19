@@ -573,6 +573,10 @@ $PAUTAS"
     CLI_ONDE="$CLAUDE_BIN"
     [[ -n "${HOME:-}" && "$CLI_ONDE" == "$HOME"/* ]] && CLI_ONDE="~${CLI_ONDE#"$HOME"}"
     log "Claude CLI: ${CLI_VERSAO:-versão não lida} em $CLI_ONDE"
+    # O mesmo para o Python, que vem do PATH do agendamento (python_bin.sh).
+    PY_ONDE="$(command -v python3 || true)"
+    [[ -n "${HOME:-}" && "$PY_ONDE" == "$HOME"/* ]] && PY_ONDE="~${PY_ONDE#"$HOME"}"
+    log "Python: $(python3 -c 'import platform; print(platform.python_version())' 2>/dev/null || echo "versão não lida") em $PY_ONDE"
     if [[ "$MEMORIA_DEV" == "0" ]]; then
       log "Memória das sessões de desenvolvimento: cortada (MEMORIA_DEV=0)"
     else

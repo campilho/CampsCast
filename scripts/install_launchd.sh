@@ -7,6 +7,7 @@
 # às 5h50, sem ninguém por perto.
 #
 #   scripts/install_launchd.sh              # instala e carrega
+#   scripts/install_launchd.sh --print      # só mostra o plist
 #   scripts/install_launchd.sh --uninstall  # remove
 #
 set -euo pipefail
@@ -35,24 +36,23 @@ case "$ROOT" in
 esac
 
 CLAUDE_BIN="$(command -v claude || true)"
-PY_BIN="$(command -v python3 || true)"
-[[ -n "$CLAUDE_BIN" ]] || { echo "ERRO: 'claude' não está no PATH." >&2; exit 1; }
-[[ -n "$PY_BIN" ]] || { echo "ERRO: 'python3' não está no PATH." >&2; exit 1; }
+. "$ROOT/scripts/python_bin.sh"
+if [[ -z "$CLAUDE_BIN" && "${1:-}" != "--print" ]]; then
+  echo "ERRO: 'claude' não está no PATH." >&2; exit 1
+fi
 
-PATH_ENTRIES="$(dirname "$CLAUDE_BIN"):$(dirname "$PY_BIN"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+PATH_ENTRIES="$(dirname "$PY_BIN"):$(dirname "${CLAUDE_BIN:-/usr/local/bin/claude}"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # Os dias de disparo saem de config/schedule.json, para não divergirem da
 # regra que o run_episode.sh aplica. Feriado o script decide na hora; o
 # launchd só precisa saber os dias da semana.
-DIAS="$(python3 -c "
+DIAS="$("$PY_BIN" -c "
 import json, pathlib
 p = pathlib.Path('$ROOT/config/schedule.json')
 d = json.loads(p.read_text()) if p.exists() else {}
 print(' '.join(str(x) for x in d.get('weekdays') or [1,2,3,4,5]))" 2>/dev/null || echo "1 2 3 4 5")"
 
-mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/logs"
-
-{
+gera() {
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo "<!-- Gerado por scripts/install_launchd.sh. Não edite: regenere. -->"
   echo '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
@@ -65,6 +65,8 @@ mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/logs"
   echo "  <key>WorkingDirectory</key><string>$ROOT</string>"
   echo '  <key>EnvironmentVariables</key><dict>'
   echo "    <key>PATH</key><string>$PATH_ENTRIES</string>"
+  # Só a biblioteca padrão: nada do `pip install --user` de outro projeto.
+  echo '    <key>PYTHONNOUSERSITE</key><string>1</string>'
   echo '  </dict>'
   # Três horários por dia, não um. O launchd nunca roda duas instâncias do
   # mesmo job em paralelo, e a invariante da janela torna a repescagem
@@ -83,8 +85,15 @@ mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/logs"
   echo "  <key>StandardErrorPath</key><string>$ROOT/logs/launchd.err.log</string>"
   echo '  <key>RunAtLoad</key><false/>'
   echo '</dict></plist>'
-} > "$PLIST"
+}
 
+if [[ "${1:-}" == "--print" ]]; then
+  gera
+  exit 0
+fi
+
+mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/logs"
+gera > "$PLIST"
 plutil -lint "$PLIST" >/dev/null || { echo "ERRO: plist inválido." >&2; exit 1; }
 
 launchctl bootout "gui/$UID_NUM/$LABEL" 2>/dev/null || true

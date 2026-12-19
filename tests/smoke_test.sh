@@ -3496,7 +3496,7 @@ chmod +x "$ENS/claude2"
 OUT_CLI="$(MEMORIA_DEV=0 ens --data 2026-10-29 --pasta "$ENS/outro-cli" --cli "$ENS/claude2")" && RC_CLI=0 || RC_CLI=$?
 OUT_SEMCLI="$(ens --data 2026-10-29 --pasta "$ENS/sem-cli" --cli "$ENS/nao-existe" --dry-run)" && RC_SEMCLI=0 || RC_SEMCLI=$?
 ENS_OK="$(python3 - "$ENS" "$RC_ENS" "$(git -C "$ORI" status --porcelain)" "$METRICAS_ANTES" "$(shasum "$METRICAS_ARQ")" <<'PY' 2>&1
-import json, os, pathlib, subprocess, sys
+import json, os, pathlib, re, subprocess, sys
 ens, rc, sujo, antes, depois = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 copia = ens / "copia"
 assert rc == "0", f"rc={rc}"
@@ -3534,6 +3534,8 @@ assert outro["cli"] == str(ens / "claude2") and outro["cli_versao"] == "9.9.9", 
 # (~/CampsCast-cli) e o /usr/local/bin/claude podem ter a mesma.
 log2 = (ens / "outro-cli" / "logs" / "2026-10-29.log").read_text()
 assert f"Claude CLI: 9.9.9 em {ens / 'claude2'}" in log2, [l for l in log2.splitlines() if "CLI" in l]
+# E qual Python: o da produção é uma cópia só do CampsCast, e o da máquina muda.
+assert re.search(r"Python: 3\.\d+\.\d+ em \S*python3", log2), [l for l in log2.splitlines() if "Python" in l]
 assert json.loads((copia / "ENSAIO.json").read_text())["cli"] is None
 reg2 = json.loads((ens / "outro-cli" / "metricas" / "execucoes.jsonl").read_text().splitlines()[-1])
 foto = json.loads((ens / "da-foto" / "ENSAIO.json").read_text())
@@ -4683,6 +4685,44 @@ print(f\"<key>Weekday</key><integer>{c['dia_do_post'] % 7}</integer><key>Hour</k
     ok "agendamento do Divulgador: plist válido, sábado às 08:00 e o lembrete na hora de config/divulgacao.json"
   else
     bad "agendamento do Divulgador: plist inválido ou sem os horários"
+  fi
+fi
+
+# O Python da produção é uma cópia só do CampsCast, como o Claude Code: o da
+# máquina muda com o instalador do python.org ou um `pip install` de outro
+# projeto. PYTHON_BIN, do ambiente ou do .env, vai à frente no PATH dos três
+# agendamentos; sem ele, vale o do PATH; apontando para o nada, o instalador
+# para, em vez de agendar um Python que não existe.
+if command -v plutil >/dev/null 2>&1; then
+  PYB_DIR="$(mktemp -d)"; mkdir -p "$PYB_DIR/repo/config" "$PYB_DIR/py/bin"
+  cp -R scripts "$PYB_DIR/repo/"; cp config/*.json "$PYB_DIR/repo/config/"
+  printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v python3)" > "$PYB_DIR/py/bin/python3"; chmod +x "$PYB_DIR/py/bin/python3"
+  # launchctl falso e pasta de usuário temporária: um instalador que ignorasse o
+  # --print não chega ao agendamento de verdade.
+  mkdir -p "$PYB_DIR/home"
+  for c in claude launchctl; do printf '#!/bin/sh\nexit 0\n' > "$PYB_DIR/py/bin/$c"; chmod +x "$PYB_DIR/py/bin/$c"; done
+  PYB_ERR=""
+  for s in install_launchd install_launchd_divulgador install_launchd_sombra; do
+    printf 'SEGREDO=nao-pode-vazar\nPYTHON_BIN=%s\n' "$PYB_DIR/py/bin/python3" > "$PYB_DIR/repo/.env"
+    P="$(env -u PYTHON_BIN HOME="$PYB_DIR/home" PATH="$PYB_DIR/py/bin:$PATH" bash "$PYB_DIR/repo/scripts/$s.sh" --print 2>&1)"
+    printf '%s' "$P" | plutil -lint - >/dev/null 2>&1 || PYB_ERR+="$s: plist inválido; "
+    [[ "$P" == *"<key>PATH</key><string>$PYB_DIR/py/bin:"* ]] || PYB_ERR+="$s: PATH sem o Python na frente; "
+    [[ "$P" == *"<key>PYTHONNOUSERSITE</key><string>1</string>"* ]] || PYB_ERR+="$s: lê os pacotes do usuário; "
+    [[ "$P" != *"nao-pode-vazar"* ]] || PYB_ERR+="$s: segredo no plist; "
+    if [[ "$s" != install_launchd ]]; then
+      [[ "$P" == *"<string>$PYB_DIR/py/bin/python3</string>"* ]] || PYB_ERR+="$s: chama outro Python; "
+    fi
+    printf 'PYTHON_BIN=/nao/existe/python3\n' > "$PYB_DIR/repo/.env"
+    if env -u PYTHON_BIN HOME="$PYB_DIR/home" PATH="$PYB_DIR/py/bin:$PATH" bash "$PYB_DIR/repo/scripts/$s.sh" --print >/dev/null 2>&1; then PYB_ERR+="$s: aceitou Python que não existe; "; fi
+    : > "$PYB_DIR/repo/.env"
+    P="$(env -u PYTHON_BIN HOME="$PYB_DIR/home" PATH="$PYB_DIR/py/bin:$PATH" bash "$PYB_DIR/repo/scripts/$s.sh" --print 2>&1)"
+    [[ "$P" == *"<key>PATH</key><string>$PYB_DIR/py/bin:"* ]] || PYB_ERR+="$s: sem PYTHON_BIN não usou o do PATH; "
+  done
+  rm -rf "$PYB_DIR"
+  if [[ -z "$PYB_ERR" ]]; then
+    ok "Python da produção: PYTHON_BIN à frente no PATH dos três agendamentos, sem pacotes do usuário; caminho errado para"
+  else
+    bad "Python da produção: $PYB_ERR"
   fi
 fi
 
