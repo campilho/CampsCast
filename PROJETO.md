@@ -575,6 +575,21 @@ Se a Fase 3 tiver escolhido o Mac mini, é aqui que a AWS entra.
 - Transcrição e show notes publicadas junto ao episódio — alimentam o site
 - Vídeos longos no YouTube
 - Agência de produção de podcast autônoma oferecida para outros temas
+- **Episódios especiais** (19/12, pensados para o 100; servem a qualquer data).
+  Feitos antes, sem o limite de três pautas e dez minutos, sempre a partir do
+  acervo e dizendo no ar quem é IA e quem é gente:
+  - **O clone entrevista o Fernando Campilho** — o agente lê o acervo e o
+    repositório, escreve as perguntas e conduz com a voz clonada; ele responde
+    com a própria voz, sem roteiro
+  - **A redação no microfone** — Editor, Verificador, Divulgador e Locutor, cada
+    um com uma voz sintética, contam os bastidores pelos logs: a pauta que o
+    filtro de segurança cortou, os erros que passaram, as madrugadas que falharam
+  - **O tribunal das promessas** — acusação, defesa e juiz julgam o que os
+    laboratórios prometeram, pelos fios fechados, expirados e abertos
+  - **Documentário de uma história só** — por exemplo "O freio", a tentativa de
+    desacelerar a IA, com trechos dos episódios originais como arquivo de época
+  - **Vários modelos, uma mesa** — modelos de casas diferentes leem o mesmo
+    acervo e debatem; cada um escreve as próprias falas
 
 ---
 
