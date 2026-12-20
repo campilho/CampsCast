@@ -246,3 +246,14 @@ No mesmo dia, com o aval do autor:
 O prompt não mudou: ele já manda reescrever em duas ou três linhas. O aviso vai
 ao log e ao relatório do autor, não ao agente. Se o acúmulo voltar, a regra do
 prompt fica mais dura, com versão nova do Editor e ensaio.
+
+
+## Adendo de 19/12/2026 — a folga do programa não conta nos 30 dias
+
+A folga de fim de ano (24/12 a 03/01) faria nove fios expirarem até a volta,
+contra dois até o último episódio do ano. Não era fio parado: era programa
+parado, sem episódio que pudesse dar marco a ninguém. A expiração passa a
+descontar a folga planejada, que é o trecho sem episódio com data em
+`skip_dates` e os feriados e fins de semana colados nele (`schedule.folgas`).
+Com isso são quatro até a volta. Fim de semana e feriado comuns continuam
+contando, porque os 30 dias foram escolhidos com eles dentro.

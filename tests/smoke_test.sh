@@ -726,6 +726,116 @@ finally:
     shutil.rmtree(abrigo, ignore_errors=True)
 PYEOF
 
+# Folga planejada (19/12): de 24/12/2026 a 03/01/2027 são 12 dias entre a última
+# notícia coberta e a volta. O teto de 7 dias da janela existe para parada que
+# ninguém planejou e perderia 23 a 27/12; e nove fios expirariam sem que houvesse
+# um episódio sequer para dar marco a eles. Folga é o trecho seguido sem episódio
+# que tem data em skip_dates; fim de semana e feriado sozinhos não são folga.
+python3 - <<'PYEOF' && ok "folga planejada não encolhe a janela da volta nem expira fio" || bad "folga planejada"
+import json, pathlib, shutil, sys, tempfile
+from datetime import date, timedelta
+sys.path.insert(0, "scripts")
+import estudio, expira_fios, schedule, window
+
+tmp = pathlib.Path(tempfile.mkdtemp())
+EP = pathlib.Path("episodes")
+abrigo = tempfile.mkdtemp()
+for p in EP.glob("*.md"):
+    shutil.move(str(p), abrigo)
+original = schedule.CONFIG
+schedule.CONFIG = tmp / "schedule.json"
+
+def agenda(*pulados):
+    schedule.CONFIG.write_text(json.dumps({"weekdays": [1, 2, 3, 4, 5], "holidays": "BR",
+                                           "skip_dates": list(pulados), "force_dates": []}))
+
+def ultimo(dia, cobriu):
+    for p in EP.glob("*.md"):
+        p.unlink()
+    (EP / f"{dia}.md").write_text(f"---\ndate: {dia}\nwindow_start: {cobriu}\n"
+                                  f"window_end: {cobriu}\ntitle: t\n---\n\nx\n", encoding="utf-8")
+
+RECESSO = ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]
+VOLTA = date(2027, 1, 4)
+FIO = ("# Fios\n\n---\n\n## F-001 · Parado\n- aberto: 2026-12-04 (ep. 70)\n- pergunta: sai?\n"
+       "- marcos:\n- situação: aberto\n- rever até: 2027-03-31\n")
+try:
+    agenda()
+    assert schedule.folgas() == set(), "fim de semana e feriado não são folga"
+    ultimo("2026-12-23", "2026-12-22")
+    r = window.compute(VOLTA)
+    assert r["clamped"] and r["days"] == 7, ("sem folga marcada o teto vale", r)
+
+    agenda(*RECESSO)
+    assert schedule.folgas() == {date(2026, 12, 24) + timedelta(days=i) for i in range(11)}, schedule.folgas()
+    r = window.compute(VOLTA)
+    assert (str(r["start"]), str(r["end"]), r["days"], r["clamped"]) == \
+        ("2026-12-23", "2027-01-03", 12, False), r
+
+    # Falhou o último episódio antes da folga: o dia dele também entra.
+    ultimo("2026-12-22", "2026-12-21")
+    r = window.compute(VOLTA)
+    assert (str(r["start"]), r["days"], r["clamped"]) == ("2026-12-22", 13, False), r
+
+    # Parada longa que não foi planejada, emendada na folga: o teto continua.
+    ultimo("2026-12-11", "2026-12-10")
+    r = window.compute(VOLTA)
+    assert (str(r["start"]), r["clamped"]) == ("2026-12-17", True), r
+
+    fios = tmp / "memoria" / "fios.md"
+    fios.parent.mkdir()
+    fios.write_text(FIO, encoding="utf-8")
+    assert expira_fios.expira(fios, VOLTA) == [], "31 dias, 11 deles de folga: ainda não"
+    assert expira_fios.expira(fios, date(2027, 1, 13)) == [], "29 dias fora a folga"
+    assert expira_fios.expira(fios, date(2027, 1, 14)) == ["F-001"], "30 dias fora a folga"
+    c = (tmp / "memoria" / "fios-expirados" / "2027.md").read_text(encoding="utf-8")
+    assert "sem marco desde 2026-12-04 (30 dias, fora 11 de folga)" in c, c
+    agenda()
+    fios.write_text(FIO, encoding="utf-8")
+    assert expira_fios.expira(fios, VOLTA, simular=True) == ["F-001"], "sem folga, 31 dias expiram"
+
+    agenda(*RECESSO)
+    assert estudio.folga(schedule.avaliar(date(2026, 12, 24))[1]) == "recesso do programa"
+    assert estudio.folga(schedule.avaliar(date(2026, 12, 25))[1]) == "feriado de Natal"
+    assert estudio.folga(schedule.avaliar(date(2026, 12, 26))[1]) == "sábado"
+    print("    12 dias cobertos na volta; fio conta 30 dias fora a folga; site diz recesso")
+finally:
+    schedule.CONFIG = original
+    for p in EP.glob("*.md"):
+        p.unlink()
+    for p in pathlib.Path(abrigo).glob("*.md"):
+        shutil.move(str(p), EP)
+    shutil.rmtree(abrigo, ignore_errors=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+PYEOF
+
+# Os registros de acesso do site somem em 7 dias e o tráfego do GitHub, em 14, e
+# os dois só eram lidos no fim de um episódio: a folga de 12 dias abriria um
+# buraco. Dia sem episódio também lê. Os dois scripts são trocados por dublês,
+# porque os de verdade iriam à rede com o .env copiado.
+DUBLE="$(mktemp -d)"; cp scripts/acessos_site.py scripts/trafego_github.py "$DUBLE/"
+echo 'print("DUBLE acessos")' > scripts/acessos_site.py
+echo 'print("DUBLE trafego")' > scripts/trafego_github.py
+rm -f logs/2026-08-23.log
+ACESSOS_SITE=1 TRAFEGO_GITHUB=1 bash scripts/run_episode.sh --date 2026-08-23 --dry-run >/dev/null 2>&1
+FOLGA_SECO="$(cat logs/2026-08-23.log 2>/dev/null)"; rm -f logs/2026-08-23.log
+ACESSOS_SITE=0 TRAFEGO_GITHUB=0 bash scripts/run_episode.sh --date 2026-08-23 >/dev/null 2>&1
+FOLGA_OFF="$(cat logs/2026-08-23.log 2>/dev/null)"; rm -f logs/2026-08-23.log
+ACESSOS_SITE=1 TRAFEGO_GITHUB=1 bash scripts/run_episode.sh --date 2026-08-23 >/dev/null 2>&1; FOLGA_RC=$?
+FOLGA_ON="$(cat logs/2026-08-23.log 2>/dev/null)"; rm -f logs/2026-08-23.log
+echo 'raise SystemExit(1)' > scripts/acessos_site.py
+ACESSOS_SITE=1 TRAFEGO_GITHUB=0 bash scripts/run_episode.sh --date 2026-08-23 >/dev/null 2>&1; FOLGA_RC2=$?
+rm -f logs/2026-08-23.log
+cp "$DUBLE/acessos_site.py" "$DUBLE/trafego_github.py" scripts/; rm -rf "$DUBLE"
+if [[ $FOLGA_RC -eq 0 && $FOLGA_RC2 -eq 0 && "$FOLGA_ON" == *"Nada a fazer"* \
+      && "$FOLGA_ON" == *"DUBLE acessos"* && "$FOLGA_ON" == *"DUBLE trafego"* \
+      && "$FOLGA_OFF" == *"Nada a fazer"* && "$FOLGA_OFF" != *"DUBLE"* \
+      && "$FOLGA_SECO" == *"Nada a fazer"* && "$FOLGA_SECO" != *"DUBLE"* ]]; then
+  ok "dia sem episódio também guarda os acessos do site e o tráfego do GitHub"
+else
+  bad "acessos em dia sem episódio — rc $FOLGA_RC/$FOLGA_RC2, ligado: ${FOLGA_ON:0:200} / seco: ${FOLGA_SECO:0:120}"
+fi
+
 # O launchd tem de disparar exatamente nos dias de config/schedule.json.
 python3 - <<'PYEOF' && ok "launchd e schedule.json concordam nos dias" || bad "launchd diverge do schedule"
 import json, os, pathlib, plistlib, sys

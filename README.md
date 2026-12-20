@@ -277,7 +277,9 @@ práticas:
   cobrir só sábado e domingo. Nenhuma pauta é vista duas vezes, nenhuma é pulada.
 - Rodar duas vezes no mesmo dia não gera episódio vazio: a janela sai como
   vazia e o pipeline encerra sem gastar TTS.
-- Depois de uma parada longa, a janela é truncada em 7 dias.
+- Depois de uma parada longa, a janela é truncada em 7 dias. Folga planejada,
+  marcada em `skip_dates` no `config/schedule.json`, não conta nesse teto: o
+  episódio da volta cobre todos os dias parados.
 - Se `episodes/<data>.md` já existe, o pipeline se recusa a sobrescrever.
   Use `--overwrite` para regravar, ou `--skip research` para reaproveitar.
 

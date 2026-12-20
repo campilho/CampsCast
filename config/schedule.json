@@ -1,12 +1,12 @@
 {
   "weekdays": [1, 2, 3, 4, 5],
   "holidays": "BR",
-  "skip_dates": [],
+  "skip_dates": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"],
   "force_dates": [],
 
   "_weekdays": "Dias em que há episódio. 1=segunda … 7=domingo. Para publicar todo dia, use [1,2,3,4,5,6,7].",
   "_holidays": "\"BR\" pula os feriados nacionais brasileiros, inclusive os móveis, calculados a partir da Páscoa. Use null para ignorar feriados.",
-  "_skip_dates": "Datas extras sem episódio: férias, recesso, feriado local. Formato YYYY-MM-DD.",
+  "_skip_dates": "Datas extras sem episódio: férias, recesso, feriado local. Formato YYYY-MM-DD. O trecho inteiro, com os feriados e fins de semana colados, é folga planejada: não conta no teto de 7 dias da janela nem nos 30 dias dos fios. Deixe as datas aqui depois da volta, porque a conta dos fios ainda precisa delas. As de agora são a folga de 24/12/2026 a 03/01/2027.",
   "_force_dates": "Datas com episódio mesmo caindo fora de weekdays ou em feriado.",
   "_nota": "Pular um dia não perde a notícia: a janela do episódio seguinte cobre desde o último dia já coberto. Ver scripts/window.py."
 }

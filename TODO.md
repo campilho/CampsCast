@@ -12,8 +12,8 @@ os itens prontos saíram da lista: o texto inteiro deles, com as medidas, está 
       tem de dizer "Python: 3.13.9 em ~/CampsCast-cli/python/bin/python3".
       Voltar é apagar `PYTHON_BIN` do `.env` e rodar de novo os três
       `scripts/install_launchd*.sh` ([setup](docs/setup-macos.md#um-python-só-do-campscast)).
-- [ ] **Verificador: a segunda semana do Editor 1.5** — no relatório de quinta,
-      24/12. A primeira deu 13 erros em 151 (8,6%), contra 5,7% da base do 1.3;
+- [ ] **Verificador: a segunda semana do Editor 1.5** — no relatório de quarta,
+      23/12. A primeira deu 13 erros em 151 (8,6%), contra 5,7% da base do 1.3;
       a diferença cabe no acaso (Fisher, p = 0,38). Não mexer em nada até lá.
 - [ ] **Divulgação: um post por mês, ou quando o tema for muito relevante**
       (decisão do autor, 28/11). O Divulgador manda a pauta todo sábado, e o
@@ -161,9 +161,9 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       `prompts/memoria.md`, `confere_resumo.py` e carga das semanas desde
       24/08. Medir junto se 4 resumos permitem ler 3 roteiros na íntegra em vez
       de 5. Ler os primeiros resumos antes de o agente passar a usá-los
-- [ ] **O acúmulo voltou?** — olhar no relatório de quinta, 24/12 (sexta é
-      Natal), o aviso de tamanho dos temas. Se voltou, a regra do prompt fica mais dura, com
-      versão nova do Editor e ensaio.
+- [ ] **O acúmulo voltou?** — olhar no relatório de quarta, 23/12 (o último
+      do ano), o aviso de tamanho dos temas. Se voltou, a regra do prompt fica
+      mais dura, com versão nova do Editor e ensaio.
 - [ ] **C3. Resumo mensal** — setembro como piloto, com uma seção por tema;
       depende do C2
 - [ ] **Velocidade dos fios** — acompanhar no relatório de sexta por algumas
@@ -236,15 +236,17 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       sites que nunca abrem; a OpenAI passou a ser lida pelo feed e pelas
       outras portas dela (ver `docs/aprendizados.md`, "O `robots.txt` da
       OpenAI libera; a portaria barra"). Decidir depois da medição de 06/11
-- [ ] **Regravação da voz com o MV7+** — decidir. Medido em 18/10 (A1, modo
-      Padrão do macOS): S/R de 54 dB contra 34 do iPhone, no mesmo quarto
-      (`docs/benchmarks-audio.md`). A ElevenLabs recomenda de uma a três horas
-      de áudio; a de setembro teve uns 28 minutos. Na gravação, subir o ganho
-      uns 3 dB (fala entre −23 e −18 dB RMS, pico até −3). A vaga de clone
-      profissional é uma só: apagar a voz atual derruba o episódio do dia
-      seguinte até o treino terminar — fazer numa sexta, depois do episódio.
-      A queixa dos ouvintes era o ritmo; o v4 já lê uns 4% mais rápido, então
-      vale perguntar de novo antes de regravar
+- [ ] **Regravação da voz com o MV7+** — o autor começa a gravar em dezembro,
+      com meta de mais de 2 horas (19/12). A de setembro teve uns 28 minutos; a
+      ElevenLabs pede 30 no mínimo e "closer to 2+ hours", em partes de ~30 min
+      ([guia](docs/gravacao-voz.md)). Medido em 18/10 (modo Padrão do macOS):
+      S/R de 54 dB contra 34 do iPhone, no mesmo quarto
+      (`docs/benchmarks-audio.md`). Subir o ganho uns 3 dB (fala entre −23 e
+      −18 dB RMS, pico até −3) e não misturar com a gravação antiga. A vaga de
+      clone profissional é uma só, e trocar derruba o episódio do dia seguinte
+      até o treino terminar: fazer na folga de 24/12 a 03/01, e só com as 2
+      horas já medidas e aprovadas; senão, depois do episódio 100. Trocou a voz,
+      remedir o ritmo (`calibrate_pace.py`)
       - [ ] `check_recording.py` avisar quando o piso sair abaixo de −96 dBFS
             ("processamento, não sala"), como o Isolamento de Voz do macOS
 - [ ] **Capítulos no Spotify** — o Spotify Web marca onde cada pauta começa,
@@ -350,8 +352,18 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       31/12 às 23:00; último aviso em 30/12. Console da Anthropic, e trocar o
       valor de `ANTHROPIC_API_KEY_VERIFICADOR` no `.env`. Os dois avisos saem
       no relatório semanal (`config/lembretes.json`)
+- [ ] **24/12 a 03/01 — folga de fim de ano.** Último episódio em 23/12 (o 81, se
+      nenhum dia falhar), que anuncia a volta; o 82 sai em **04/01/2027**. Datas em
+      `config/schedule.json`, anúncios em `config/novidades.json`, e o vigia na
+      nuvem com as mesmas datas na instrução dele.
+  - [ ] **23/12:** o anúncio da volta saiu na abertura e na despedida, e o
+        relatório da semana 52 saiu na quarta
+  - [ ] **04/01:** o log diz "Janela: 2026-12-23 → 2027-01-03 (12 dia(s))", sem
+        aviso de truncada; a maior até aqui tinha 5 dias, então olhar também a
+        duração da pesquisa (prazo de 45 min) e o que o agente deixou de fora
+  - [ ] **04/01:** `acessos_site.py --mostra` tem todos os dias da folga
 - [ ] **03/01/2027 — Apple Podcasts: sem nenhum acesso, sair** (ver Divulgação)
-- [ ] **21/01/2027 — episódio 100**, se nenhum dia falhar: um especial, feito
+- [ ] **28/01/2027 — episódio 100**, se nenhum dia falhar: um especial, feito
       antes e publicado às 05:00. Plano em `privado/`
 - [ ] **Janeiro de 2027 — o Fable 5.2 no lugar do Opus 5.5, uma semana em
       sombra** (decisão do autor em 05/12), depois que o 1.5 assentar e fora

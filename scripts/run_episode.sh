@@ -345,6 +345,17 @@ if [[ $FORCE_DAY -eq 0 ]]; then
       | tee -a "logs/${EPISODE_DATE}.log"
     printf '[%s] Nada a fazer. Use --force para rodar assim mesmo.\n' \
       "$(date +%H:%M:%S)" | tee -a "logs/${EPISODE_DATE}.log"
+    # Os registros de acesso do site somem em 7 dias e o tráfego do GitHub, em
+    # 14, e os dois só eram lidos no fim de um episódio. Numa folga longa os
+    # dias do meio se perdiam. Reler não faz mal: os dois juntam por dia.
+    if [[ $DRY_RUN -eq 0 && "${ACESSOS_SITE:-1}" == "1" ]]; then
+      python3 scripts/acessos_site.py >>"$LOG" 2>&1 \
+        || log "AVISO: acessos ao site não lidos neste dia sem episódio."
+    fi
+    if [[ $DRY_RUN -eq 0 && "${TRAFEGO_GITHUB:-1}" == "1" ]]; then
+      python3 scripts/trafego_github.py >>"$LOG" 2>&1 \
+        || log "AVISO: tráfego do GitHub não lido neste dia sem episódio."
+    fi
     exit 0
   fi
 fi

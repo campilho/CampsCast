@@ -101,6 +101,29 @@ def avaliar(d: date, cfg: dict | None = None) -> tuple[bool, str]:
     return True, "dia de publicação"
 
 
+def folgas(cfg: dict | None = None) -> set[date]:
+    """Os dias de folga planejada: cada trecho seguido sem episódio que tem ao
+    menos uma data em skip_dates, com os feriados e fins de semana colados nela.
+
+    Quem conta dias desconta estes: o teto da janela (window.py) e os 30 dias
+    sem marco dos fios (expira_fios.py) medem parada que ninguém planejou. Fim
+    de semana e feriado sozinhos não entram, porque as duas contas já os
+    incluíam quando foram calibradas.
+    """
+    cfg = cfg or carregar()
+    dias: set[date] = set()
+    for iso in cfg.get("skip_dates") or []:
+        d = date.fromisoformat(iso)
+        if d in dias or avaliar(d, cfg)[0]:
+            continue
+        while not avaliar(d - timedelta(days=1), cfg)[0]:
+            d -= timedelta(days=1)
+        while not avaliar(d, cfg)[0]:
+            dias.add(d)
+            d += timedelta(days=1)
+    return dias
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Há episódio nesta data?")
     ap.add_argument("--date", help="YYYY-MM-DD (default: hoje)")

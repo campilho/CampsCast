@@ -4,7 +4,7 @@ Podcast diário de IA em português, escrito e narrado por agentes, publicado em
 dias úteis. Rodando em produção desde 24/08/2026.
 
 > **Antes de mexer em qualquer coisa:** `bash tests/smoke_test.sh`
-> São 186 testes, offline, sem custo. Rode antes e depois de alterar.
+> São 222 testes, offline, sem custo. Rode antes e depois de alterar.
 
 ## Regra número um
 
@@ -34,7 +34,9 @@ Publicado em `https://campscast.com.br/feed.xml`.
 **Janela de notícias.** O episódio do dia D cobre do dia seguinte ao último dia
 já coberto até D−1. Hoje nunca entra. Sobrevive a execução manual, feriado e
 pausa de dias. Vive em `scripts/window.py`; cada roteiro grava `window_start` e
-`window_end` no front-matter, e é de lá que a execução seguinte parte.
+`window_end` no front-matter, e é de lá que a execução seguinte parte. Parada
+longa é truncada em 7 dias; folga marcada em `skip_dates` não conta no teto, nem
+nos 30 dias sem marco dos fios.
 
 **Faixa de palavras.** Derivada do ritmo medido da voz (`words_per_minute` em
 `config/tts.json`), não fixa no prompt. Trocar de voz, de modelo **ou de velocidade**

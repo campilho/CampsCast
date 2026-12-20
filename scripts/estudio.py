@@ -570,7 +570,10 @@ def agenda(data: str) -> dict:
 
 
 def folga(motivo: str) -> str:
-    """"feriado nacional: Finados" vira "feriado de Finados"; "sábado não está…", "sábado"."""
+    """"feriado nacional: Finados" vira "feriado de Finados"; "sábado não está…",
+    "sábado"; data de skip_dates, "recesso do programa"."""
+    if motivo.startswith("data na lista de exceções"):
+        return "recesso do programa"
     if ":" in motivo:
         return f"feriado de {motivo.split(':', 1)[1].strip()}"
     return motivo.split()[0]

@@ -1599,3 +1599,27 @@ estão.
 **Instrução que manda conferir "lá" precisa dizer onde é "lá", e o agente
 precisa conseguir chegar.** O agente que não acha a fonte marca
 "inacessível" e segue, e nada falha.
+
+### Uma folga de onze dias mexe em tudo o que conta dias
+
+Em 19/12, para parar de 24/12 a 03/01, bastava pôr cinco datas em `skip_dates`:
+a agenda já sabia pular. Simulada a volta numa cópia antes de marcar, apareceu
+o que a agenda não conta para ninguém:
+
+- **a janela** tem teto de 7 dias, e a volta perderia as notícias de 23 a 27/12;
+- **os fios** expiram com 30 dias sem marco, e nove sairiam da leitura, contra
+  dois até o último episódio;
+- **os acessos do site** somem do bucket em 7 dias, e quem os lia era o fim de um
+  episódio: os do meio da folga nunca seriam contados. O tráfego do GitHub, que
+  dura 14 dias, perderia o começo;
+- **o vigia na nuvem** só conhecia fim de semana e feriado, e acusaria falha em
+  cinco manhãs;
+- **o site** explicaria a folga com a palavra "data", a primeira do motivo técnico.
+
+Nenhum deles quebra numa emenda de quatro dias, a maior até então, e por isso
+nunca tinham aparecido.
+
+**Prazo em dias corridos e rotina que pega carona no episódio são duas
+suposições de que amanhã tem programa.** Os prazos agora descontam a folga
+planejada, e o dia sem episódio também lê os contadores. Parada que ninguém
+planejou segue com os tetos de antes: é para ela que eles existem.

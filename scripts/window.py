@@ -31,7 +31,9 @@ from datetime import date, timedelta
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EPISODES = ROOT / "episodes"
 
-# Nenhum episódio cobre mais que isso, mesmo depois de uma parada longa.
+# Nenhum episódio cobre mais que isso depois de uma parada que ninguém planejou.
+# Folga marcada em config/schedule.json não conta no teto: de 24/12/2026 a
+# 03/01/2027, ele deixaria de fora as notícias de 23 a 27/12.
 MAX_WINDOW_DAYS = 7
 
 WEEKDAYS_PT = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
@@ -114,10 +116,13 @@ def compute(episode_date: date) -> dict:
         start = cold_start(end, episode_date)
         origin = "partida a frio (nenhum episódio anterior)"
 
-    clamped = False
-    if (end - start).days + 1 > MAX_WINDOW_DAYS:
-        start = end - timedelta(days=MAX_WINDOW_DAYS - 1)
-        clamped = True
+    from schedule import folgas
+    folga = folgas()
+    contam = [d for d in (start + timedelta(days=i) for i in range((end - start).days + 1))
+              if d not in folga]
+    clamped = len(contam) > MAX_WINDOW_DAYS
+    if clamped:
+        start = contam[-MAX_WINDOW_DAYS]
 
     if start > end:
         return {

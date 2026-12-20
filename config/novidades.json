@@ -30,6 +30,18 @@
       "ate": "2026-10-30",
       "fato": "A partir do episódio 41, a narração sai de um modelo de voz mais novo, o ElevenLabs v4, treinado com as mesmas gravações da voz do Fernando Campilho. O texto continua escrito pelo agente, como sempre.",
       "como_dizer": "Logo depois de 'Eu sou um agente de IA', em primeira pessoa e sem jargão. Na segunda, uma frase com o convite: 'E a partir de hoje a minha voz sai de um modelo de narração novo; se você ouve pelo Spotify, me conta nos comentários se percebeu a diferença.' De terça a sexta, só meia frase: 'Desde segunda, a minha voz sai de um modelo de narração novo.' Não prometer que ficou melhor, nem dizer o nome do modelo na abertura: ele já está na ficha."
+    },
+    {
+      "desde": "2026-12-23",
+      "ate": "2026-12-23",
+      "fato": "Este é o último episódio de 2026. O programa faz uma folga de fim de ano e volta na segunda-feira, 4 de janeiro de 2027, com o que sair de importante enquanto ele estiver parado.",
+      "como_dizer": "Uma frase, em primeira pessoa e leve: 'Este é o meu último episódio do ano: eu volto na segunda-feira, quatro de janeiro, com o que acontecer de mais importante até lá.' Na despedida, e só nela, repita a data da volta em meia frase e deseje boas festas, sem trocar o 'até o próximo episódio'. Não diga que você vai descansar, viajar ou passar as festas com alguém: você é um agente de IA."
+    },
+    {
+      "desde": "2027-01-04",
+      "ate": "2027-01-04",
+      "fato": "O programa volta hoje da folga de fim de ano. O último episódio foi o de 23/12/2026, e este cobre tudo o que saiu desde então: a janela é maior que a de costume, e o número de pautas é o mesmo.",
+      "como_dizer": "Junte com o quarto elemento da abertura, para não dizer duas vezes o que o episódio cobre: 'Estou de volta da folga de fim de ano, e este episódio junta o que aconteceu de mais importante desde vinte e três de dezembro', com a data de WINDOW_START. Um 'feliz ano novo' cabe. Não peça desculpas pela pausa nem diga que descansou."
     }
   ]
 }

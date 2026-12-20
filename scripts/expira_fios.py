@@ -12,7 +12,9 @@ lista bateu no teto. Perguntas se abrem mais rápido do que se resolvem; sem
 saída automática, qualquer teto enche. A conta é feita aqui, e não pelo agente,
 porque dado calculado é melhor que dado lembrado (docs/aprendizados.md).
 
-"Parado" conta a partir do dia mais recente entre a abertura e os marcos.
+"Parado" conta a partir do dia mais recente entre a abertura e os marcos, e
+desconta a folga planejada do programa (schedule.folgas): sem episódio, nenhum
+fio tinha como ganhar marco.
 
 Uso:
     python3 scripts/expira_fios.py --data 2026-10-26            # move e lista
@@ -32,6 +34,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
 DIAS = 30
 DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
 INICIO_FIO = re.compile(r"(?m)^(?=## F-\d{3} · )")
@@ -58,34 +61,38 @@ def ultima_atividade(bloco: str) -> dt.date | None:
 
 def expira(fios: pathlib.Path, hoje: dt.date, dias: int = DIAS,
            simular: bool = False) -> list[str]:
+    from schedule import folgas
+    folga = folgas()
     texto = fios.read_text(encoding="utf-8")
     partes = INICIO_FIO.split(texto)
     cabecalho, blocos = partes[0], partes[1:]
     ficam, saem = [], []
     for b in blocos:
         ultima = ultima_atividade(b)
-        if ultima is not None and (hoje - ultima).days >= dias:
-            saem.append((b, ultima))
+        de_folga = sum(1 for d in folga if ultima is not None and ultima < d <= hoje)
+        if ultima is not None and (hoje - ultima).days - de_folga >= dias:
+            saem.append((b, ultima, de_folga))
         else:
             ficam.append(b)
     if not saem or simular:
-        return [re.match(r"## (F-\d{3})", b)[1] for b, _ in saem]
+        return [re.match(r"## (F-\d{3})", b)[1] for b, *_ in saem]
 
     destino = fios.parent / "fios-expirados" / f"{hoje.year}.md"
     destino.parent.mkdir(parents=True, exist_ok=True)
     atual = (destino.read_text(encoding="utf-8") if destino.exists()
              else CABECALHO_CEMITERIO.format(ano=hoje.year, dias=dias))
-    for b, ultima in saem:
+    for b, ultima, de_folga in saem:
         b = re.sub(r"(?m)^- situação:.*$", "- situação: expirado", b.rstrip("\n"))
         b += (f"\n- expirado: {hoje.isoformat()} — sem marco desde "
-              f"{ultima.isoformat()} ({(hoje - ultima).days} dias)\n")
+              f"{ultima.isoformat()} ({(hoje - ultima).days - de_folga} dias"
+              + (f", fora {de_folga} de folga" if de_folga else "") + ")\n")
         atual = atual.rstrip("\n") + "\n\n" + b
     # O cemitério é gravado antes de o fio sair do arquivo de leitura: se algo
     # falhar no meio, o fio fica nos dois lugares, nunca em nenhum.
     destino.write_text(atual, encoding="utf-8")
     restante = cabecalho + "".join(ficam)
     fios.write_text(restante.rstrip("\n") + "\n", encoding="utf-8")
-    return [re.match(r"## (F-\d{3})", b)[1] for b, _ in saem]
+    return [re.match(r"## (F-\d{3})", b)[1] for b, *_ in saem]
 
 
 def main() -> int:
