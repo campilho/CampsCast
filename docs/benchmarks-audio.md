@@ -548,3 +548,26 @@ com a régua de gravação humana achata a diferença de 38 para 26 dB — ver
 
 Contribuições são bem-vindas: rode com `--markdown` e abra um pull request
 acrescentando a linha, descrevendo sala, aparelho e distância.
+
+## A melhor voz em inglês não é a melhor em português (19/12/2026)
+
+O gráfico mais visto da Artificial Analysis, a Provider Voice Arena, pôs o
+Qwen-Audio-3.1-TTS-Plus, da Alibaba, à frente do Eleven v4 (1360 a 1342). Mas
+ela ouve vozes de catálogo em inglês. A que se parece com o nosso caso é a
+Controlled Voice Arena, com vozes clonadas e filtro por idioma:
+
+| Modelo | Inglês | Português |
+|---|---|---|
+| Eleven v4 | 1159 (11º) | **1412 (1º)** |
+| Eleven v4 Turbo | 1159 (12º) | 1394 (2º) |
+| Simba 3.5 | 1184 (8º) | 1310 (3º) |
+| Qwen-Audio-3.0-TTS-Plus | 1130 (15º) | 1232 (13º) |
+| Qwen-Audio-3.1-TTS-Plus | 1217 (3º) | ainda sem nota |
+
+As duas colunas são escalas separadas: compare a posição, não o número. Os dois
+primeiros do português estão empatados na margem (±22), e o terceiro fica uns 100
+pontos abaixo. São duas vozes, votadas por falantes nativos; a página não diz se
+é português do Brasil, nem se o clone da ElevenLabs ali é o Professional.
+
+**Nota de voz em inglês não decide voz em português.** Antes de testar um modelo
+novo, olhar a [lista com o filtro do idioma](https://artificialanalysis.ai/text-to-speech/leaderboard/controlled-voice?accent=pt).
