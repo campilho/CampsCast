@@ -358,6 +358,9 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       nuvem com as mesmas datas na instrução dele.
   - [ ] **23/12:** o anúncio da volta saiu na abertura e na despedida, e o
         relatório da semana 52 saiu na quarta
+  - [ ] **21/12, depois do episódio:** conferir o aviso de férias no site no ar, em
+        `campscast.com.br/?sim=ferias` e `/estudio/?sim=ferias`; sem o `?sim`, ele
+        só aparece de 24/12 a 03/01
   - [ ] **04/01:** o log diz "Janela: 2026-12-23 → 2027-01-03 (12 dia(s))", sem
         aviso de truncada; a maior até aqui tinha 5 dias, então olhar também a
         duração da pesquisa (prazo de 45 min) e o que o agente deixou de fora

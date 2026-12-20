@@ -25,6 +25,7 @@ const DESC = {
   GRAVANDO: "Cada um no seu posto. Quem está trabalhando tem balão.",
   DIA: "A equipe no café, conversando com os números do dia. O Vigia na portaria.",
   FOLGA: "Dia sem episódio. Só o Vigia, na portaria.",
+  "FÉRIAS": "O programa está parado por uns dias. Só o Vigia, na portaria.",
   ATRASADO: "Dia útil, depois das 08:00, e o episódio ainda não chegou.",
   REPLAY: "Não é ao vivo. O relógio mostra o horário real de cada evento.",
 };
@@ -328,7 +329,7 @@ let placaEl = null;
 function placaFolga(q) {
   if (!q.placa) { if (placaEl) { placaEl.remove(); placaEl = null; } return; }
   if (!placaEl) { placaEl = document.createElement("div"); placaEl.className = "placa-folga"; placaEl.setAttribute("role", "note"); camada.append(placaEl); }
-  const txt = `<small>FOLGA · AVISO DA PORTARIA</small>${esc(q.placa.toLowerCase())}`;
+  const txt = `<small>${esc(q.rotulo)} · AVISO DA PORTARIA</small>${esc(q.placa.toLowerCase())}`;
   if (placaEl.dataset.t !== q.placa) { placaEl.innerHTML = txt; placaEl.dataset.t = q.placa; }
   const r = S.cena.retSala("cafe"), w = placaEl.offsetWidth;
   const vis = r.x + r.w > 0 && r.x < S.med.cssW;
@@ -647,7 +648,8 @@ function corpoFicha(p, aba) {
 function simula(v) {
   const d = S.M.dia;
   if (v === "agora") S.sim = null;
-  else if (v === "folga") S.sim = { base: msDe(Object.keys(d.agenda.folgas)[0], "14:00"), desde: performance.now() };
+  else if (v === "ferias" && d.agenda.ferias) S.sim = { base: msDe(d.agenda.ferias.de, "14:00"), desde: performance.now() };
+  else if (v === "folga" || v === "ferias") S.sim = { base: msDe(Object.keys(d.agenda.folgas)[0], "14:00"), desde: performance.now() };
   else S.sim = { base: msDe(d.data, v), desde: performance.now() };
   if (S.replay) saiReplay();
   S.saltar = true; S.seguir = true;

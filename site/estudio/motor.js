@@ -222,9 +222,11 @@ export function criaMotor(elencoJson, dia) {
       return q;
     }
 
-    // ---- noite e folga: só o vigia
+    // ---- noite e folga: só o vigia. Folga longa planejada (agenda.ferias) é férias.
     const folga = per.nome === "folga";
-    q.rotulo = folga ? "FOLGA" : "NOITE";
+    const ferias = folga && ag.ferias && c.data >= ag.ferias.de && c.data <= ag.ferias.ate ? ag.ferias : null;
+    const volta = ferias ? `${semanaCurta(ferias.volta)}, ${diaMes(ferias.volta)}, às ${ag.gravacao}` : proxCurto;
+    q.rotulo = ferias ? "FÉRIAS" : folga ? "FOLGA" : "NOITE";
     q.luz = luzes(per.noite ? "apagada" : "penumbra"); q.luz.portaria = "acesa";
     vigiaNaPortaria();
     // de noite, o Vigia faz a ronda de lanterna: portaria → café → técnica → café → portaria
@@ -236,8 +238,8 @@ export function criaMotor(elencoJson, dia) {
     }
     q.ativa = "portaria";
     let falas = folga
-      ? [fala("vigia", `Hoje é ${per.motivo}: não tem episódio.`, "agenda", "portaria"),
-         fala("vigia", `A equipe volta ${proxCurto}.`, "agenda", "portaria"),
+      ? [fala("vigia", ferias ? "A equipe está de “férias”. Fico eu na portaria." : `Hoje é ${per.motivo}: não tem episódio.`, "agenda", "portaria"),
+         fala("vigia", `A equipe volta ${volta}.`, "agenda", "portaria"),
          fala("vigia", `No ar: episódio ${ep.numero}, de ${diaMes(dia.data)}.`, "numeros", "portaria")]
       : [fala("vigia", "Tudo quieto no estúdio.", "agenda", "portaria"),
          fala("vigia", `Próxima gravação: ${proxLongo}.`, "agenda", "portaria"),
@@ -247,8 +249,8 @@ export function criaMotor(elencoJson, dia) {
     if (!naRonda) q.baloes.push(atual);
     q.fita = falas.map(f => ({ ...f, atual: f === atual }));
     q.fitaRotulo = "Na portaria";
-    q.estado = folga ? `Folga: ${per.motivo}. A equipe volta ${proxCurto}.` : `Estúdio fechado. Próxima gravação: ${proxLongo}.`;
-    if (folga && prox) q.placa = `A equipe volta ${proxCurto}`;
+    q.estado = ferias ? `A equipe está de “férias” e volta ${volta}.` : folga ? `Folga: ${per.motivo}. A equipe volta ${proxCurto}.` : `Estúdio fechado. Próxima gravação: ${proxLongo}.`;
+    if (folga && (ferias || prox)) q.placa = `A equipe volta ${volta}`;
     if (sug != null && sug < 12e3) {
       q.baloes = [fala("vigia", "Chegou uma sugestão de tema pelo site. Guardo para o Produtor.", "visitante", "portaria")];
     }

@@ -98,10 +98,17 @@ relatório da sexta e das sugestões que viram tema.
 | 05:00 até o episódio sair | **gravando:** cada um no seu posto; quem está trabalhando tem balão; o ON AIR acende quando o Locutor narra | o que está acontecendo (ver "Ao vivo") |
 | do fim da gravação às 18:59 | **dia:** a equipe no café, o vigia na portaria; às 07:30 o vigia confere | a conversa do café, montada com os números da gravação |
 | sábado, domingo e feriado | **folga:** só o vigia | "hoje é feriado de Finados; a equipe volta terça, 03/11" |
+| folga planejada de 7 dias ou mais | **férias:** só o vigia, e a capa do site com uma faixa de aviso | "a equipe está de “férias” e volta segunda, 04/01" |
 | dia útil, depois das 08:00, sem episódio | **atrasado:** o vigia avisa | o motivo, do `estado.json` |
 
 Se a gravação das 05:00 falhar, a repescagem das 06:00 ou das 07:00 volta o
 estúdio para "gravando".
+
+As férias saem de `skip_dates`, em `config/schedule.json`: o `estudio.py` põe em
+`agenda.ferias` o primeiro dia, o último e o da volta, até 14 dias antes, e as
+páginas comparam com a data de hoje em São Paulo. O aviso entra e sai sozinho,
+sem publicar nada no dia. Para ver antes da hora: `/?sim=ferias` e
+`/estudio/?sim=ferias`.
 
 ## Replay da gravação
 

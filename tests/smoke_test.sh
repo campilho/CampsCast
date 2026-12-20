@@ -798,7 +798,17 @@ try:
     assert estudio.folga(schedule.avaliar(date(2026, 12, 24))[1]) == "recesso do programa"
     assert estudio.folga(schedule.avaliar(date(2026, 12, 25))[1]) == "feriado de Natal"
     assert estudio.folga(schedule.avaliar(date(2026, 12, 26))[1]) == "sábado"
-    print("    12 dias cobertos na volta; fio conta 30 dias fora a folga; site diz recesso")
+
+    # O aviso de férias do site: as datas vão no ultimo.json até 14 dias antes,
+    # e a página compara com o dia de hoje. Ponte de um dia não é férias.
+    FERIAS = {"de": "2026-12-24", "ate": "2027-01-03", "volta": "2027-01-04"}
+    for dia in ("2026-12-21", "2026-12-22", "2026-12-23"):
+        assert estudio.agenda(dia)["ferias"] == FERIAS, (dia, estudio.agenda(dia))
+    assert estudio.agenda("2026-12-04")["ferias"] is None, "cedo demais"
+    assert estudio.agenda("2027-01-04")["ferias"] is None, "a equipe já voltou"
+    agenda("2026-12-24")
+    assert estudio.agenda("2026-12-23")["ferias"] is None, "véspera de Natal sozinha é emenda"
+    print("    12 dias cobertos na volta; fio conta 30 dias fora a folga; site diz recesso e férias")
 finally:
     schedule.CONFIG = original
     for p in EP.glob("*.md"):
@@ -808,6 +818,45 @@ finally:
     shutil.rmtree(abrigo, ignore_errors=True)
     shutil.rmtree(tmp, ignore_errors=True)
 PYEOF
+
+# O estúdio nas férias, pelo motor de cena de verdade, com a última gravação em
+# 23/12. Fora das datas, tudo como sempre; e a capa tem a faixa, escondida.
+if command -v node >/dev/null 2>&1; then
+  MOTOR="$(mktemp -d)"; cp site/estudio/motor.js site/estudio/planta.js "$MOTOR/"
+  echo '{"type":"module"}' > "$MOTOR/package.json"
+  cat > "$MOTOR/t.js" <<'JS'
+import { readFileSync } from "node:fs";
+import { criaMotor, msDe } from "./motor.js";
+const le = n => JSON.parse(readFileSync(process.argv[2] + "/site/estudio/" + n));
+const dia = le("ultimo.json");
+dia.data = "2026-12-23";
+dia.agenda = { gravacao: "05:00", repescagem: ["06:00", "07:00"], vigia: "07:30", noite: "19:00",
+  proximos: ["2027-01-04", "2027-01-05"],
+  folgas: Object.fromEntries(["2026-12-24", "2026-12-25", "2026-12-26", "2027-01-03"].map(d => [d, "recesso do programa"])),
+  ferias: { de: "2026-12-24", ate: "2027-01-03", volta: "2027-01-04" } };
+const q = (m, d, h) => m.quadro(msDe(d, h));
+const m = criaMotor(le("elenco.json"), dia), falhas = [];
+for (const [d, h] of [["2026-12-24", "00:01"], ["2026-12-26", "14:00"], ["2027-01-03", "23:59"]]) {
+  const x = q(m, d, h);
+  if (x.rotulo !== "FÉRIAS" || x.placa !== "A equipe volta segunda, 04/01, às 05:00" || !x.estado.includes("“férias”")) falhas.push(`${d} ${h}: ${x.rotulo} / ${x.placa} / ${x.estado}`);
+}
+for (const [d, h, r] of [["2026-12-23", "14:00", "DIA"], ["2026-12-23", "23:59", "NOITE"], ["2027-01-04", "00:01", "NOITE"], ["2027-01-04", "05:10", "GRAVANDO"]])
+  if (q(m, d, h).rotulo !== r) falhas.push(`${d} ${h}: ${q(m, d, h).rotulo}, e não ${r}`);
+delete dia.agenda.ferias;      // dados antigos, sem o campo: folga de sempre
+const a = q(criaMotor(le("elenco.json"), dia), "2026-12-25", "14:00");
+if (a.rotulo !== "FOLGA" || !a.placa.includes("segunda, 04/01")) falhas.push(`sem o campo: ${a.rotulo} / ${a.placa}`);
+console.log(falhas.join("; ") || "ok");
+JS
+  FER="$(node "$MOTOR/t.js" "$PWD" 2>&1 | tail -3)"; rm -rf "$MOTOR"
+else
+  FER="ok"; echo "    (sem node: motor do estúdio não conferido)"
+fi
+if [[ "$FER" == "ok" ]] && grep -q '<aside class="ferias gutter" id="ferias"[^>]* hidden>' site/index.html \
+    && grep -q 'ferias((d.agenda || {}).ferias)' site/capa/capa.js; then
+  ok "site avisa as férias só entre o primeiro e o último dia, e some na volta"
+else
+  bad "aviso de férias no site: $FER"
+fi
 
 # Os registros de acesso do site somem em 7 dias e o tráfego do GitHub, em 14, e
 # os dois só eram lidos no fim de um episódio: a folga de 12 dias abriria um

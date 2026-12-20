@@ -566,7 +566,30 @@ def agenda(data: str) -> dict:
     dias = [(str(d), *avaliar(d)) for d in (d0 + dt.timedelta(days=i) for i in range(1, 15))]
     return {"gravacao": "05:00", "repescagem": ["06:00", "07:00"], "vigia": "07:30", "noite": "19:00",
             "proximos": [d for d, tem, _ in dias if tem][:5],
-            "folgas": {d: folga(motivo) for d, tem, motivo in dias if not tem}}
+            "folgas": {d: folga(motivo) for d, tem, motivo in dias if not tem},
+            "ferias": ferias(d0)}
+
+
+FERIAS_DIAS = 7   # trecho sem episódio a partir do qual o site fala em férias; a maior emenda comum tem 4
+
+
+def ferias(d0: dt.date) -> dict | None:
+    """A folga planejada que está em curso ou começa em até 14 dias, para o aviso
+    do site: primeiro dia, último dia e o da volta. A página compara com a data de
+    hoje, então o aviso entra e sai sozinho, sem ninguém publicar nada no dia."""
+    from schedule import folgas
+    parados = folgas()
+    de = next((d for d in (d0 + dt.timedelta(days=i) for i in range(15)) if d in parados), None)
+    if de is None:
+        return None
+    ate = de
+    while de - dt.timedelta(days=1) in parados:
+        de -= dt.timedelta(days=1)
+    while ate + dt.timedelta(days=1) in parados:
+        ate += dt.timedelta(days=1)
+    if (ate - de).days + 1 < FERIAS_DIAS:
+        return None
+    return {"de": str(de), "ate": str(ate), "volta": str(ate + dt.timedelta(days=1))}
 
 
 def folga(motivo: str) -> str:

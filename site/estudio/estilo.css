@@ -113,7 +113,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .chip { font: 700 12px/1 var(--f-mono); letter-spacing: .14em; padding: 7px 9px 6px; border-radius: 4px; background: var(--tinta); color: var(--bg); white-space: nowrap; }
 .chip[data-p="GRAVANDO"] { background: #c42f1d; color: #fff; }
 .chip[data-p="REPLAY"] { background: var(--vermelho); color: #fff; }
-.chip[data-p="FOLGA"] { background: #f2c230; color: #1d1d1d; }
+.chip[data-p="FOLGA"], .chip[data-p="FÉRIAS"] { background: #f2c230; color: #1d1d1d; }
 .chip[data-p="ATRASADO"] { background: #f0b44c; color: #1d1d1d; }
 .chip[data-p="DIA"] { background: #2f86d0; color: #fff; }
 .periodo p { margin: 0; color: var(--mudo); font-size: 14.5px; }
@@ -399,7 +399,7 @@ details.tema p { margin: 6px 0 2px 3.9em; font-size: 14px; line-height: 1.5; col
   .nav-celular { display: flex; }
   .painel { grid-template-columns: minmax(0, 1fr); padding-block: 14px 24px; }
   .hud { font-size: 12px; align-self: stretch; }
-  .hud span { padding: 2px 9px; }
+  .hud span { padding: 2px 9px; white-space: normal; }
   .faixa-replay .largura { padding-block: 8px; gap: 4px 8px; grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas: "selo play hora sair" "quando quando quando quando" "trilha trilha trilha trilha" "vel vel cap cap"; }
   .replay-quando { font-size: 12.5px; }

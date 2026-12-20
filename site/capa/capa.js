@@ -20,6 +20,7 @@ async function carrega() {
   const d = await r.json(), ep = d.episodio, ex = d.execucao || {}, pq = d.pesquisa || {};
   const n = ep.pautas.length;
 
+  ferias((d.agenda || {}).ferias);
   poe("#ep-num", `Episódio ${ep.numero}`);
   poe("#ep-titulo", ep.titulo);
   poe("#ep-meta", [`${semana(d.data)}, ${diaMes(d.data)}`, ex.audio_s && duracao(ex.audio_s), `${n} ${n === 1 ? "pauta" : "pautas"}`].filter(Boolean).join(" · "));
@@ -36,6 +37,19 @@ async function carrega() {
   if (ep.palavras) poe("#n-roteiro", `${num(ep.palavras)} palavras`);
   if (ex.audio_s) poe("#n-voz", `${duracao(ex.audio_s)} de áudio`);
   if (ex.fim) poe("#n-publica", `no ar às ${hhmm(ex.fim)}`);
+}
+
+// Aviso de férias, no alto da página. As datas vêm da agenda do programa e o
+// dia de hoje é o de São Paulo: entra no primeiro dia e some no da volta sem
+// ninguém publicar nada. /?sim=ferias mostra antes da hora, para conferir.
+function ferias(f) {
+  if (!f) return;
+  const hoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const sim = new URLSearchParams(location.search).get("sim") === "ferias";
+  if (!sim && (hoje < f.de || hoje > f.ate)) return;
+  poe("#ferias-volta", `${semana(f.volta)}, ${diaMes(f.volta)}`);
+  $("#ferias").hidden = false;
+  document.body.classList.add("em-ferias");
 }
 
 // Capa do episódio: a do dia (desde 23/11, .png; a âmbar de 19/11, .jpg) ou a

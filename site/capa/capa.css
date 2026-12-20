@@ -96,6 +96,18 @@ p { margin: 0 0 14px; color: var(--tinta-2); }
 .vitrine img { display: block; width: 100%; height: auto; }
 .vitrine figcaption { font-size: 14.5px; color: var(--mudo); max-width: 720px; margin: 14px auto 0; }
 
+/* Aviso de férias: a mesma placa amarela da portaria do estúdio. A ilustração
+   cede a altura da faixa, para os botões continuarem visíveis sem rolar. */
+.ferias { background: #1b1a24; border-bottom: 1px solid #5a4632; }
+.ferias p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 14px; margin: 0 auto; padding-block: 9px;
+  text-align: center; font-size: 16px; line-height: 1.4; color: #f4ead2; }
+.ferias b { font: 22px/1 var(--f-crt); letter-spacing: .04em; text-transform: uppercase; color: #ffd36a; }
+.ferias strong { color: #ffd36a; white-space: nowrap; }
+.ferias a { color: #ffd36a; }
+/* No celular fica só o recado, em duas linhas: a faixa inteira empurrava os botões para fora da primeira tela. */
+@media (max-width: 520px) { .ferias b, .ferias-mais { display: none; } .ferias p { padding-block: 7px; } }
+.em-ferias .hero .vitrine img { max-height: max(calc(100svh - 284px), 300px); }
+
 /* ---------------------------------------------------------------- seções */
 main > section:not(.hero) { padding-block: clamp(48px, 7vw, 88px); }
 .faixa { background: linear-gradient(180deg, var(--bg-2), var(--bg)); border-block: 1px solid var(--linha); }
