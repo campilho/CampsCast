@@ -28,7 +28,7 @@ import sys
 import time
 import typing
 
-from transcricoes import subagentes
+from transcricoes import COPIAS, subagentes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 POLL_SECONDS = 1.0
@@ -148,7 +148,7 @@ def render(raw: str, started: float, counters: dict, prefix: str = "",
     except json.JSONDecodeError:
         return
     msg = d.get("message")
-    if not isinstance(msg, dict) or msg.get("role") != "assistant":
+    if not isinstance(msg, dict) or msg.get("role") != "assistant" or d.get("type") in COPIAS:
         return
 
     elapsed = int(time.time() - started)

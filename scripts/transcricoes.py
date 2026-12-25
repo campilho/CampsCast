@@ -12,6 +12,10 @@ sessão, ao lado da principal:
 Quem lia só a principal contou zero leituras em 05 e 06/11, com 46 e 68
 páginas lidas de fato. Todo script que mede o que o agente fez lê por aqui.
 
+Desde o CLI 2.1.326 a transcrição guarda também cópias do que foi mandado à API
+(COPIAS), com as mesmas chamadas de ferramenta e os mesmos resultados. Elas não
+são trabalho novo do agente: saem daqui, para que ninguém conte em dobro.
+
 Com o Jornalista ligado (scripts/jornalista.py), um hook barra o WebFetch do
 agente principal, e a tentativa fica na transcrição como erro de ferramenta.
 Ela não é leitura nem porta fechada: sai daqui, para que nenhuma medição a
@@ -25,6 +29,9 @@ from typing import Iterator
 
 # Pedaço da resposta do hook do Jornalista (scripts/jornalista.py, MOTIVO).
 BARRADA = "lidas pelo Jornalista"
+
+# Entradas que repetem mensagens já contadas (ver acima).
+COPIAS = ("api-request-blob",)
 
 
 def subagentes(principal: pathlib.Path) -> list[pathlib.Path]:
@@ -46,7 +53,7 @@ def _linhas(f: pathlib.Path) -> Iterator[dict]:
             d = json.loads(linha)
         except ValueError:
             continue
-        if isinstance(d, dict):
+        if isinstance(d, dict) and d.get("type") not in COPIAS:
             yield d
 
 

@@ -53,7 +53,8 @@ def transcricoes_dir() -> pathlib.Path:
     # e não teria transcrição nenhuma no caminho derivado da cópia.
     if os.environ.get("TRANSCRICOES_DIR"):
         return pathlib.Path(os.environ["TRANSCRICOES_DIR"])
-    nome = "-" + str(ROOT).strip("/").replace("/", "-")
+    # O CLI troca por hífen tudo o que não é letra nem número, não só a barra.
+    nome = re.sub(r"[^a-zA-Z0-9]", "-", str(ROOT))
     return pathlib.Path.home() / ".claude" / "projects" / nome
 
 

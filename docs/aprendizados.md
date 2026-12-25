@@ -1642,3 +1642,21 @@ mesmos arquivos: **1 min 10 s**, e contagem idêntica nos sete dias fechados.
 
 **Causa que explica a falha de hoje pode esconder a que explica todas.** Medir o
 caso bom, e não só o ruim, foi o que mostrou os 19 minutos.
+
+### A transcrição passou a guardar cópias, e o registro contou a mesma leitura duas vezes
+
+Nos ensaios do Opus 5.6, em 25/12, a tabela dizia 158 páginas lidas; o agente
+tinha pedido 79. Desde o CLI 2.1.326 a transcrição traz também entradas
+`api-request-blob`, cópias do que foi mandado à API, com as mesmas chamadas
+dentro. O `registro.py` contava toda chamada que visse, sem olhar o tipo da
+entrada.
+
+O 5.5 já sofria disso, só que pouco: de 30/11 a 23/12 o registro inflou as
+leituras em até 28%, e ninguém notou, porque o número parecia plausível. O 5.6
+pede tudo em lotes grandes, a cópia leva o lote inteiro, e o dobro exato
+apareceu. O site, o relatório semanal e a contagem dita no ar não erraram: só
+contam entradas do agente. As cópias agora saem no `transcricoes.py`, para todos.
+Os números antigos do registro ficaram como estavam.
+
+**Erro pequeno e constante se disfarça de dado.** Quem o revelou foi trocar o
+modelo, não reler o número.

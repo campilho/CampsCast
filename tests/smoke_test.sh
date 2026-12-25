@@ -1745,6 +1745,59 @@ else
   bad "leituras do subagente fora da conta: $SUB_OK"
 fi
 
+# Desde o CLI 2.1.326 a transcrição guarda também cópias do que foi mandado à API
+# ("api-request-blob"), com as mesmas chamadas de ferramenta. De 30/11 a 23/12 o
+# registro contou parte das leituras duas vezes; com o Opus 5.6, todas (158
+# em vez de 79).
+if COPIA_OK="$(python3 - <<'FIM' 2>&1
+import json, pathlib, subprocess, sys, tempfile
+sys.path.insert(0, "scripts")
+from registro import contagem_transcricao
+from research_trail import trail
+usos = [{"type": "tool_use", "id": "b1", "name": "WebSearch", "input": {"query": "openai"}},
+        {"type": "tool_use", "id": "f1", "name": "WebFetch", "input": {"url": "https://openai.com/a"}}]
+s = pathlib.Path(tempfile.mkdtemp()) / "s1.jsonl"
+s.write_text("\n".join(json.dumps(l) for l in [
+    *({"type": "assistant", "timestamp": "2026-12-21T08:00:00Z",
+       "message": {"id": "m1", "model": "claude-opus-5-6", "role": "assistant",
+                   "usage": {"input_tokens": 1, "output_tokens": 1}, "content": [u]}} for u in usos),
+    {"type": "api-request-blob", "sessionId": "s1", "hash": "x",
+     "message": {"role": "assistant", "content": usos}},
+]) + "\n")
+r = contagem_transcricao(s)
+assert (r["buscas"], r["leituras"], r["chamadas"]) == (1, 1, 1), r
+t = trail(s)
+assert t["lidas"] == ["https://openai.com/a"] and t["buscas"] == ["openai"], t
+out = subprocess.run([sys.executable, "scripts/watch_agent.py", "--file", str(s), "--once"],
+                     capture_output=True, text=True).stdout
+assert out.count("lendo: https://openai.com/a") == 1, out
+print("ok")
+FIM
+)" && [[ "$COPIA_OK" == "ok" ]]; then
+  ok "registro, rastro e acompanhamento não contam duas vezes a chamada que a transcrição repete"
+else
+  bad "chamada repetida na transcrição contada em dobro: $COPIA_OK"
+fi
+
+# O CLI troca por hífen tudo o que não é letra nem número no caminho da pasta,
+# e não só a barra. Nos ensaios em ensaio-1.5 e ensaio-2.0, a conferência de
+# autoria procurava a transcrição na pasta errada e não conferia nada.
+if PASTA_OK="$(env -u TRANSCRICOES_DIR python3 - <<'FIM' 2>&1
+import pathlib, sys
+sys.path.insert(0, "scripts")
+import memoria_custo
+for raiz, nome in (("/Users/a/CampsCast", "-Users-a-CampsCast"),
+                   ("/Users/a/ensaio-2.0/2026-12-21/G", "-Users-a-ensaio-2-0-2026-12-21-G")):
+    memoria_custo.ROOT = pathlib.Path(raiz)
+    assert memoria_custo.transcricoes_dir().name == nome, memoria_custo.transcricoes_dir()
+print("ok")
+FIM
+)" && [[ "$PASTA_OK" == "ok" ]]; then
+  ok "a pasta das transcrições é achada também num caminho com ponto"
+else
+  bad "pasta das transcrições errada num caminho com ponto: $PASTA_OK"
+fi
+
 # O experimento de 05/11 (tengu_clever_orbit) chegou sem mudança de versão e só
 # foi visto pelo custo, quatro dias depois. Agora cada execução registra o
 # estado dele antes do agente e confere depois o que a sessão de fato fez.
