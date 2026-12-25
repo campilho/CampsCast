@@ -311,7 +311,8 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       Atualizar é decisão do autor, uma mudança por vez, passando pela sombra;
       desde 05/12, pasta nova em `~/CampsCast-cli/` e o link apontando para
       ela, sem `sudo` ([setup](docs/setup-macos.md#um-claude-code-só-do-campscast)).
-      A primeira vez cai em 30/12
+      A primeira vez cai em 30/12, e espera uma semana de Opus 5.6 na
+      produção: uma mudança por vez
 - [ ] O painel do Spotify for Creators tem um **"Programa sem título"** vazio,
       e é ele que abre primeiro. Apagar, se não tiver uso
 
@@ -353,13 +354,20 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
         aviso de truncada; a maior até aqui tinha 5 dias, então olhar também a
         duração da pesquisa (prazo de 45 min) e o que o agente deixou de fora
   - [ ] **04/01:** `acessos_site.py --mostra` tem todos os dias da folga
+- [ ] **04/01/2027 — Editor 2.0, o Claude Opus 5.6, no episódio 82** — o plano, os
+      ensaios e quando desistir estão em
+      [docs/plano-editor-2-0.md](docs/plano-editor-2-0.md)
+  - [ ] ensaios de 25/11, 17, 21 e 23/12, antes de 27/12
+  - [ ] renovar a `chave-campscast` até 31/12, às 23:00: ela confere os ensaios
+  - [ ] 30/12: ensaio com janela de oito dias
+  - [ ] 03/01, 20:30: o ensaio dos 12 dias, e a decisão até 22:00
 - [ ] **03/01/2027 — Apple Podcasts: sem nenhum acesso, sair** (ver Divulgação)
 - [ ] **28/01/2027 — episódio 100**, se nenhum dia falhar: um especial, feito
       antes e publicado às 05:00. Plano em `privado/`
-- [ ] **Janeiro de 2027 — o Fable 5.2 no lugar do Opus 5.5, uma semana em
-      sombra** (decisão do autor em 05/12), depois que o 1.5 assentar e fora
-      das festas. Seria o Editor 2.0 (modelo novo leva número grande), com o
-      mesmo prompt e o verificador nos dois roteiros. O que medir: erros e
+- [ ] **Depois do Opus 5.6 assentar — o Fable 5.2, uma semana em sombra**
+      (decisão do autor em 05/12, então contra o Opus 5.5). Se fosse ao ar,
+      seria o Editor 3.0 (modelo novo leva número grande), com o mesmo prompt
+      e o verificador nos dois roteiros. O que medir: erros e
       paráfrase, custo (o Fable custa o dobro na entrada e na saída e o mesmo
       no cache lido; com os tokens de 04/12, uns US$ 8 contra 5,06 por dia),
       duração e o teto semanal do Fable no Max, que é à parte. Dois cuidados:

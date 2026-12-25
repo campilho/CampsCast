@@ -14,10 +14,15 @@ downloads de áudio. Nenhum IP, nenhum navegador, nenhum hash sai daqui: o
 visitante distinto é contado na memória e esquecido. É o que a página de
 privacidade promete.
 
-Sem estado de leitura: a cada execução relê os 7 dias do bucket (poucos MB) e,
+Sem estado de leitura: a cada execução relê os 7 dias do bucket (uns 2 mil
+arquivos pequenos, vários por vez) e,
 para cada dia, fica a contagem maior entre a guardada e a nova — o dia que
 está saindo da janela de 7 dias chega pela metade e não pode apagar o que já
 foi contado, e o de hoje cresce até fechar.
+
+Falha passageira (rede, 503, relógio atrasado) é tentada de novo; o arquivo que
+não veio mesmo assim fica para a próxima execução, sem jogar fora os outros, e a
+saída é 1. Até 25/12 um arquivo só derrubava a leitura inteira.
 
 Aceita os formatos JSON (uma linha por pedido) e W3C/texto (com `#Fields:`),
 comprimidos ou não. Os nomes de campo são os do CloudFront: `date`, `time`,
@@ -45,6 +50,7 @@ import re
 import sys
 import urllib.parse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -197,12 +203,34 @@ def junta(guardado: dict, novo: dict) -> dict:
             "dias": dict(sorted(dias.items()))}
 
 
-def textos_do_bucket():
+EM_PARALELO = 16   # um por vez, 2.194 arquivos levaram 19 minutos (25/12)
+DESISTE = 20       # tantos arquivos perdidos é a rede fora: não insistir nos outros
+
+
+def textos_do_bucket(perdidos: list[str]):
+    """Os registros do bucket. Em `perdidos` entra o motivo de cada arquivo que
+    não veio nem insistindo."""
     import s3
     bucket = s3.bucket_registros(s3.resolve_bucket(None) or "campscast")
-    for obj in s3.list_objects(bucket):
-        dados = s3.get_object(bucket, obj["key"])
-        yield (gzip.decompress(dados) if dados[:2] == b"\x1f\x8b" else dados).decode("utf-8", "replace")
+    objetos = s3.insiste(lambda: s3.list_objects(bucket))
+    creds = s3.load_credentials()
+
+    def le(obj: dict) -> bytes:
+        if len(perdidos) >= DESISTE:
+            perdidos.append("não tentado")
+            return b""
+        try:
+            return s3.insiste(lambda: s3.get_object(bucket, obj["key"], creds=creds, timeout=20))
+        except s3.S3Error as e:
+            if e.codigo != 404:   # 404: venceu os 7 dias entre a lista e a leitura
+                perdidos.append(str(e))
+            return b""
+
+    with ThreadPoolExecutor(EM_PARALELO) as fila:
+        for dados in fila.map(le, objetos):
+            yield (gzip.decompress(dados) if dados[:2] == b"\x1f\x8b" else dados).decode("utf-8", "replace")
+    if perdidos:
+        perdidos[0] = f"{len(perdidos)} de {len(objetos)} arquivos; o primeiro: {perdidos[0]}"
 
 
 def textos_da_pasta(pasta: pathlib.Path):
@@ -238,18 +266,23 @@ def main(argv: list[str] | None = None) -> int:
     if a.mostra:
         print(resumo(hist))
         return 0
+    perdidos: list[str] = []
     try:
-        novo = conta(textos_da_pasta(a.dir) if a.dir else textos_do_bucket())
+        novo = conta(textos_da_pasta(a.dir) if a.dir else textos_do_bucket(perdidos))
     except Exception as e:  # noqa: BLE001 — falha vira aviso no orquestrador
         print(f"Acessos ao site não lidos: {e}", file=sys.stderr)
         return 1
+    if perdidos:
+        print(f"Acessos ao site não lidos: {perdidos[0]}", file=sys.stderr)
+        if not novo:
+            return 1
     hist = junta(hist, novo)
     ARQ.parent.mkdir(parents=True, exist_ok=True)
     tmp = ARQ.with_suffix(".tmp")
     tmp.write_text(json.dumps(hist, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     tmp.replace(ARQ)
     print(resumo(hist))
-    return 0
+    return 1 if perdidos else 0
 
 
 if __name__ == "__main__":

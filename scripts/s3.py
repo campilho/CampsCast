@@ -28,6 +28,7 @@ import json
 import os
 import pathlib
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,7 +44,11 @@ ASCII_ALNUM = frozenset(
 
 
 class S3Error(RuntimeError):
-    pass
+    """`codigo` é o status HTTP (None em falha de rede); `passageira` diz se vale
+    tentar de novo."""
+    def __init__(self, texto: str, codigo: int | None = None, passageira: bool = False):
+        super().__init__(texto)
+        self.codigo, self.passageira = codigo, passageira
 
 
 # ------------------------------------------------------------- credenciais
@@ -240,9 +245,23 @@ def _get(bucket: str, key: str, params: dict[str, str], region: str | None,
             return r.read()
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")
-        raise S3Error(_explain(e.code, body, bucket, region, leitura=True)) from None
+        # O 403 do relógio não é permissão: o Mac dormiu entre assinar e enviar
+        # (25/12), e a tentativa seguinte assina de novo, com a hora certa.
+        passageira = e.code in (429, 500, 502, 503, 504) or "RequestTimeTooSkewed" in body
+        raise S3Error(_explain(e.code, body, bucket, region, leitura=True), e.code, passageira) from None
     except Exception as e:
-        raise S3Error(f"Falha de rede ao ler {bucket}/{key}: {e}") from None
+        raise S3Error(f"Falha de rede ao ler {bucket}/{key}: {e}", passageira=True) from None
+
+
+def insiste(le, tentativas: int = 4, espera: float = 1.0):
+    """Chama `le()` de novo quando a falha é passageira, esperando 1, 2 e 4 s."""
+    for n in range(tentativas):
+        try:
+            return le()
+        except S3Error as e:
+            if not e.passageira or n == tentativas - 1:
+                raise
+            time.sleep(espera * 2 ** n)
 
 
 def list_objects(bucket: str, prefix: str = "", region: str | None = None,

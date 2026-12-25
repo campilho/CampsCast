@@ -1623,3 +1623,22 @@ nunca tinham aparecido.
 suposições de que amanhã tem programa.** Os prazos agora descontam a folga
 planejada, e o dia sem episódio também lê os contadores. Parada que ninguém
 planejou segue com os tetos de antes: é para ela que eles existem.
+
+### Tudo ou nada numa leitura de dois mil arquivos: um que falha derruba todos
+
+Nos dois primeiros dias da folga, as cinco leituras dos acessos ao site
+falharam. O Mac estava fechado e na bateria, dormindo no meio do trabalho, e a
+explicação parecia pronta. Refeita com ele acordado, a leitura terminou, mas em
+**19 min 25 s**: eram 2.194 arquivos pequenos, baixados um de cada vez, e um só
+que não viesse jogava fora os outros. Quanto mais longa a leitura, mais chance
+de um falhar, e o erro nem precisava do sono: em 21/12, com o Mac na tomada, um
+503 do S3 bastou. O bucket apaga tudo em 7 dias, então falhar vários dias
+seguidos é perder contagem para sempre.
+
+Em 25/12 ela passou a baixar 16 por vez, a insistir no que é passageiro (rede,
+503 e o 403 do relógio atrasado, de quando o Mac dorme entre assinar o pedido e
+enviá-lo) e a guardar o que veio mesmo que falte algum. Na mesma hora, com os
+mesmos arquivos: **1 min 10 s**, e contagem idêntica nos sete dias fechados.
+
+**Causa que explica a falha de hoje pode esconder a que explica todas.** Medir o
+caso bom, e não só o ruim, foi o que mostrou os 19 minutos.

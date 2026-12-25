@@ -5279,6 +5279,72 @@ else
   bad "acessos ao site: $ACS"
 fi
 
+# Um arquivo que falha não derruba a leitura inteira. Em 21, 24 e 25/12 um 503,
+# conexões cortadas e um relógio 15 minutos atrasado (o Mac dormiu entre assinar
+# e enviar) jogaram fora seis leituras de uns 2 mil arquivos, baixados um a um
+# em 19 minutos, de um bucket que apaga tudo em 7 dias. A rede é de mentira.
+ACR="$(python3 - <<'PYACR' 2>&1
+import contextlib, io, json, os, pathlib, sys, tempfile, threading, time, urllib.error, urllib.parse
+d = pathlib.Path(tempfile.mkdtemp()); arq = d / "acessos.json"; erros = []
+os.environ.update(ACESSOS_ARQ=str(arq), S3_BUCKET="campscast", AWS_REGION="us-east-1",
+                  AWS_ACCESS_KEY_ID="AKIAFALSA", AWS_SECRET_ACCESS_KEY="falsa")
+sys.path.insert(0, "scripts")
+import acessos_site, s3
+dorme = time.sleep
+time.sleep = lambda s: None
+N = 60
+def linha(i):
+    return json.dumps({"date": "2026-12-24", "time": "12:00:00", "c-ip": f"200.1.1.{i}", "cs-uri-stem": "/",
+                       "sc-status": "200", "cs(User-Agent)": "Mozilla/5.0 Chrome/130", "cs(Referer)": "-"}).encode()
+trava, vezes, abertos, pico = threading.Lock(), {}, [0], [0]
+def http(url, codigo, corpo):
+    return urllib.error.HTTPError(url, codigo, "x", {}, io.BytesIO(corpo))
+def rede(morta=(), tudo=False):
+    vezes.clear(); pico[0] = 0
+    def urlopen(req, timeout=None):
+        url = req.full_url
+        if "list-type" in url:
+            return contextlib.closing(io.BytesIO(("<R>" + "".join(
+                f"<Contents><Key>log-{i}</Key><Size>9</Size></Contents>" for i in range(N)) + "</R>").encode()))
+        i = int(urllib.parse.urlparse(url).path.rsplit("-", 1)[1])
+        with trava:
+            vezes[i] = n = vezes.get(i, 0) + 1
+            abertos[0] += 1; pico[0] = max(pico[0], abertos[0])
+        dorme(0.005)
+        with trava:
+            abertos[0] -= 1
+        if tudo or i in morta:
+            raise ConnectionResetError(54, "Connection reset by peer")
+        if i == 3 and n < 3: raise ConnectionResetError(54, "Connection reset by peer")
+        if i == 4 and n < 2: raise http(url, 503, b"SlowDown")
+        if i == 5 and n < 2: raise http(url, 403, b"<Code>RequestTimeTooSkewed</Code>")
+        if i == 6: raise http(url, 404, b"<Code>NoSuchKey</Code>")     # venceu entre a lista e a leitura
+        return contextlib.closing(io.BytesIO(linha(i)))
+    s3.urllib.request.urlopen = urlopen
+def roda():
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        rc = acessos_site.main([])
+    return rc, err.getvalue(), (json.loads(arq.read_text())["dias"].get("2026-12-24", {}) if arq.exists() else {})
+rede(); rc, err, x = roda()
+if rc != 0 or x.get("pedidos") != N - 1: erros.append(f"falha passageira: rc {rc}, {x.get('pedidos')} pedidos, {err[-160:]}")
+if pico[0] < 4: erros.append(f"baixou {pico[0]} por vez")
+arq.unlink(missing_ok=True)
+rede(morta={9}); rc, err, x = roda()
+if rc != 1 or x.get("pedidos") != N - 2 or "1 de 60" not in err: erros.append(f"um arquivo perdido: rc {rc}, {x.get('pedidos')}, {err[-160:]}")
+antes = arq.read_text()
+rede(tudo=True); rc, err, x = roda()
+if rc != 1 or arq.read_text() != antes: erros.append(f"sem rede: rc {rc}, ou mexeu no guardado")
+if len(vezes) > 45: erros.append(f"sem rede, insistiu em {len(vezes)} dos {N} arquivos")
+print("; ".join(erros) or "ok")
+PYACR
+)"
+if [[ "$ACR" == "ok" ]]; then
+  ok "acessos ao site: baixa vários por vez, insiste no que é passageiro, e um arquivo perdido não joga fora os outros"
+else
+  bad "leitura dos acessos: $ACR"
+fi
+
 # ------------------------------------------------------- termômetro da semana
 # Fase 0 do Divulgador 2.0 (docs/plano-divulgador-2.md): o que esquentou fora do
 # programa, sem modelo e em sombra. Tudo local: arquivos file:// no lugar das
