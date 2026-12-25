@@ -2,19 +2,15 @@
 
 Lista curta do que está em cima da mesa. O planejamento de longo prazo vive em
 [PROJETO.md](PROJETO.md); o que já foi feito, no git, nos ADRs e em
-[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 19/12/2026, quando
+[docs/aprendizados.md](docs/aprendizados.md). Atualizada em 25/12/2026; em 19/12
 os itens prontos saíram da lista: o texto inteiro deles, com as medidas, está em
 `git show 102cbea:TODO.md`.
 
 ## Agora
 
-- [ ] **Segunda, 21/12 — o primeiro episódio no Python só do CampsCast:** o log
-      tem de dizer "Python: 3.13.9 em ~/CampsCast-cli/python/bin/python3".
-      Voltar é apagar `PYTHON_BIN` do `.env` e rodar de novo os três
-      `scripts/install_launchd*.sh` ([setup](docs/setup-macos.md#um-python-só-do-campscast)).
-- [ ] **Verificador: a segunda semana do Editor 1.5** — no relatório de quarta,
-      23/12. A primeira deu 13 erros em 151 (8,6%), contra 5,7% da base do 1.3;
-      a diferença cabe no acaso (Fisher, p = 0,38). Não mexer em nada até lá.
+- [ ] **Verificador: acompanhar a taxa do Editor 1.5** — em duas semanas, 21
+      erros em 241 (8,7%), contra 9 em 158 do 1.3 (5,7%). A diferença ainda cabe
+      no acaso (Fisher, p = 0,33), e nenhum dos 21 foi grave.
 - [ ] **Divulgação: um post por mês, ou quando o tema for muito relevante**
       (decisão do autor, 28/11). O Divulgador manda a pauta todo sábado, e o
       autor lê e decide. **Dezembro ainda não tem post:** a pauta da semana 51
@@ -161,9 +157,6 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       `prompts/memoria.md`, `confere_resumo.py` e carga das semanas desde
       24/08. Medir junto se 4 resumos permitem ler 3 roteiros na íntegra em vez
       de 5. Ler os primeiros resumos antes de o agente passar a usá-los
-- [ ] **O acúmulo voltou?** — olhar no relatório de quarta, 23/12 (o último
-      do ano), o aviso de tamanho dos temas. Se voltou, a regra do prompt fica
-      mais dura, com versão nova do Editor e ensaio.
 - [ ] **C3. Resumo mensal** — setembro como piloto, com uma seção por tema;
       depende do C2
 - [ ] **Velocidade dos fios** — acompanhar no relatório de sexta por algumas
@@ -356,11 +349,6 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       nenhum dia falhar), que anuncia a volta; o 82 sai em **04/01/2027**. Datas em
       `config/schedule.json`, anúncios em `config/novidades.json`, e o vigia na
       nuvem com as mesmas datas na instrução dele.
-  - [ ] **23/12:** o anúncio da volta saiu na abertura e na despedida, e o
-        relatório da semana 52 saiu na quarta
-  - [ ] **21/12, depois do episódio:** conferir o aviso de férias no site no ar, em
-        `campscast.com.br/?sim=ferias` e `/estudio/?sim=ferias`; sem o `?sim`, ele
-        só aparece de 24/12 a 03/01
   - [ ] **04/01:** o log diz "Janela: 2026-12-23 → 2027-01-03 (12 dia(s))", sem
         aviso de truncada; a maior até aqui tinha 5 dias, então olhar também a
         duração da pesquisa (prazo de 45 min) e o que o agente deixou de fora
@@ -396,6 +384,10 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
 
 ## Feito em dezembro
 
+- **21 a 23/12:** a última semana do ano, três episódios de primeira, já no
+  Python só do CampsCast; o de 23/12 anunciou a volta na abertura e na
+  despedida, e o aviso de férias entrou no site em 24/12. Os estados dos temas
+  não voltaram a inchar: o maior tem 802 bytes, para um teto de 1.200
 - **19/12:** o Python só do CampsCast (3.13.9, só leitura, em `~/CampsCast-cli/`)
   à frente no PATH dos três agendamentos; teto de 15 temas, o T-11, os estados
   dos temas enxutos e o aviso acima de 1.200 bytes
