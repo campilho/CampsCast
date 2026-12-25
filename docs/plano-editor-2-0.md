@@ -8,11 +8,11 @@ período já pesquisado e que o modelo é novo.
 
 - **Preço igual ao do 5.5**: US$ 4 na entrada, 20 na saída e 0,20 no cache
   lido. O contexto também: 1 milhão de tokens.
-- **O Claude Code da produção (2.1.326) roda o 5.6.** Ele avisa que não
-  reconhece o nome, mas acerta o contexto, a saída máxima e o preço, e respeita
-  o esforço: na mesma pergunta, pensou uns 50 tokens em `low`, 115 em `high` e
-  400 em `max` (25/12, duas vezes cada). Dá para trocar só o modelo e deixar a
-  versão do CLI para depois: uma mudança por vez.
+- **O Claude Code da produção (2.1.326) roda o 5.6, mas não o conhece.** Avisa
+  que o nome é desconhecido; acerta o contexto, a saída máxima e o preço, e
+  respeita o esforço (na mesma pergunta, uns 50 tokens de pensamento em `low`,
+  115 em `high` e 400 em `max`). O suporte oficial entrou na **2.1.354**, e a
+  2.1.358 traz instruções próprias para ele. Por isso o CLI muda junto (abaixo).
 - **O mesmo nome de esforço não pensa o mesmo tanto** nos dois modelos, segundo
   o guia de migração da Anthropic, que sugere começar em `medium`. A produção
   usa `high`.
@@ -31,6 +31,7 @@ período já pesquisado e que o modelo é novo.
 | `scripts/run_episode.sh` | `CLAUDE_MODEL` passa a `claude-opus-5-6`; esforço `high`, a menos que o ensaio diga outra coisa |
 | `config/agentes.json`, `docs/editor.md` | Editor 2.0, com o que se mediu |
 | `scripts/precos.py` | o preço do 5.6 |
+| link `~/CampsCast-cli/claude` | aponta para a 2.1.358, instalada antes numa pasta nova; não está no git, e vale também para o Verificador e o Divulgador |
 | `config/novidades.json` | o anúncio de 04/01 (abaixo) |
 | `tests/smoke_test.sh` | o teste que confere o modelo pedido |
 
@@ -45,16 +46,64 @@ ensaia é o que vai ao ar.
 
 | Quando | O quê | Para quê |
 |---|---|---|
-| até 27/12 | 25/11 com o 5.6 | o dia em que o filtro cortou tudo: o que acontece se cortar de novo |
-| até 27/12 | 17, 21 e 23/12 com o 5.6 | um dia pesado (20 min, US$ 9,43), um de janela de três dias e um leve; os três já foram ao ar com o 5.5 e têm a conta do Verificador |
-| até 27/12 | 21/12 de novo com o 5.5 | quanto muda só por rodar outra vez, com a web de agora |
-| 30/12 | `--data 2026-12-31`, com o 5.6 | janela de oito dias com notícia de verdade: tempo e tamanho |
-| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 | o episódio quase inteiro: 12 dias, com o anúncio |
+| 25/12, feito | 25/11 com o 5.6, nos dois CLIs | o dia em que o filtro cortou tudo: o que acontece se cortar de novo |
+| 25/12, feito | 17, 21 e 23/12 com o 5.6 no CLI novo | um dia pesado (20 min, US$ 9,43), um de janela de três dias e um leve; os três já foram ao ar com o 5.5 e têm a conta do Verificador |
+| 25/12, feito | 21/12 com o 5.6 no CLI atual | separa o que é do modelo do que é do CLI |
+| 25/12, feito | 21/12 de novo com o 5.5 | quanto muda só por rodar outra vez, com a web de agora |
+| 30/12 | `--data 2026-12-31`, com o 5.6 no CLI novo | janela de oito dias com notícia de verdade: tempo, tamanho e contexto; o Verificador também no CLI novo |
+| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 no CLI novo | o episódio quase inteiro: 12 dias, com o anúncio |
 
-O primeiro bloco são cinco execuções e quatro conferências, umas duas horas.
-O modelo sai do limite do Max (cada execução gasta de 3% a 9% da janela de cinco
-horas); a conferência usa a API, cerca de US$ 1 por roteiro. **A chave dela
-vence em 31/12 às 23:00**: sem renovar, o ensaio de 03/01 fica sem conferência.
+O modelo sai do limite do Max; a conferência usa a API, cerca de US$ 1,30 por
+roteiro (US$ 6,60 nas cinco de 25/12). **A chave dela vence em 31/12 às 23:00**:
+sem renovar, o ensaio de 03/01 fica sem conferência.
+
+## O que os ensaios de 25/12 mostraram
+
+Sete execuções em fila. Todas terminaram com roteiro, com a ficha certa, sem
+corte do filtro e sem compactar o contexto. Cada célula: 5.5 que foi ao ar → 5.6
+no CLI 2.1.358.
+
+| Dia | Pesquisa (min) | Custo (US$) | Páginas pedidas | Palavras | Erros |
+|---|---|---|---|---|---|
+| 25/11 | 14,5 → 6,6 | 9,11 → 3,29 | — → 58 | 1.221 → 1.394 | sem conferência |
+| 17/12 | 20,0 → 8,5 | 9,43 → 4,45 | 63 → 71 | 1.432 → 1.468 | 0 em 32 → 0 em 33 |
+| 21/12 | 12,6 → 7,5 | 5,67 → 3,88 | 43 → 60 | 1.443 → 1.355 | 0 em 30 → 2 em 29 |
+| 23/12 | 13,3 → 7,8 | 5,51 → 3,95 | 39 → 50 | 1.447 → 1.452 | 4 em 30 → 1 em 31 |
+| **média ou soma** | **15,1 → 7,6** | **7,43 → 3,89** | | | **4 em 92 → 3 em 93** |
+
+- **Metade do tempo e do custo, com mais páginas.** Não é efeito de rodar
+  depois: o 5.5 refeito hoje em 21/12 levou 18,1 min e US$ 6,47. O 5.6 pede
+  muitas páginas de uma vez, em 13 a 22 chamadas ao modelo, contra 64.
+- **Erros: empate.** Todos leves. Três dias não separam 4 de 3, e o 5.5 refeito
+  em 21/12 fez 3 em 34 onde o do ar tinha feito zero.
+- **O CLI, com o mesmo 5.6:** em 25/11, 9,7 → 6,6 min e US$ 4,48 → 3,29; em
+  21/12, 11,8 → 7,5 min e US$ 4,60 → 3,88, com 82 → 58 e 79 → 60 páginas. São
+  dois pares: a direção é clara, o tamanho não.
+- **As manchetes nem sempre são as mesmas.** Em 23/12 o 5.6 não viu a avaliação
+  da METR sobre a Anthropic, que abriu o episódio; em 21/12, no CLI atual, não
+  viu o caso do EIM1. Não foi escolha: nenhuma das duas apareceu no que ele leu.
+  O 5.5 refeito também perdeu a do EIM1. É a sorte da busca, dos dois modelos, e
+  a varredura por feeds não cobriu: o feed da METR passou de 6 MB justo em 23/12.
+- **Comandos negados:** de 4 a 8 por execução no CLI novo, contra 5 a 13 do 5.5. Em dois
+  dias ele escreveu em `/tmp` um programa para ler um PDF fechado, e as
+  permissões não deixaram rodar.
+
+## Por que o CLI muda junto
+
+Seriam duas mudanças de uma vez, contra a regra da casa. Aqui a regra perde:
+
+- o 5.6 só é suportado a partir da 2.1.354. Ficar na 2.1.326 é rodar o modelo
+  num programa que não o conhece;
+- entre as duas há consertos que nos tocam: resposta vazia do `claude -p`
+  quando o filtro troca de modelo no meio (2.1.353), sessão barrada por causa de
+  uma mensagem antiga (2.1.337) e resposta cortada em 32 mil tokens com modelo
+  desconhecido (2.1.327);
+- os dois efeitos foram medidos em separado, e o par foi ensaiado em quatro dias.
+
+**O risco é a compactação.** Desde a 2.1.334 o CLI pode resumir o contexto perto
+de 400 mil tokens também no `-p`. O maior dos ensaios chegou a 326 mil (294 mil
+no CLI novo), com janela de até três dias. O ensaio de 30/12 mede com oito; se
+encostar, `DISABLE_AUTO_COMPACT=1` no `run_episode.sh` desliga.
 
 ## Vai ao ar se
 
@@ -71,9 +120,9 @@ média; no máximo, US$ 9,43 e 20 min.
   servem para ver se algo quebrou.
 - **O autor leu dois roteiros** e não prefere os do 5.5.
 
-Se passar do tempo ou do custo, o mesmo dia roda em `medium` antes de desistir.
-Se o filtro ou o CLI atrapalhar, a saída é ensaiar com o Claude Code 2.1.358, que
-já conhece o 5.6: é um download de 340 MB, e aí são duas mudanças juntas.
+Em 25/12 os quatro dias passaram em tudo o que se mede; faltam as janelas longas
+e a leitura do autor. Se uma delas passar do tempo ou do custo, o mesmo dia roda
+em `medium` antes de desistir.
 
 ## O anúncio
 
@@ -92,15 +141,15 @@ O recorde até aqui é de cinco dias, em 31/08. De 05 a 08/01, uma frase curta
 
 1. 20:30: o ensaio dos 12 dias.
 2. Até 22:00: ler o roteiro e decidir.
-3. Vai: commit da troca, suíte, e o episódio sai às 05:00.
+3. Vai: link do CLI na 2.1.358, commit da troca, suíte, e o episódio sai às 05:00.
 4. Não vai: fica o 5.5, com o anúncio só da volta e dos 12 dias.
 
-**Voltar atrás** depois de no ar é reverter esse commit: modelo, ficha e
-anúncio mudam juntos, para o programa nunca dizer no ar um modelo que não é o
-dele.
+**Voltar atrás** depois de no ar é reverter esse commit e apontar o link de
+volta para a 2.1.326: modelo, ficha e anúncio mudam juntos, para o programa
+nunca dizer no ar um modelo que não é o dele.
 
 ## Depois
 
-- A versão do Claude Code, que completa 30 dias em 30/12, fica para depois de
-  uma semana de 5.6 na produção.
+- Pôr a METR no `sources.yaml` e aumentar o limite do feed dela na varredura. É
+  mudança de fonte, separada desta.
 - O Fable 5.2, previsto para janeiro, passa a ser comparado com o 5.6.

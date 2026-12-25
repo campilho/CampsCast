@@ -311,8 +311,9 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       Atualizar é decisão do autor, uma mudança por vez, passando pela sombra;
       desde 05/12, pasta nova em `~/CampsCast-cli/` e o link apontando para
       ela, sem `sudo` ([setup](docs/setup-macos.md#um-claude-code-só-do-campscast)).
-      A primeira vez cai em 30/12, e espera uma semana de Opus 5.6 na
-      produção: uma mudança por vez
+      A primeira vez vai junto com o Opus 5.6, em 04/01, porque só a partir
+      da 2.1.354 o CLI o conhece
+      ([plano](docs/plano-editor-2-0.md#por-que-o-cli-muda-junto))
 - [ ] O painel do Spotify for Creators tem um **"Programa sem título"** vazio,
       e é ele que abre primeiro. Apagar, se não tiver uso
 
@@ -357,10 +358,15 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
 - [ ] **04/01/2027 — Editor 2.0, o Claude Opus 5.6, no episódio 82** — o plano, os
       ensaios e quando desistir estão em
       [docs/plano-editor-2-0.md](docs/plano-editor-2-0.md)
-  - [ ] ensaios de 25/11, 17, 21 e 23/12, antes de 27/12
+  - [x] ensaios de 25/11, 17, 21 e 23/12: feitos em 25/12, metade do tempo e
+        do custo do 5.5, erros empatados (4 em 92 contra 3 em 93)
+  - [ ] instalar o Claude Code 2.1.358 em `~/CampsCast-cli/`, sem mexer no link
+  - [ ] o autor lê dois roteiros do 5.6
   - [ ] renovar a `chave-campscast` até 31/12, às 23:00: ela confere os ensaios
   - [ ] 30/12: ensaio com janela de oito dias
   - [ ] 03/01, 20:30: o ensaio dos 12 dias, e a decisão até 22:00
+  - [ ] depois: METR no `sources.yaml`, e o feed dela na varredura, que passou
+        de 6 MB em 23/12 e ficou de fora
 - [ ] **03/01/2027 — Apple Podcasts: sem nenhum acesso, sair** (ver Divulgação)
 - [ ] **28/01/2027 — episódio 100**, se nenhum dia falhar: um especial, feito
       antes e publicado às 05:00. Plano em `privado/`
