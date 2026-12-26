@@ -21,13 +21,14 @@ os itens prontos saíram da lista: o texto inteiro deles, com as medidas, está 
       canal, um canal por vez a partir de 05/01. Revisto em 26/12: meta, radar
       semanal, respostas das IAs e dois testes pagos. A contagem do `?de=`, o
       termômetro em sombra e o mapa do site estão no ar.
-      - [ ] Construir, uma peça por vez: ajustes do site para as IAs, radar em
-            sombra, gerador de story, tabela de ações, medição das IAs, prompt
+      - [x] Ajustes do site para as IAs (26/12): título e descrição das
+            páginas e texto da capa ([site](docs/site.md))
+      - [ ] Construir, uma peça por vez: radar em sombra, gerador de story,
+            tabela de ações, medição das IAs, prompt
       - [ ] Ler o termômetro: quatro semanas gravadas em `logs/termometro-*.md`
             (27/11 a 18/12); a leitura era para 14/12
       - [ ] Relatório de dezembro (início de janeiro): o Search Console de
-            novo, e se o `/estudio/?replay=1` saiu do índice. Se não saiu, o
-            botão da capa pode levar a `/estudio/#replay`
+            novo. O `/estudio/?replay=1` já saiu do índice (visto em 26/12)
       - [ ] Se o `www` aparecer no Search Console como cópia: a função do
             CloudFront redireciona o `www` para o domínio sem `www`
 - [ ] **Varredura por feeds (H2), em sombra desde 13/11** —

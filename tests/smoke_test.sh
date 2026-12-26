@@ -3447,6 +3447,18 @@ canon = lambda t: t.split('<link rel="canonical" href="', 1)[1].split('"', 1)[0]
 assert canon(rot) == f"{base}/estudio/roteiros/1970-01-01.html", canon(rot)
 assert canon(antigo) == f"{base}/estudio/roteiros/1969-12-31.html", canon(antigo)
 assert canon(pes) == f"{base}/estudio/pesquisa/1970-01-01.html", canon(pes)
+# 26/12: o título de toda página de roteiro era "Roteiro do episódio N", sem a
+# notícia, e a capa não dizia "inteligência artificial" nenhuma vez: quem
+# procura (gente, buscador ou assistente de IA) não tinha como achar.
+assert "<title>Teste do estúdio · CampsCast</title>" in rot, rot[:600]
+desc = lambda t: t.split('<meta name="description" content="', 1)[1].split('"', 1)[0]
+assert desc(rot) == ("Podcast diário de notícias de IA em português. Episódio 1, de 01/01/1970. "
+                     "Teste do estúdio. Roteiro completo e fontes."), desc(rot)
+assert all("podcast diário de notícias de inteligência artificial em português" in t for t in (rot, pes, antigo)), "sem a frase"
+capa = pathlib.Path("site/index.html").read_text()
+frase = "podcast diário de notícias de inteligência artificial em português"
+assert frase in capa.split("<title>", 1)[1].split("</title>", 1)[0], "título da capa"
+assert capa.split('<p class="lead">', 1)[1].lower().startswith(frase), "primeira frase da capa"
 assert '<a rel="prev" href="/estudio/roteiros/1969-12-31.html">Episódio 1: Episódio antigo de teste</a>' in rot, rot
 assert 'rel="next"' not in rot, "próximo no episódio mais novo"
 assert '<a rel="next" href="/estudio/roteiros/1970-01-01.html">Episódio 1: Teste do estúdio</a>' in antigo, antigo

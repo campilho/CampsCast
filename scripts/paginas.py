@@ -14,6 +14,10 @@ página), e os roteiros se ligam entre si, pelo anterior e o próximo, e à list
 de todos os episódios em /estudio/roteiros/. Antes só o sitemap os apontava, e
 o Search Console os deixava em "Detectada, mas não indexada".
 
+Para quem procura (26/12): o título da página de roteiro é a manchete do dia,
+e não mais "Roteiro do episódio N", igual em todas; e toda página diz por
+extenso o que o programa é, com as palavras de quem procura um podcast assim.
+
 O conversor de Markdown é nosso, sem dependências, e cobre só o que os logs
 usam: títulos, parágrafos, listas com continuação e aninhamento, negrito,
 código e endereços soltos. Tudo o que vem do texto é escapado: o log traz
@@ -32,6 +36,7 @@ DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
          "novembro", "dezembro"]
 LISTA = "/estudio/roteiros/"
+O_QUE_E = "podcast diário de notícias de inteligência artificial em português"
 
 
 def esc(s: str) -> str:
@@ -150,7 +155,7 @@ def pagina(titulo: str, descricao: str, corpo: str, canonico: str) -> str:
 
 <footer class="rodape gutter">
   <div class="largura">
-    <p><span class="cc cc-p" aria-hidden="true">&gt;CC</span> CampsCast, de Fernando Campilho · <a href="mailto:contato@campscast.com.br">contato@campscast.com.br</a></p>
+    <p><span class="cc cc-p" aria-hidden="true">&gt;CC</span> <a href="/">CampsCast</a>, {O_QUE_E}, de Fernando Campilho · <a href="mailto:contato@campscast.com.br">contato@campscast.com.br</a></p>
     <p>Código em <a href="https://github.com/campilho/CampsCast">github.com/campilho/CampsCast</a>. Sem cookies e sem rastreamento.</p>
   </div>
 </footer>
@@ -206,7 +211,11 @@ def roteiro(data: str, ep: dict, com_pesquisa: bool, base: str,
         f'<code>episodes/{data}.md</code> do projeto.</p>',
         _vizinhos(anterior, proximo),
     ])
-    return pagina(f"Roteiro do episódio {ep.get('numero', '')}", ep.get("titulo", ""), corpo,
+    titulo, numero = ep.get("titulo", ""), ep.get("numero", "")
+    # As pautas não entram na descrição: o título delas é anotação do agente, longa.
+    descricao = (f"Podcast diário de notícias de IA em português. Episódio {numero}, "
+                 f"de {dt.date.fromisoformat(data):%d/%m/%Y}. {titulo}. Roteiro completo e fontes.")
+    return pagina(titulo or f"Roteiro do episódio {numero}", descricao, corpo,
                   f"{base.rstrip('/')}{LISTA}{data}.html")
 
 
@@ -235,7 +244,7 @@ def lista(episodios: list[dict], base: str) -> str:
         *blocos,
     ])
     return pagina("Todos os episódios",
-                  "Os roteiros de todos os episódios do CampsCast, podcast diário de IA em português, "
+                  f"Os roteiros de todos os episódios do CampsCast, {O_QUE_E}, "
                   "com as fontes de cada notícia.", corpo, f"{base.rstrip('/')}{LISTA}")
 
 

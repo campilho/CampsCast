@@ -383,6 +383,18 @@ só o mapa aponta fica para depois. Desde 03/12:
   com `?de=` são endereços diferentes da mesma página. Nas páginas fixas a tag
   é escrita à mão, e a suíte confere que bate com o `base_url`.
 
+**Título e descrição (26/12):** toda página de roteiro se chamava "Roteiro do
+episódio N", sem a notícia, e a capa não dizia "inteligência artificial"
+nenhuma vez, só "IA". Quem procura um podcast assim, no buscador ou perguntando
+a um assistente de IA, não tinha palavra em que esbarrar. Agora o título da
+página de roteiro é a manchete do dia, a descrição diz o que é o programa, o
+número e a data, o rodapé dessas páginas diz por extenso o que ele é, e o
+título e a primeira frase da capa abrem com "podcast diário de notícias de
+inteligência artificial em português". As pautas ficam fora da descrição: o
+título delas é anotação do agente, longa demais. A frase da capa tem o tamanho
+da anterior de propósito: a primeira versão, mais longa, empurrava os botões
+para fora da tela em dois celulares (`prints_site.py`).
+
 Mudou o modelo das páginas: `python3 scripts/estudio.py --refaz-paginas` refaz
 a de todo episódio, a lista e o mapa, sem mexer no `ultimo.json`, e
 `python3 scripts/publica_site.py --todas-as-paginas` sobe todas. O mesmo par
