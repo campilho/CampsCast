@@ -11,15 +11,18 @@ os itens prontos saíram da lista: o texto inteiro deles, com as medidas, está 
 - [ ] **Verificador: acompanhar a taxa do Editor 1.5** — em duas semanas, 21
       erros em 241 (8,7%), contra 9 em 158 do 1.3 (5,7%). A diferença ainda cabe
       no acaso (Fisher, p = 0,33), e nenhum dos 21 foi grave.
-- [ ] **Divulgação: um post por mês, ou quando o tema for muito relevante**
-      (decisão do autor, 28/11). O Divulgador manda a pauta todo sábado, e o
-      autor lê e decide. **Dezembro ainda não tem post:** a pauta da semana 51
-      (os temas que incharam) é para terça, 22/12; se não sair, escolher em
-      26/12 entre as do mês. As semanas 48, 49 e 50 estão sem marca
+- [ ] **Divulgação: um post a cada duas semanas até março** (decisão do autor,
+      26/12; era um por mês). O Divulgador manda a pauta todo sábado, e o autor
+      lê e decide. **Próximos:** 29/12, se o autor quiser (os temas que
+      incharam), 12/01 (Opus 5.6) e 28/01 (episódio 100, uma quinta: o lembrete
+      automático só roda na terça). As semanas 48, 49 e 50 estão sem marca
       (`divulga.py --semana 2026-W49 --marca sem-post`).
 - [ ] **[Divulgador 2.0](docs/plano-divulgador-2.md)** — links rastreáveis por
-      canal, um canal por vez a partir de 05/01, nada pago. A contagem do
-      `?de=`, o termômetro em sombra e o mapa do site estão no ar.
+      canal, um canal por vez a partir de 05/01. Revisto em 26/12: meta, radar
+      semanal, respostas das IAs e dois testes pagos. A contagem do `?de=`, o
+      termômetro em sombra e o mapa do site estão no ar.
+      - [ ] Construir, uma peça por vez: ajustes do site para as IAs, radar em
+            sombra, gerador de story, tabela de ações, medição das IAs, prompt
       - [ ] Ler o termômetro: quatro semanas gravadas em `logs/termometro-*.md`
             (27/11 a 18/12); a leitura era para 14/12
       - [ ] Relatório de dezembro (início de janeiro): o Search Console de
