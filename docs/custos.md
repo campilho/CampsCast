@@ -73,12 +73,13 @@ Como ler:
 
 | Chave | Onde | Para quê | Vence | Limite |
 |---|---|---|---|---|
-| `chave-campscast`, criada em 14/11 | Console da Anthropic, espaço de trabalho Default, ligada à conta do autor | verificador e outros experimentos fora do Max; no `.env` como `ANTHROPIC_API_KEY_VERIFICADOR` | **31/12/2026, 23:00** | nenhum no Console (decisão do autor em 14/11: o saldo da conta é pequeno); teto por execução com `--max-budget-usd` |
+| `chave-campscast-2027-01`, criada em 26/12 | Console da Anthropic, ligada à conta do autor | verificador dos ensaios e outros experimentos fora do Max; no `.env` como `ANTHROPIC_API_KEY_VERIFICADOR` | **01/07/2027, 00:00** | teto por execução com `--max-budget-usd` |
+| `chave-campscast`, criada em 14/11 | Console da Anthropic, espaço de trabalho Default, ligada à conta do autor | verificador e outros experimentos fora do Max | desativada em 26/12/2026 | nenhum no Console (decisão do autor em 14/11: o saldo da conta é pequeno); teto por execução com `--max-budget-usd` |
 
 A chave é separada da do CampsVerso (`chave-campsverso`) para que a coluna
 "Custo" do Console mostre o gasto de cada projeto. Os lembretes de renovação
 estão em `config/lembretes.json` e aparecem no relatório semanal do autor a
-partir de 14 dias antes: renovar até 24/12 e, no último caso, em 30/12.
+partir de 14 dias antes: renovar até 23/06 e, no último caso, em 30/06.
 
 O `run_episode.sh` remove `ANTHROPIC_API_KEY` do ambiente antes do agente, com
 aviso no log: o episódio roda sempre no Max.

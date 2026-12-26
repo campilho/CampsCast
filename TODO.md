@@ -343,10 +343,11 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
 
 ## Datas fixas
 
-- [ ] **24/12/2026 — renovar a chave de API `chave-campscast`**, que vence em
-      31/12 às 23:00; último aviso em 30/12. Console da Anthropic, e trocar o
-      valor de `ANTHROPIC_API_KEY_VERIFICADOR` no `.env`. Os dois avisos saem
-      no relatório semanal (`config/lembretes.json`)
+- [ ] **23/06/2027 — renovar a chave de API `chave-campscast-2027-01`**, que
+      vence em 01/07 às 00:00; último aviso em 30/06. Console da Anthropic, e
+      trocar o valor de `ANTHROPIC_API_KEY_VERIFICADOR` no `.env`. Os dois
+      avisos saem no relatório semanal (`config/lembretes.json`). A anterior,
+      `chave-campscast`, foi desativada pelo autor em 26/12/2026
 - [ ] **24/12 a 03/01 — folga de fim de ano.** Último episódio em 23/12 (o 81, se
       nenhum dia falhar), que anuncia a volta; o 82 sai em **04/01/2027**. Datas em
       `config/schedule.json`, anúncios em `config/novidades.json`, e o vigia na
@@ -360,9 +361,11 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
       [docs/plano-editor-2-0.md](docs/plano-editor-2-0.md)
   - [x] ensaios de 25/11, 17, 21 e 23/12: feitos em 25/12, metade do tempo e
         do custo do 5.5, erros empatados (4 em 92 contra 3 em 93)
-  - [ ] instalar o Claude Code 2.1.358 em `~/CampsCast-cli/`, sem mexer no link
-  - [ ] o autor lê dois roteiros do 5.6
-  - [ ] renovar a `chave-campscast` até 31/12, às 23:00: ela confere os ensaios
+  - [x] instalar o Claude Code 2.1.358 em `~/CampsCast-cli/`, sem mexer no
+        link: feito em 25/12
+  - [x] o autor lê dois roteiros do 5.6: lidos em 26/12, aprovados
+  - [x] renovar a chave que confere os ensaios: feito em 26/12, a nova vale
+        até 01/07/2027 e respondeu nos dois modelos (Opus 5.5 e 5.6)
   - [ ] 30/12: ensaio com janela de oito dias
   - [ ] 03/01, 20:30: o ensaio dos 12 dias, e a decisão até 22:00
   - [ ] depois: METR no `sources.yaml`, e o feed dela na varredura, que passou
