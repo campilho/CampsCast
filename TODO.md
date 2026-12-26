@@ -366,7 +366,10 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
   - [x] o autor lê dois roteiros do 5.6: lidos em 26/12, aprovados
   - [x] renovar a chave que confere os ensaios: feito em 26/12, a nova vale
         até 01/07/2027 e respondeu nos dois modelos (Opus 5.5 e 5.6)
-  - [ ] 30/12: ensaio com janela de oito dias
+  - [x] memória e ressalva sem anúncio ("A memória do programa.", "Ressalvas."),
+        pedido do autor: a regra passou em dois ensaios em 26/12, de 10 anúncios
+        para nenhum; entra no prompt junto com o modelo
+  - [ ] 30/12: ensaio com janela de oito dias, já com a regra
   - [ ] 03/01, 20:30: o ensaio dos 12 dias, e a decisão até 22:00
   - [ ] depois: METR no `sources.yaml`, e o feed dela na varredura, que passou
         de 6 MB em 23/12 e ficou de fora

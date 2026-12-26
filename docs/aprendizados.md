@@ -1660,3 +1660,23 @@ Os números antigos do registro ficaram como estavam.
 
 **Erro pequeno e constante se disfarça de dado.** Quem o revelou foi trocar o
 modelo, não reler o número.
+
+### O agente copia a si mesmo, e um jeito de falar vira fórmula sem ninguém pedir
+
+"A memória do programa." e "Ressalvas." abriam parágrafo em quase toda pauta de
+dezembro: 47 e 51 vezes em 17 episódios. O prompt não pede nenhuma das duas, nem
+usa a palavra "ressalva". A primeira nasceu em 05/10 como uma frase entre outras
+("Agora a memória do programa."), dois dias depois de a camada de memória
+entrar, e desde 19/10 sai sempre igual. A explicação mais provável é o ciclo: o
+agente lê os cinco últimos roteiros inteiros antes de escrever, e o que está nos
+cinco parece ser o formato da casa.
+
+Trocar o modelo não quebra o ciclo: o Opus 5.6 leu os mesmos cinco e fez igual.
+O que quebrou, em dois ensaios de 26/12, foi uma regra que cita as frases, diz
+que some o anúncio e não o conteúdo, e avisa que os roteiros anteriores as usam.
+Outra regra assim, contra "o terceiro assunto é curto", levou a frase de 15 em
+21 episódios para nenhum em 36.
+
+**O que o agente lê de si mesmo também é prompt.** Quem percebeu foi o autor,
+lendo dois ensaios, quase três meses depois; nenhuma conferência olhava para
+isso, e os números só mostraram o tamanho.

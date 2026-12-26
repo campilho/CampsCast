@@ -30,12 +30,14 @@ período já pesquisado e que o modelo é novo.
 |---|---|
 | `scripts/run_episode.sh` | `CLAUDE_MODEL` passa a `claude-opus-5-6`; esforço `high`, a menos que o ensaio diga outra coisa |
 | `config/agentes.json`, `docs/editor.md` | Editor 2.0, com o que se mediu |
+| `prompts/master.md` | memória e ressalva entram direto, sem anúncio (abaixo) |
+| `scripts/confere_roteiro.py` | avisa se o anúncio voltar; registra, não bloqueia |
 | `scripts/precos.py` | o preço do 5.6 |
 | link `~/CampsCast-cli/claude` | aponta para a 2.1.358, instalada antes numa pasta nova; não está no git, e vale também para o Verificador e o Divulgador |
 | `config/novidades.json` | o anúncio de 04/01 (abaixo) |
-| `tests/smoke_test.sh` | o teste que confere o modelo pedido |
+| `tests/smoke_test.sh` | o teste que confere o modelo pedido e o do aviso novo |
 
-O prompt não muda. O Verificador e o Divulgador ficam no 5.5: trocar a régua
+No prompt, só entra essa regra. O Verificador e o Divulgador ficam no 5.5: trocar a régua
 junto com o medido não deixaria comparar.
 
 ## Ensaios
@@ -50,12 +52,13 @@ ensaia é o que vai ao ar.
 | 25/12, feito | 17, 21 e 23/12 com o 5.6 no CLI novo | um dia pesado (20 min, US$ 9,43), um de janela de três dias e um leve; os três já foram ao ar com o 5.5 e têm a conta do Verificador |
 | 25/12, feito | 21/12 com o 5.6 no CLI atual | separa o que é do modelo do que é do CLI |
 | 25/12, feito | 21/12 de novo com o 5.5 | quanto muda só por rodar outra vez, com a web de agora |
-| 30/12 | `--data 2026-12-31`, com o 5.6 no CLI novo | janela de oito dias com notícia de verdade: tempo, tamanho e contexto; o Verificador também no CLI novo |
-| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 no CLI novo | o episódio quase inteiro: 12 dias, com o anúncio |
+| 26/12, feito | 21 e 23/12 com o 5.6 no CLI novo e a regra nova no prompt | se os anúncios somem sem levar junto a memória e a ressalva |
+| 30/12 | `--data 2026-12-31`, com o 5.6 no CLI novo e a regra | janela de oito dias com notícia de verdade: tempo, tamanho e contexto; o Verificador também no CLI novo |
+| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 no CLI novo e a regra | o episódio quase inteiro: 12 dias, com o anúncio |
 
 O modelo sai do limite do Max; a conferência usa a API, cerca de US$ 1,30 por
-roteiro (US$ 6,60 nas cinco de 25/12). **A chave dela vence em 31/12 às 23:00**:
-sem renovar, o ensaio de 03/01 fica sem conferência.
+roteiro (US$ 6,60 nas cinco de 25/12, US$ 2,75 nas duas de 26/12). A chave dela
+foi trocada em 26/12 e vale até 01/07/2027.
 
 ## O que os ensaios de 25/12 mostraram
 
@@ -88,6 +91,39 @@ no CLI 2.1.358.
   dias ele escreveu em `/tmp` um programa para ler um PDF fechado, e as
   permissões não deixaram rodar.
 
+## Memória e ressalva sem anúncio
+
+O autor leu os roteiros de 21 e 23/12 do 5.6, gostou, e apontou duas frases que
+soam a robô, já no 5.5: "A memória do programa." e "Ressalvas.", ditas só para
+avisar o que vem. Pediu o conteúdo sem o aviso: "ontem eu contei aqui que…".
+
+**Não estavam no prompt.** A camada de memória entrou em 03/10, a frase apareceu
+no episódio seguinte, de 05/10, e está igual desde 19/10. O agente lê os cinco
+últimos roteiros antes de escrever, e a explicação mais provável é que copie a
+si mesmo. Em dezembro foram 47 anúncios de memória e 51 parágrafos abertos com
+"Ressalvas" em 17 episódios. Trocar o modelo não muda isso: o 5.6 leu os mesmos
+roteiros e fez igual.
+
+A regra foi para o lado da que proíbe anunciar o tamanho do assunto, que tinha
+o mesmo problema e pegou: 15 em 21 episódios em outubro, nenhum em 36 desde
+novembro. Ela diz que some o anúncio, não o conteúdo, e manda não copiar os
+roteiros anteriores.
+
+O 5.6 no CLI 2.1.358, sem a regra (25/12) → com ela (26/12):
+
+| Dia | Anúncios | Memórias conferidas | Erros | Pesquisa (min) | Custo (US$) | Palavras |
+|---|---|---|---|---|---|---|
+| 21/12 | 5 → 0 | 7 → 6 | 2 em 29 → 1 em 30 | 7,5 → 8,7 | 3,88 → 4,51 | 1.355 → 1.428 |
+| 23/12 | 5 → 0 | 7 → 6 | 1 em 31 → 1 em 29 | 7,8 → 8,9 | 3,95 → 4,72 | 1.452 → 1.455 |
+
+- **As 12 memórias estavam certas**, e toda pauta tem ressalva, agora junto do
+  fato que ela limita. Quase sumiram também rótulos que a regra não cita ("O
+  preço.", "O argumento.").
+- **Tempo, custo e erros não dizem nada ainda:** é uma execução por dia, com
+  pautas em parte diferentes e mais páginas lidas.
+- **A METR faltou de novo em 23/12**: nos dois ensaios do dia, o 5.6 não viu a
+  avaliação que abriu o episódio.
+
 ## Por que o CLI muda junto
 
 Seriam duas mudanças de uma vez, contra a regra da casa. Aqui a regra perde:
@@ -118,10 +154,11 @@ média; no máximo, US$ 9,43 e 20 min.
 - **Erros:** nenhum grave, e até 9 nos três dias comparados. O 5.5 fez 4 em 92
   neles, e 8,7% nas duas semanas. Três dias não provam que um modelo é melhor;
   servem para ver se algo quebrou.
-- **O autor leu dois roteiros** e não prefere os do 5.5.
+- **O autor leu dois roteiros** e não prefere os do 5.5: feito em 26/12.
+- **Nenhum anúncio** de memória ou de ressalva, e as duas no roteiro.
 
-Em 25/12 os quatro dias passaram em tudo o que se mede; faltam as janelas longas
-e a leitura do autor. Se uma delas passar do tempo ou do custo, o mesmo dia roda
+Os quatro dias de 25/12 e os dois de 26/12 passaram em tudo; faltam as janelas
+longas. Se uma delas passar do tempo ou do custo, o mesmo dia roda
 em `medium` antes de desistir.
 
 ## O anúncio
