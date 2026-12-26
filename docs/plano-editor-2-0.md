@@ -32,6 +32,7 @@ período já pesquisado e que o modelo é novo.
 | `config/agentes.json`, `docs/editor.md` | Editor 2.0, com o que se mediu |
 | `prompts/master.md` | memória e ressalva entram direto, sem anúncio (abaixo) |
 | `scripts/confere_roteiro.py` | avisa se o anúncio voltar; registra, não bloqueia |
+| `config/sources.yaml` | a página inicial da METR (abaixo) |
 | `scripts/precos.py` | o preço do 5.6 |
 | link `~/CampsCast-cli/claude` | aponta para a 2.1.358, instalada antes numa pasta nova; não está no git, e vale também para o Verificador e o Divulgador |
 | `config/novidades.json` | o anúncio de 04/01 (abaixo) |
@@ -53,12 +54,13 @@ ensaia é o que vai ao ar.
 | 25/12, feito | 21/12 com o 5.6 no CLI atual | separa o que é do modelo do que é do CLI |
 | 25/12, feito | 21/12 de novo com o 5.5 | quanto muda só por rodar outra vez, com a web de agora |
 | 26/12, feito | 21 e 23/12 com o 5.6 no CLI novo e a regra nova no prompt | se os anúncios somem sem levar junto a memória e a ressalva |
-| 30/12 | `--data 2026-12-31`, com o 5.6 no CLI novo e a regra | janela de oito dias com notícia de verdade: tempo, tamanho e contexto; o Verificador também no CLI novo |
-| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 no CLI novo e a regra | o episódio quase inteiro: 12 dias, com o anúncio |
+| 26/12, feito | 23/12 de novo, com a regra e a METR no `sources.yaml` | se ele acha a manchete que tinha perdido duas vezes |
+| 30/12 | `--data 2026-12-31`, com o 5.6 no CLI novo, a regra e a METR | janela de oito dias com notícia de verdade: tempo, tamanho e contexto; o Verificador também no CLI novo |
+| 03/01, 20:30 | `--data 2027-01-04`, com o 5.6 no CLI novo, a regra e a METR | o episódio quase inteiro: 12 dias, com o anúncio |
 
-O modelo sai do limite do Max; a conferência usa a API, cerca de US$ 1,30 por
-roteiro (US$ 6,60 nas cinco de 25/12, US$ 2,75 nas duas de 26/12). A chave dela
-foi trocada em 26/12 e vale até 01/07/2027.
+O modelo sai do limite do Max, e a conferência também, desde 26/12: até
+ali ia pela chave de API, cerca de US$ 1,30 por roteiro (US$ 6,60 nas cinco de
+25/12, US$ 2,75 nas duas primeiras de 26/12).
 
 ## O que os ensaios de 25/12 mostraram
 
@@ -122,7 +124,30 @@ O 5.6 no CLI 2.1.358, sem a regra (25/12) → com ela (26/12):
 - **Tempo, custo e erros não dizem nada ainda:** é uma execução por dia, com
   pautas em parte diferentes e mais páginas lidas.
 - **A METR faltou de novo em 23/12**: nos dois ensaios do dia, o 5.6 não viu a
-  avaliação que abriu o episódio.
+  avaliação que abriu o episódio. Daí o teste seguinte.
+
+## A METR nas fontes
+
+O 5.5 achou a manchete de 23/12 por um agregador. O 5.6 não a viu em dois
+ensaios do mesmo dia, e a METR não estava no `sources.yaml`. Com 12 dias de
+notícias na volta, isso podia se repetir.
+
+**A página certa não é a óbvia.** Lidas em 26/12 pelo leitor do agente, pedindo
+o que saiu desde 15/12: a **inicial** (`metr.org`) deu seis itens com data, as
+duas avaliações da Anthropic entre eles; o blog, dois, sem nenhuma das duas; o
+feed veio cortado em 1,5% e deu um.
+
+Com a inicial na lista, o ensaio de 23/12 abriu com a METR, como o episódio que
+foi ao ar: 8,9 min, US$ 4,28, 1.457 palavras, nenhum anúncio e 1 erro leve em
+29. A manchete saiu da página da METR, não de um agregador. É uma execução só,
+mas contra duas que falharam. O agente leu só parte dos dois relatórios, que
+somam mais de um milhão de caracteres, anotou isso no log e não disse no ar.
+
+A METR entra nos ensaios de 30/12 e 03/01, decisão do autor em 26/12, e vai ao
+ar junto com o modelo se a troca for aprovada.
+
+Na varredura, o limite por feed subiu de 6 para 20 MB. O da METR traz os
+relatórios inteiros, tinha 6,6 MB e ficava de fora.
 
 ## Por que o CLI muda junto
 
@@ -187,6 +212,4 @@ nunca dizer no ar um modelo que não é o dele.
 
 ## Depois
 
-- Pôr a METR no `sources.yaml` e aumentar o limite do feed dela na varredura. É
-  mudança de fonte, separada desta.
 - O Fable 5.2, previsto para janeiro, passa a ser comparado com o 5.6.

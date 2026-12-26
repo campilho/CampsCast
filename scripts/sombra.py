@@ -21,8 +21,10 @@ risco aceito, e menor. Cada variante é um `scripts/ensaio.sh --estado FOTO`,
 numa cópia fora do repositório, sem S3 e sem aviso: nada da sombra vai ao ar.
 
 Depois passa o Verificador (Opus, rubrica v1, `prompts/verificador-sombra.md`)
-no roteiro da produção e no de cada variante, também em fila, pela chave de
-API do verificador e com teto de gasto por roteiro. Por fim escreve a
+no roteiro da produção e no de cada variante, também em fila, no Max e no mesmo
+ambiente do Verificador diário (scripts/verificador.py), com teto de gasto por
+roteiro. `"paga": "api"` na parte "verificador" da configuração volta à chave
+de API, para o teste que não deva usar o Max. Por fim escreve a
 comparação em `logs/sombra-AAAA-MM-DD.md` (e uma cópia na pasta do dia).
 
 Pastas e arquivos trocáveis para os testes: SOMBRA_DIR (onde ficam os dias,
@@ -188,14 +190,18 @@ def roda_variante(v: dict, dia: str, foto: pathlib.Path, dia_dir: pathlib.Path) 
 
 # ------------------------------------------------------------- verificador
 
-def chave_verificador() -> str:
-    try:
-        for l in (ORIGEM / ".env").read_text(encoding="utf-8").splitlines():
-            if l.startswith("ANTHROPIC_API_KEY_VERIFICADOR="):
-                return l.split("=", 1)[1].strip().strip("'\"")
-    except OSError:
-        pass
-    return ""
+def ambiente_do_verificador(cv: dict) -> dict | None:
+    """O do Verificador diário, no Max. Até 26/12/2026 era sempre a chave de API,
+    de quando não se sabia quanto do Max uma conferência gastava: de 1 a 3
+    pontos da janela de 5 horas (metricas/verificador.jsonl)."""
+    env = ambiente_verificador()
+    if cv.get("paga", "max") == "api":
+        chave = do_ponto_env("ANTHROPIC_API_KEY_VERIFICADOR")
+        if not chave:
+            return None
+        env.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+        env["ANTHROPIC_API_KEY"] = chave
+    return env
 
 
 def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathlib.Path, cv: dict) -> dict:
@@ -204,8 +210,8 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
         return placar(w)
     if not roteiro.exists():
         return {"erro": "sem roteiro"}
-    chave = chave_verificador()
-    if not chave:
+    env = ambiente_do_verificador(cv)
+    if env is None:
         diz("verificador: sem ANTHROPIC_API_KEY_VERIFICADOR no .env; pulado")
         return {"erro": "sem chave"}
     w.mkdir(parents=True, exist_ok=True)
@@ -217,8 +223,6 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
     # cópia do Verificador diário).
     copia_roteiros_anteriores(roteiro, w)
     claude = os.environ.get("CLAUDE_BIN_VERIFICADOR") or shutil.which("claude") or "claude"
-    env = {"HOME": str(pathlib.Path.home()), "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-           "ANTHROPIC_API_KEY": chave}
     diz(f"verificador: {alvo}")
     with open(w / "resultado.json", "w") as out, open(w / "erro.txt", "w") as err:
         subprocess.run([claude, "-p", (ROOT / "prompts" / "verificador-sombra.md").read_text(encoding="utf-8"),
@@ -231,8 +235,9 @@ def verifica(alvo: str, roteiro: pathlib.Path, log: pathlib.Path, dia_dir: pathl
     return placar(w)
 
 
-# A conta das afirmações é a do Verificador diário (scripts/verificador.py).
-from verificador import copia_roteiros_anteriores, placar  # noqa: E402
+# A conta das afirmações e o ambiente são os do Verificador diário.
+from verificador import ambiente as ambiente_verificador  # noqa: E402
+from verificador import copia_roteiros_anteriores, do_ponto_env, placar  # noqa: E402
 
 
 # ------------------------------------------------------------- comparação

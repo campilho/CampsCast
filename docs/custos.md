@@ -12,9 +12,14 @@ não entram aqui: ficam em `privado/`.
 - **Assinaturas** pagam a produção: o Max (Claude Code), compartilhado com
   outros usos do autor, e a ElevenLabs. O "custo a preço de API" do registro
   não é cobrado: é o que o episódio custaria fora da assinatura.
-- **Créditos de API** pagam experimento que roda fora da assinatura, como o
-  verificador. Cada experimento ganha um orçamento aqui antes de rodar, e o
-  gasto real entra nos lançamentos quando termina.
+- **Créditos de API** pagam experimento que roda fora da assinatura. Cada um
+  ganha um orçamento aqui antes de rodar, e o gasto real entra nos lançamentos
+  quando termina.
+- **O verificador da sombra e dos ensaios passou ao Max em 26/12**, como o
+  diário já era. Ficava na API desde novembro para não disputar o limite com o
+  episódio, quando ainda não se sabia quanto gastava: são de 1 a 3 pontos da
+  janela de 5 horas e nada visível na da semana (`metricas/verificador.jsonl`).
+  `"paga": "api"` na configuração da sombra volta à chave.
 - A chave de API de experimento nunca se chama `ANTHROPIC_API_KEY` no `.env`:
   o `run_episode.sh` exporta tudo o que está no `.env`, e com essa variável o
   episódio das 05:00 sairia cobrado na API em vez do Max.
@@ -73,7 +78,7 @@ Como ler:
 
 | Chave | Onde | Para quê | Vence | Limite |
 |---|---|---|---|---|
-| `chave-campscast-2027-01`, criada em 26/12 | Console da Anthropic, ligada à conta do autor | verificador dos ensaios e outros experimentos fora do Max; no `.env` como `ANTHROPIC_API_KEY_VERIFICADOR` | **01/07/2027, 00:00** | teto por execução com `--max-budget-usd` |
+| `chave-campscast-2027-01`, criada em 26/12 | Console da Anthropic, ligada à conta do autor | reserva desde 26/12: o experimento que não deva usar o Max; no `.env` como `ANTHROPIC_API_KEY_VERIFICADOR` | **01/07/2027, 00:00** | teto por execução com `--max-budget-usd` |
 | `chave-campscast`, criada em 14/11 | Console da Anthropic, espaço de trabalho Default, ligada à conta do autor | verificador e outros experimentos fora do Max | desativada em 26/12/2026 | nenhum no Console (decisão do autor em 14/11: o saldo da conta é pequeno); teto por execução com `--max-budget-usd` |
 
 A chave é separada da do CampsVerso (`chave-campsverso`) para que a coluna

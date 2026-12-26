@@ -4277,6 +4277,22 @@ r = roda("--compara", "--data", "2026-11-24", SOMBRA_LOGS=str(T / "logs-ensaio")
 assert r.returncode == 0, r.stdout + r.stderr
 assert (o / "logs" / "sombra-2026-11-24.md").read_text() == "a sombra de verdade\n", "o ensaio regravou a sombra do dia"
 assert "## Títulos" in (T / "logs-ensaio" / "sombra-2026-11-24.md").read_text()
+# O verificador roda no Max, no ambiente do diário e sem a chave de API; com
+# "paga": "api", pela chave e sem o token. Até 26/12 era sempre pela chave.
+(T / "claude-ver").write_text("""#!/bin/sh
+echo "${CLAUDE_CODE_OAUTH_TOKEN:-sem}|${ANTHROPIC_API_KEY:-sem}|${CLAUDE_CODE_WEB_FETCH_AGENT:-sem}|${SEGREDO:-sem}" >> "%s/ver-env"
+echo '{"situacao": "confirmado"}' > afirmacoes.jsonl; echo '{"total_cost_usd": 1}'
+""" % T); (T / "claude-ver").chmod(0o755)
+(T / "ver.env").write_text("CLAUDE_CODE_OAUTH_TOKEN=tok-max\nANTHROPIC_API_KEY_VERIFICADOR=chave-api\nSEGREDO=1\n")
+limpo = {k: x for k, x in env.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_WEB_FETCH_AGENT")}
+for alvo, cv in (("max", {}), ("api", {"paga": "api"})):
+    r = subprocess.run([sys.executable, "-c", f"""
+import pathlib, sys; sys.path.insert(0, 'scripts'); import sombra
+e = pathlib.Path({str(T / 'variante.md')!r}); e.write_text('---\\ndate: 2026-11-24\\n---\\nx')
+print(sombra.verifica({alvo!r}, e, e, pathlib.Path({str(T / 'ver')!r}), {cv!r}))"""], capture_output=True, text=True,
+        env={**limpo, "VERIFICADOR_ENV_ARQ": str(T / "ver.env"), "CLAUDE_BIN_VERIFICADOR": str(T / "claude-ver")})
+    assert "'verificaveis': 1" in r.stdout, r.stdout + r.stderr
+assert (T / "ver-env").read_text().splitlines() == ["tok-max|sem|0|sem", "sem|chave-api|0|sem"], (T / "ver-env").read_text()
 # Produção que não terminou bem: a sombra não roda.
 n = len(ch)
 r = roda("--data", "2026-11-02", "--sem-verificador", SOMBRA_ESPERA_ATE="00:00")
@@ -4295,7 +4311,7 @@ print("ok")
 FIM
 )"
 if [[ "$SOMBRA_OK" == "ok" ]]; then
-  ok "sombra: foto sem o .env, variantes em fila com o ambiente de cada uma, e nada roda sem a produção ok"
+  ok "sombra: foto sem o .env, variantes em fila com o ambiente de cada uma, verificador no Max, e nada roda sem a produção ok"
 else
   bad "sombra: $SOMBRA_OK"
 fi
@@ -4322,6 +4338,11 @@ rss = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><titl
 <item><title>Repetido</title><link>https://exemplo.test/repetido/</link>
 <pubDate>Wed, 11 Nov 2026 15:00:00 +0000</pubDate></item>
 </channel></rss>"""
+# Feed com os relatórios inteiros dentro, como o da METR em 23/12 (6,6 MB).
+sys.path.insert(0, "scripts"); import varredura
+g = varredura.processa({"nome": "grande", "url": grava("grande.xml", rss.replace("discurso da noite", "relato " * 1_000_000))}, 10)
+if g["erro"] or len(g["itens"]) != 3:
+    erros.append(f"feed de 7 MB ficou de fora: {g['erro']}")
 atom = """<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>a</title>
 <entry><title>Antes da meia-noite</title><link rel="replies" href="https://exemplo.test/comentarios"/>
 <link rel="alternate" href="https://exemplo.test/atom-1"/><published>2026-11-11T02:30:00Z</published></entry>

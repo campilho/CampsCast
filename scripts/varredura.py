@@ -52,7 +52,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SP = ZoneInfo("America/Sao_Paulo")
 # Genérico de propósito: nenhum dado do podcast ou do autor sai nos pedidos.
 UA = "feed-reader/1.0 (python-urllib)"
-LIMITE_BYTES = 6_000_000
+# O feed da METR traz os relatórios inteiros. Na varredura de 23/12 passou do
+# limite de então, 6 MB, e ficou de fora justo no dia em que era a manchete.
+LIMITE_BYTES = 20_000_000
 TITULO_MAX = 160
 RESUMO_MAX = 160
 TRABALHADORES = 8

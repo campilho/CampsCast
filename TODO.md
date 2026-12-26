@@ -369,10 +369,13 @@ expiração em 30 dias (25/10). Temas: 11 de 15 desde 19/12.
   - [x] memória e ressalva sem anúncio ("A memória do programa.", "Ressalvas."),
         pedido do autor: a regra passou em dois ensaios em 26/12, de 10 anúncios
         para nenhum; entra no prompt junto com o modelo
-  - [ ] 30/12: ensaio com janela de oito dias, já com a regra
+  - [ ] 30/12: ensaio com janela de oito dias, já com a regra e a METR
   - [ ] 03/01, 20:30: o ensaio dos 12 dias, e a decisão até 22:00
-  - [ ] depois: METR no `sources.yaml`, e o feed dela na varredura, que passou
-        de 6 MB em 23/12 e ficou de fora
+  - [x] o feed da METR na varredura, que passou de 6 MB em 23/12 e ficou de
+        fora: limite de 20 MB desde 26/12
+  - [ ] METR no `sources.yaml` (a página inicial dela): o ensaio de 26/12 achou
+        a manchete de 23/12 que o 5.6 tinha perdido duas vezes; está nos ensaios
+        de 30/12 e 03/01 e entra junto com o modelo, se ele for aprovado
 - [ ] **03/01/2027 — Apple Podcasts: sem nenhum acesso, sair** (ver Divulgação)
 - [ ] **28/01/2027 — episódio 100**, se nenhum dia falhar: um especial, feito
       antes e publicado às 05:00. Plano em `privado/`
