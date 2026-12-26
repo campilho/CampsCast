@@ -251,14 +251,18 @@ def lista(episodios: list[dict], base: str) -> str:
 DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def mapa_do_site(datas: list[str], base: str) -> tuple[str, str]:
+def mapa_do_site(datas: list[str], base: str, mudou: dict[str, str] | None = None) -> tuple[str, str]:
     """O sitemap.xml e o robots.txt, para o Google achar os roteiros (29/11).
 
     `datas` são os dias com cópia do roteiro na pasta: as cópias se acumulam,
-    e cada uma subiu no seu dia. Entram as páginas fixas e esses roteiros,
-    com a data do episódio como última mudança, e a lista de todos (03/12). O log de pesquisa fica fora
-    do mapa: é o caderno de trabalho, e a página que deve aparecer na busca é
-    a do roteiro. Fora do mapa não é escondido: o robots.txt não fecha nada.
+    e cada uma subiu no seu dia. Entram as páginas fixas, esses roteiros e a
+    lista de todos (03/12). O log de pesquisa fica fora do mapa: é o caderno de
+    trabalho, e a página que deve aparecer na busca é a do roteiro. Fora do
+    mapa não é escondido: o robots.txt não fecha nada.
+
+    `mudou` diz, por caminho, o dia em que a página mudou pela última vez; vale
+    a data mais nova entre ela e a do episódio. O Google relê pela última
+    mudança, e só enquanto ela for verdadeira (26/12).
     """
     base = base.rstrip("/")
     dias = sorted({d for d in datas if DATA.match(d)}, reverse=True)
@@ -268,6 +272,7 @@ def mapa_do_site(datas: list[str], base: str) -> tuple[str, str]:
     linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for caminho, quando in paginas:
+        quando = max(filter(None, (quando, (mudou or {}).get(caminho))), default=None)
         linhas.append(f"  <url><loc>{esc(base + caminho)}</loc>"
                       + (f"<lastmod>{quando}</lastmod>" if quando else "") + "</url>")
     linhas.append("</urlset>")

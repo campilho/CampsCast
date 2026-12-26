@@ -395,6 +395,14 @@ título delas é anotação do agente, longa demais. A frase da capa tem o taman
 da anterior de propósito: a primeira versão, mais longa, empurrava os botões
 para fora da tela em dois celulares (`prints_site.py`).
 
+**A data da última mudança no mapa (26/12):** o mapa dizia que cada roteiro
+tinha mudado no dia do episódio, mesmo depois de todas as páginas ganharem
+título novo. O Google só relê pela data se ela for verdadeira, então não tinha
+sinal para voltar, e não relia roteiro desde 06/12. Agora página que sairia
+igual não é regravada, e o mapa diz a data do arquivo: quando ela mudou de
+verdade, sem ninguém precisar lembrar. Numa máquina nova as páginas nascem
+todas com a data do dia, uma vez só.
+
 Mudou o modelo das páginas: `python3 scripts/estudio.py --refaz-paginas` refaz
 a de todo episódio, a lista e o mapa, sem mexer no `ultimo.json`, e
 `python3 scripts/publica_site.py --todas-as-paginas` sobe todas. O mesmo par

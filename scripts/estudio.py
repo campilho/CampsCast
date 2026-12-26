@@ -758,6 +758,13 @@ def vizinhos(data: str) -> tuple[dict | None, dict | None]:
     return (resumo(antes[-1]) if antes else None), (resumo(depois[0]) if depois else None)
 
 
+def grava_se_mudou(arq: pathlib.Path, texto: str) -> None:
+    """Página que sairia igual não é regravada: a data do arquivo é o dia em que
+    ela mudou de verdade, e é a que o mapa do site diz aos buscadores."""
+    if not arq.exists() or arq.read_text(encoding="utf-8") != texto:
+        arq.write_text(texto, encoding="utf-8")
+
+
 def grava_paginas(saida: pathlib.Path, data: str, ep: dict) -> None:
     """O roteiro do dia em HTML, com os links para o anterior e o próximo, e,
     se houver log de pesquisa, a página dele."""
@@ -766,12 +773,12 @@ def grava_paginas(saida: pathlib.Path, data: str, ep: dict) -> None:
     base = no_site("")
     log = ROOT / "research" / f"{data}.md"
     anterior, proximo = vizinhos(data)
-    (saida / "roteiros" / f"{data}.html").write_text(
-        paginas.roteiro(data, ep, log.exists(), base, anterior, proximo), encoding="utf-8")
+    grava_se_mudou(saida / "roteiros" / f"{data}.html",
+                   paginas.roteiro(data, ep, log.exists(), base, anterior, proximo))
     if log.exists():
         (saida / "pesquisa").mkdir(exist_ok=True)
-        (saida / "pesquisa" / f"{data}.html").write_text(
-            paginas.pesquisa(data, log.read_text(encoding="utf-8"), ep["numero"], base), encoding="utf-8")
+        grava_se_mudou(saida / "pesquisa" / f"{data}.html",
+                       paginas.pesquisa(data, log.read_text(encoding="utf-8"), ep["numero"], base))
 
 
 def grava_mapa(saida: pathlib.Path) -> int:
@@ -781,9 +788,15 @@ def grava_mapa(saida: pathlib.Path) -> int:
     import paginas
     datas = sorted(p.stem for p in (saida / "roteiros").glob("*.html") if paginas.DATA.match(p.stem))
     (saida / "roteiros").mkdir(exist_ok=True)
-    (saida / "roteiros" / "index.html").write_text(
-        paginas.lista([r for d in datas if (r := resumo(d))], no_site("")), encoding="utf-8")
-    mapa, robots = paginas.mapa_do_site(datas, no_site(""))
+    grava_se_mudou(saida / "roteiros" / "index.html",
+                   paginas.lista([r for d in datas if (r := resumo(d))], no_site("")))
+    arquivos = {"/": saida.parent / "index.html", "/estudio/": saida / "index.html",
+                paginas.LISTA: saida / "roteiros" / "index.html",
+                "/sugestao/": saida.parent / "sugestao" / "index.html",
+                "/privacidade/": saida.parent / "privacidade" / "index.html",
+                **{f"{paginas.LISTA}{d}.html": saida / "roteiros" / f"{d}.html" for d in datas}}
+    mudou = {c: str(dt.date.fromtimestamp(a.stat().st_mtime)) for c, a in arquivos.items() if a.exists()}
+    mapa, robots = paginas.mapa_do_site(datas, no_site(""), mudou)
     (saida.parent / "sitemap.xml").write_text(mapa, encoding="utf-8")
     (saida.parent / "robots.txt").write_text(robots, encoding="utf-8")
     return len(datas)

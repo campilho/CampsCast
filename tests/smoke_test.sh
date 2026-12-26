@@ -3484,6 +3484,21 @@ gravado = (saida.parent / "sitemap.xml").read_text()
 assert f"<loc>{base}/estudio/roteiros/1970-01-01.html</loc>" in gravado and "pesquisa" not in gravado, gravado
 assert f"<loc>{base}/estudio/roteiros/1969-12-31.html</loc>" in gravado, gravado
 assert (saida.parent / "robots.txt").read_text() == robots
+# 26/12: os títulos de todas as páginas mudaram, e o mapa seguiu dizendo que a
+# de 24/08 era de 24/08: o Google não tinha sinal para reler. A última mudança
+# é a data do arquivo, e página que sai igual não é regravada.
+import datetime, subprocess
+velha, nova = saida / "roteiros" / "1969-12-31.html", saida / "roteiros" / "1970-01-01.html"
+fev = datetime.datetime(1970, 2, 3, 12).timestamp()
+nova.write_text(nova.read_text() + "<!-- marca -->")
+for arq in (velha, nova):
+    os.utime(arq, (fev, fev))
+subprocess.run([sys.executable, "scripts/estudio.py", "--refaz-paginas"], check=True, capture_output=True,
+               env={**os.environ, "ESTUDIO_DIR": str(saida)})
+quando = {u.findtext(f"{ns}loc"): u.findtext(f"{ns}lastmod")
+          for u in ET.parse(saida.parent / "sitemap.xml").getroot().findall(f"{ns}url")}
+assert quando[f"{base}/estudio/roteiros/1969-12-31.html"] == "1970-02-03", "página que não mudou ganhou data nova"
+assert quando[f"{base}/estudio/roteiros/1970-01-01.html"] == str(datetime.date.today()), "página refeita com a data velha"
 print("ok")
 PY
 )"
